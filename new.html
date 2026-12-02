@@ -1,0 +1,3435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RankExport Studio — Offline Video &amp; Bulk PNG Ranking Generator</title>
+  <style>
+    /* =========================================================================
+       1. ZERO-DEPENDENCY STUDIO DESIGN SYSTEM (100% OFFLINE READY)
+       ========================================================================= */
+    :root {
+      --ui-bg: #070b14;
+      --ui-surface: #0f1626;
+      --ui-surface-2: #162036;
+      --ui-border: rgba(148, 163, 184, 0.16);
+      --ui-border-strong: rgba(148, 163, 184, 0.3);
+      --ui-text: #f8fafc;
+      --ui-muted: #94a3b8;
+      --accent: #06b6d4;
+      --accent-2: #3b82f6;
+      --accent-glow: rgba(6, 182, 212, 0.35);
+      --danger: #f43f5e;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--ui-bg);
+      color: var(--ui-text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      user-select: none;
+    }
+
+    /* Main vertical studio shell */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    /* =========================================================================
+       2. TOP ACTION BAR
+       ========================================================================= */
+    .topbar {
+      flex: 0 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      background: rgba(12, 18, 32, 0.94);
+      border-bottom: 1px solid var(--ui-border);
+      z-index: 20;
+    }
+
+    .topbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding-right: 10px;
+      border-right: 1px solid var(--ui-border);
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 16px var(--accent-glow);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 10px;
+      color: var(--ui-muted);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    /* Form Controls & Buttons */
+    .select-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--ui-surface);
+      border: 1px solid var(--ui-border);
+      border-radius: var(--radius-md);
+      padding: 4px 10px;
+    }
+
+    .select-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ui-muted);
+    }
+
+    select.studio-select {
+      background: transparent;
+      color: var(--ui-text);
+      border: none;
+      outline: none;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 3px 2px;
+    }
+
+    select.studio-select option {
+      background: #0f172a;
+      color: #f8fafc;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--ui-border);
+      background: var(--ui-surface-2);
+      color: var(--ui-text);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: #1e2c48;
+      border-color: var(--ui-border-strong);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      border-color: rgba(125, 211, 252, 0.4);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #38bdf8, #3b82f6);
+    }
+
+    .btn-video {
+      background: linear-gradient(135deg, #e11d48, #f43f5e);
+      border-color: rgba(251, 113, 133, 0.5);
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(244, 63, 94, 0.35);
+    }
+    .btn-video:hover:not(:disabled) {
+      background: linear-gradient(135deg, #f43f5e, #fb7185);
+    }
+
+    .btn-zip {
+      background: linear-gradient(135deg, #059669, #10b981);
+      border-color: rgba(52, 211, 153, 0.5);
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.3);
+    }
+    .btn-zip:hover:not(:disabled) {
+      background: linear-gradient(135deg, #10b981, #34d399);
+    }
+
+    .btn-amber {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
+    }
+    .btn-amber:hover:not(:disabled) {
+      background: rgba(245, 158, 11, 0.25);
+    }
+
+    .btn-icon {
+      padding: 8px;
+      min-width: 34px;
+    }
+
+    .btn-toggle-off {
+      background: var(--ui-surface);
+      border-color: var(--ui-border);
+      color: var(--ui-muted);
+    }
+
+    .btn-toggle-on {
+      background: rgba(6, 182, 212, 0.16);
+      border-color: rgba(6, 182, 212, 0.5);
+      color: #67e8f9;
+    }
+
+    /* =========================================================================
+       3. CENTER STAGE CANVAS VIEWPORT
+       ========================================================================= */
+    .stage-area {
+      flex: 1 1 auto;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 18px;
+      background:
+        radial-gradient(circle at 50% 50%, #111c33 0%, #060911 85%);
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .canvas-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #studioCanvas {
+      max-width: 100%;
+      max-height: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.04);
+      background: #040914;
+      display: block;
+    }
+
+    /* Live Export Progress Overlay (Video & ZIP) */
+    .export-overlay {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(4, 8, 18, 0.76);
+      backdrop-filter: blur(8px);
+      z-index: 35;
+      padding: 16px;
+    }
+
+    .export-overlay.active {
+      display: flex;
+    }
+
+    .export-card {
+      width: 100%;
+      max-width: 460px;
+      background: #0d1526;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 18px;
+      padding: 22px 24px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.85);
+    }
+
+    .export-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .rec-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: rgba(244, 63, 94, 0.18);
+      border: 1px solid rgba(244, 63, 94, 0.5);
+      color: #fda4af;
+    }
+
+    .rec-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #f43f5e;
+      animation: pulseDot 1s ease-in-out infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.8); }
+    }
+
+    .export-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .export-stat-box {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--ui-border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .export-stat-label {
+      font-size: 10px;
+      color: var(--ui-muted);
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    .export-stat-val {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 800;
+      margin-top: 3px;
+      color: #ffffff;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+      margin: 12px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #06b6d4, #3b82f6, #8b5cf6);
+      transition: width 0.15s linear;
+    }
+
+    /* =========================================================================
+       4. BOTTOM PLAYBACK & SCRUBBER DOCK
+       ========================================================================= */
+    .bottombar {
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 16px 12px;
+      background: rgba(12, 18, 32, 0.96);
+      border-top: 1px solid var(--ui-border);
+      z-index: 20;
+    }
+
+    .scrubber-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .scrubber-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ui-muted);
+      min-width: 56px;
+    }
+
+    .scrubber-label.end {
+      text-align: right;
+      color: #fbbf24;
+    }
+
+    .scrubber-track {
+      flex: 1;
+      position: relative;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      cursor: pointer;
+    }
+
+    .scrubber-fill {
+      position: relative;
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #06b6d4, #3b82f6);
+    }
+
+    .scrubber-thumb {
+      position: absolute;
+      right: 0;
+      top: 50%;
+      transform: translate(50%, -50%);
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 12px rgba(6, 182, 212, 0.8);
+      border: 2px solid #0284c7;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .slider-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: var(--radius-md);
+      background: var(--ui-surface);
+      border: 1px solid var(--ui-border);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    input[type="range"] {
+      accent-color: #38bdf8;
+      cursor: pointer;
+      width: 90px;
+    }
+
+    /* =========================================================================
+       5. MODALS & SLIDE-OVER DATA DRAWER
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 14, 0.72);
+      backdrop-filter: blur(5px);
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 480px;
+      background: #0d1526;
+      border: 1px solid var(--ui-border-strong);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.85);
+    }
+
+    .zip-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px;
+      border-radius: 13px;
+      border: 1.5px solid var(--ui-border);
+      background: rgba(255, 255, 255, 0.03);
+      cursor: pointer;
+      margin-bottom: 10px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .zip-option:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .zip-option.selected {
+      border-color: #10b981;
+      background: rgba(16, 185, 129, 0.12);
+    }
+
+    /* Slide-Over Data & Photos Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 14, 0.65);
+      backdrop-filter: blur(4px);
+      z-index: 45;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(580px, 96vw);
+      background: #0b1221;
+      border-left: 1px solid var(--ui-border-strong);
+      z-index: 48;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: -20px 0 60px rgba(0, 0, 0, 0.75);
+    }
+
+    .drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--ui-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .drawer-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 10px 20px 0;
+      border-bottom: 1px solid var(--ui-border);
+      background: rgba(15, 23, 42, 0.5);
+    }
+
+    .tab-btn {
+      padding: 9px 14px;
+      border: none;
+      border-bottom: 2.5px solid transparent;
+      background: transparent;
+      color: var(--ui-muted);
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .tab-btn.active {
+      color: #38bdf8;
+      border-bottom-color: #38bdf8;
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 20px;
+      user-select: text;
+    }
+
+    .drawer-footer {
+      padding: 12px 20px;
+      border-top: 1px solid var(--ui-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(12, 18, 32, 0.96);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-field.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-field label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ui-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .studio-input {
+      background: #111b30;
+      border: 1px solid var(--ui-border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      color: #f8fafc;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .studio-input:focus {
+      border-color: #38bdf8;
+    }
+
+    textarea.json-box {
+      width: 100%;
+      min-height: 280px;
+      background: #080e1b;
+      border: 1px solid var(--ui-border);
+      border-radius: 12px;
+      padding: 12px;
+      color: #e2e8f0;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+    }
+
+    textarea.json-box:focus {
+      border-color: #38bdf8;
+    }
+
+    .status-pill {
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .status-ok {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+    }
+
+    .status-err {
+      background: rgba(244, 63, 94, 0.15);
+      border: 1px solid rgba(244, 63, 94, 0.4);
+      color: #fda4af;
+    }
+
+    /* Local Photo List inside Drawer */
+    .photo-bulk-box {
+      padding: 14px;
+      border-radius: 14px;
+      border: 1.5px dashed rgba(56, 189, 248, 0.4);
+      background: rgba(56, 189, 248, 0.07);
+      margin-bottom: 14px;
+    }
+
+    .photo-item-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--ui-border);
+      margin-bottom: 8px;
+    }
+
+    .photo-thumb {
+      width: 56px;
+      height: 36px;
+      border-radius: 7px;
+      object-fit: cover;
+      background: #1e293b;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: #94a3b8;
+      overflow: hidden;
+    }
+
+    .photo-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      top: 68px;
+      left: 50%;
+      transform: translate(-50%, -12px);
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #f8fafc;
+      padding: 9px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.65);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 80;
+      text-align: center;
+      max-width: 90vw;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* Scrollbar Styling */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.5); }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.3); border-radius: 99px; }
+
+    @media (max-width: 920px) {
+      .brand { border-right: none; padding-right: 0; }
+      .topbar { padding: 8px 10px; gap: 6px; }
+      .bottombar { padding: 8px 10px 10px; }
+      .btn { padding: 7px 10px; font-size: 11px; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- =======================================================================
+         TOP STUDIO ACTION BAR
+         ======================================================================= -->
+    <header class="topbar">
+      <div class="topbar-group">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">RankExport Studio</div>
+            <div class="brand-sub">Direct Video &amp; PNG Exporter</div>
+          </div>
+        </div>
+
+        <div class="select-wrap" title="Switch built-in ranking dataset">
+          <span class="select-label">Preset</span>
+          <select id="presetSelect" class="studio-select">
+            <option value="languages">Top 30 Spoken Languages</option>
+            <option value="movies">Top 10 Highest Grossing Movies</option>
+          </select>
+        </div>
+
+        <div class="select-wrap" title="Choose visual color theme">
+          <span class="select-label">Theme</span>
+          <select id="themeSelect" class="studio-select">
+            <option value="teal">Cyber Teal</option>
+            <option value="gold">Cinematic Gold</option>
+            <option value="emerald">Emerald Wealth</option>
+            <option value="crimson">Crimson Pulse</option>
+          </select>
+        </div>
+
+        <div class="select-wrap" title="Video resolution & frame rate (720p 30fps is fastest for laptops)">
+          <span class="select-label">Quality</span>
+          <select id="qualitySelect" class="studio-select">
+            <option value="720-30" selected>720p 30fps (Fast)</option>
+            <option value="720-60">720p 60fps</option>
+            <option value="1080-30">1080p 30fps (HD)</option>
+            <option value="1080-60">1080p 60fps (Ultra)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="topbar-group">
+        <button id="btnEditData" class="btn" title="Edit JSON data, titles, or upload local photos/posters">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+          </svg>
+          <span>Edit Data &amp; Photos</span>
+        </button>
+
+        <button id="btnExportZip" class="btn btn-zip" title="Generate and download all cards as PNG images inside a single ZIP file">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
+          </svg>
+          <span>Export PNGs (ZIP)</span>
+        </button>
+
+        <button id="btnExportVideo" class="btn btn-video" title="Render and directly download full animated ranking video (No OBS required)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+          </svg>
+          <span>Export Video</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- =======================================================================
+         CENTER LIVE CANVAS STAGE
+         ======================================================================= -->
+    <main class="stage-area">
+      <div class="canvas-frame">
+        <canvas id="studioCanvas" width="1280" height="720"></canvas>
+      </div>
+
+      <!-- Export Progress Overlay (Video or Bulk ZIP) -->
+      <div id="exportOverlay" class="export-overlay" role="dialog" aria-modal="true">
+        <div class="export-card">
+          <div class="export-header">
+            <div class="rec-pill" id="exportBadge">
+              <span class="rec-dot" id="exportDot"></span>
+              <span id="exportBadgeText">RENDERING VIDEO</span>
+            </div>
+            <span id="exportFormatText" style="font-family:var(--font-mono);font-size:11px;color:var(--ui-muted);font-weight:700;">720p • 30fps</span>
+          </div>
+
+          <h3 id="exportHeadline" style="font-size:17px;font-weight:800;margin-bottom:4px;">Direct Video Export in Progress</h3>
+          <p id="exportSubtext" style="font-size:12px;color:var(--ui-muted);line-height:1.45;">
+            Keep this browser tab visible. File will download automatically once Rank #1 finishes its finale hold.
+          </p>
+
+          <div class="export-stats-grid">
+            <div class="export-stat-box">
+              <div class="export-stat-label">Card</div>
+              <div class="export-stat-val" id="expStatCard">1 / 30</div>
+            </div>
+            <div class="export-stat-box">
+              <div class="export-stat-label">Progress</div>
+              <div class="export-stat-val" id="expStatPct">0%</div>
+            </div>
+            <div class="export-stat-box">
+              <div class="export-stat-label">Elapsed</div>
+              <div class="export-stat-val" id="expStatTime">00:00</div>
+            </div>
+          </div>
+
+          <div class="progress-track">
+            <div id="exportProgressBar" class="progress-fill"></div>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:16px;">
+            <button id="btnCancelExport" class="btn">Cancel</button>
+            <button id="btnStopAndSave" class="btn btn-primary">Stop &amp; Save Now</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- =======================================================================
+         BOTTOM TIMELINE SCRUBBER & PLAYBACK DOCK
+         ======================================================================= -->
+    <footer class="bottombar">
+      <div class="scrubber-row">
+        <span id="scrubStart" class="scrubber-label">#30</span>
+        <div id="scrubberTrack" class="scrubber-track" title="Click or drag to jump to any rank">
+          <div id="scrubberFill" class="scrubber-fill">
+            <div class="scrubber-thumb"></div>
+          </div>
+        </div>
+        <span id="scrubEnd" class="scrubber-label end">#1</span>
+      </div>
+
+      <div class="controls-row">
+        <div class="topbar-group">
+          <button id="btnPlayPause" class="btn btn-primary" title="Play / Pause Preview (Space)">
+            <svg id="iconPlay" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="display:none;"><path d="M8 5v14l11-7z"/></svg>
+            <svg id="iconPause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+            <span id="playPauseLabel">Pause</span>
+          </button>
+
+          <button id="btnReset" class="btn btn-icon" title="Reset to Start (R)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>
+            </svg>
+          </button>
+
+          <div class="slider-pill" title="Adjust horizontal scrolling speed">
+            <span style="color:var(--ui-muted);font-size:11px;text-transform:uppercase;">Speed</span>
+            <input id="speedSlider" type="range" min="0.4" max="2.5" step="0.1" value="1.0" />
+            <span id="speedValue" style="font-family:var(--font-mono);min-width:34px;text-align:right;">1.0x</span>
+          </div>
+        </div>
+
+        <div class="topbar-group">
+          <button id="btnSlowMo" class="btn btn-amber" title="Automatically slows down from Rank #5 to #1 for suspense">
+            <span>Top 5 Slow-Mo: ON</span>
+          </button>
+
+          <button id="btnInsightToggle" class="btn btn-toggle-on" title="Show floating milestone insight bar every 10 cards">
+            <span>Insight Bars: ON</span>
+          </button>
+
+          <button id="btnSaveFrame" class="btn" title="Save current live canvas view as a high-res PNG thumbnail">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>
+            </svg>
+            <span>Save Frame PNG</span>
+          </button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- =========================================================================
+       BULK PNG ZIP EXPORT FORMAT SELECTOR MODAL
+       ========================================================================= -->
+  <div id="zipModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <h3 style="font-size:16px;font-weight:800;">Export All Cards as PNGs (.ZIP)</h3>
+        <button id="btnCloseZipModal" class="btn btn-icon" title="Close">&times;</button>
+      </div>
+      <p style="font-size:12px;color:var(--ui-muted);margin-bottom:14px;line-height:1.45;">
+        Generates crisp, fully-animated PNG images offline and bundles them into a single <code style="color:#6ee7b7;">ranking_cards.zip</code> file.
+      </p>
+
+      <div id="zipOptPoster" class="zip-option selected" data-zip-mode="poster">
+        <div style="width:34px;height:44px;border-radius:6px;background:linear-gradient(135deg,#0ea5e9,#1e293b);border:1px solid rgba(255,255,255,0.2);flex-shrink:0;"></div>
+        <div>
+          <div style="font-weight:800;font-size:13px;color:#fff;">Individual Cards (900 &times; 1200 PNG)</div>
+          <div style="font-size:11px;color:var(--ui-muted);margin-top:3px;line-height:1.4;">
+            Each card centered on a styled dark gradient portrait frame. Best for mobile video editors (VN, VITA, CapCut), Canva, Shorts &amp; Reels.
+          </div>
+        </div>
+      </div>
+
+      <div id="zipOptSlide" class="zip-option" data-zip-mode="slide">
+        <div style="width:46px;height:28px;border-radius:6px;background:linear-gradient(135deg,#10b981,#1e293b);border:1px solid rgba(255,255,255,0.2);flex-shrink:0;margin-top:6px;"></div>
+        <div>
+          <div style="font-weight:800;font-size:13px;color:#fff;">Full 16:9 Slides (1920 &times; 1080 PNG)</div>
+          <div style="font-size:11px;color:var(--ui-muted);margin-top:3px;line-height:1.4;">
+            Complete widescreen YouTube slide frame with animated studio backdrop, title header, and live progress bar. Drag straight into any timeline.
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
+        <button id="btnCancelZipModal" class="btn">Cancel</button>
+        <button id="btnStartZipExport" class="btn btn-zip">Generate &amp; Download ZIP</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       SLIDE-OVER DATA EDITOR & LOCAL PHOTOS DRAWER
+       ========================================================================= -->
+  <div id="drawerBackdrop" class="drawer-backdrop"></div>
+  <aside id="dataDrawer" class="drawer" aria-label="Data & Photos Editor">
+    <div class="drawer-header">
+      <div>
+        <div style="font-size:16px;font-weight:800;">Data &amp; Local Photos Studio</div>
+        <div style="font-size:11px;color:var(--ui-muted);margin-top:2px;">Edit ranking stats or attach offline posters/flags safely</div>
+      </div>
+      <button id="btnCloseDrawer" class="btn btn-icon" title="Close Drawer">&times;</button>
+    </div>
+
+    <div class="drawer-tabs">
+      <button class="tab-btn active" data-tab="jsonTab">JSON Data &amp; Settings</button>
+      <button class="tab-btn" data-tab="photosTab">Local Images / Posters</button>
+    </div>
+
+    <!-- TAB 1: SETTINGS & JSON EDITOR -->
+    <div id="jsonTab" class="drawer-body">
+      <div class="form-grid">
+        <div class="form-field full">
+          <label for="metaTitle">Video Title</label>
+          <input id="metaTitle" class="studio-input" type="text" />
+        </div>
+        <div class="form-field full">
+          <label for="metaSubtitle">Subtitle</label>
+          <input id="metaSubtitle" class="studio-input" type="text" />
+        </div>
+        <div class="form-field">
+          <label for="metaSource">Data Source</label>
+          <input id="metaSource" class="studio-input" type="text" />
+        </div>
+        <div class="form-field">
+          <label for="metaMetricLabel">Metric Label</label>
+          <input id="metaMetricLabel" class="studio-input" type="text" />
+        </div>
+        <div class="form-field">
+          <label for="metaPrefix">Unit Prefix (e.g. $)</label>
+          <input id="metaPrefix" class="studio-input" type="text" />
+        </div>
+        <div class="form-field">
+          <label for="metaSuffix">Unit Suffix (e.g. M, B)</label>
+          <input id="metaSuffix" class="studio-input" type="text" />
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
+        <span style="font-size:11px;font-weight:700;color:var(--ui-muted);text-transform:uppercase;">Items JSON Array (Rank #30 &rarr; #1)</span>
+        <div style="display:flex;gap:6px;">
+          <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none;" />
+          <button id="btnUploadJson" class="btn" style="padding:5px 9px;font-size:11px;">Upload .json</button>
+          <button id="btnDownloadJson" class="btn" style="padding:5px 9px;font-size:11px;">Download .json</button>
+          <button id="btnCopyJson" class="btn" style="padding:5px 9px;font-size:11px;">Copy</button>
+        </div>
+      </div>
+
+      <textarea id="jsonTextarea" class="json-box" spellcheck="false"></textarea>
+
+      <div id="jsonStatus" class="status-pill status-ok">
+        <span id="jsonStatusText">Valid JSON ready to apply.</span>
+        <button id="btnFormatJson" style="background:none;border:none;color:inherit;text-decoration:underline;cursor:pointer;font-size:11px;font-weight:700;">Format</button>
+      </div>
+    </div>
+
+    <!-- TAB 2: LOCAL IMAGES / POSTERS UPLOADER -->
+    <div id="photosTab" class="drawer-body" style="display:none;">
+      <div class="photo-bulk-box">
+        <div style="font-weight:800;font-size:13px;color:#e0f2fe;margin-bottom:4px;">Bulk Upload Local Posters / Flags (100% Offline)</div>
+        <p style="font-size:11px;color:#94a3b8;line-height:1.45;margin-bottom:10px;">
+          Select multiple photos at once. Files named with rank numbers (e.g. <code style="color:#7dd3fc;">1.jpg</code>, <code style="color:#7dd3fc;">rank_10.png</code>) or item names auto-match! Unmatched files assign in order. Local photos never fail CORS.
+        </p>
+        <input type="file" id="bulkPhotoInput" accept="image/*" multiple style="display:none;" />
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="btnBulkUploadPhotos" class="btn btn-primary">Choose Multiple Images</button>
+          <button id="btnClearAllLocalPhotos" class="btn">Clear All Local Photos</button>
+        </div>
+      </div>
+
+      <div id="photoListContainer">
+        <!-- Populated dynamically with one row per card -->
+      </div>
+    </div>
+
+    <div class="drawer-footer">
+      <span style="font-size:11px;color:var(--ui-muted);">Shortcuts: Space (Play) &bull; R (Reset)</span>
+      <div style="display:flex;gap:8px;">
+        <button id="btnCancelDrawer" class="btn">Close</button>
+        <button id="btnApplyData" class="btn btn-primary">Apply Live &amp; Restart</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Toast Banner -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- =========================================================================
+       COMPLETE SELF-CONTAINED APPLICATION ENGINE
+       ========================================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* =======================================================================
+         1. VISUAL THEMES (USED BY CANVAS RENDERER & EXPORTERS)
+         ======================================================================= */
+      const THEMES = {
+        teal: {
+          name: 'Cyber Teal',
+          bgCenter: '#0b2239',
+          bgEdge: '#030812',
+          orb1: 'rgba(6, 182, 212, 0.30)',
+          orb2: 'rgba(59, 130, 246, 0.25)',
+          orb3: 'rgba(139, 92, 246, 0.20)',
+          grid: 'rgba(56, 189, 248, 0.085)',
+          particle: 'rgba(103, 232, 249, 0.45)',
+          accent: '#22d3ee',
+          accent2: '#3b82f6',
+          accentSoft: 'rgba(34, 211, 238, 0.14)',
+          cardBgTop: 'rgba(14, 28, 48, 0.92)',
+          cardBgBot: 'rgba(8, 15, 29, 0.95)',
+          cardBorder: 'rgba(148, 163, 184, 0.22)',
+          barStart: '#0284c7',
+          barMid: '#22d3ee',
+          barEnd: '#818cf8'
+        },
+        gold: {
+          name: 'Cinematic Gold',
+          bgCenter: '#261a08',
+          bgEdge: '#080603',
+          orb1: 'rgba(245, 158, 11, 0.30)',
+          orb2: 'rgba(234, 88, 12, 0.22)',
+          orb3: 'rgba(250, 204, 21, 0.18)',
+          grid: 'rgba(251, 191, 36, 0.08)',
+          particle: 'rgba(253, 224, 71, 0.45)',
+          accent: '#fbbf24',
+          accent2: '#f97316',
+          accentSoft: 'rgba(251, 191, 36, 0.15)',
+          cardBgTop: 'rgba(32, 24, 13, 0.93)',
+          cardBgBot: 'rgba(16, 12, 7, 0.96)',
+          cardBorder: 'rgba(251, 191, 36, 0.22)',
+          barStart: '#b45309',
+          barMid: '#f59e0b',
+          barEnd: '#fde047'
+        },
+        emerald: {
+          name: 'Emerald Wealth',
+          bgCenter: '#072a20',
+          bgEdge: '#020c09',
+          orb1: 'rgba(16, 185, 129, 0.30)',
+          orb2: 'rgba(20, 184, 166, 0.24)',
+          orb3: 'rgba(52, 211, 153, 0.18)',
+          grid: 'rgba(52, 211, 153, 0.085)',
+          particle: 'rgba(110, 231, 183, 0.45)',
+          accent: '#10b981',
+          accent2: '#14b8a6',
+          accentSoft: 'rgba(16, 185, 129, 0.15)',
+          cardBgTop: 'rgba(10, 32, 25, 0.93)',
+          cardBgBot: 'rgba(6, 18, 14, 0.96)',
+          cardBorder: 'rgba(52, 211, 153, 0.22)',
+          barStart: '#047857',
+          barMid: '#10b981',
+          barEnd: '#2dd4bf'
+        },
+        crimson: {
+          name: 'Crimson Pulse',
+          bgCenter: '#2d0a16',
+          bgEdge: '#0a0306',
+          orb1: 'rgba(244, 63, 94, 0.32)',
+          orb2: 'rgba(225, 29, 72, 0.24)',
+          orb3: 'rgba(251, 146, 60, 0.18)',
+          grid: 'rgba(251, 113, 133, 0.085)',
+          particle: 'rgba(253, 164, 175, 0.45)',
+          accent: '#fb7185',
+          accent2: '#f43f5e',
+          accentSoft: 'rgba(244, 63, 94, 0.16)',
+          cardBgTop: 'rgba(34, 12, 20, 0.93)',
+          cardBgBot: 'rgba(18, 6, 11, 0.96)',
+          cardBorder: 'rgba(251, 113, 133, 0.24)',
+          barStart: '#be123c',
+          barMid: '#f43f5e',
+          barEnd: '#fb923c'
+        }
+      };
+
+      /* =======================================================================
+         2. BUILT-IN DATASETS (TOP 30 SPOKEN LANGUAGES & TOP 10 MOVIES)
+         ======================================================================= */
+      const PRESETS = {
+        languages: {
+          meta: {
+            title: 'TOP 30 MOST SPOKEN LANGUAGES',
+            subtitle: 'Total Global Speakers (Native + Second Language)',
+            badge: '2026 GLOBAL EDITION',
+            source: 'Ethnologue & UN Data',
+            theme: 'teal',
+            metricLabel: 'TOTAL SPEAKERS',
+            metricPrefix: '',
+            metricSuffix: 'M',
+            metricDecimals: 0
+          },
+          insights: [
+            { atRank: 20, tag: 'MILESTONE • TOP 20', text: 'Every language from #20 onward has more speakers than the entire population of Germany.' },
+            { atRank: 10, tag: 'GLOBAL INSIGHT • TOP 10', text: 'The Top 10 languages alone are spoken by nearly 50% of the entire human population.' },
+            { atRank: 5,  tag: 'FINALE • TOP 5', text: 'Entering the Elite Top 5 — Slow-Mo activated for the global linguistic giants!' }
+          ],
+          items: [
+            { rank: 30, name: 'Italian', subtitle: 'Italy & Switzerland', category: 'Romance', countryCode: 'it', value: 68, stat1Label: 'Native', stat1Value: '65M', stat2Label: 'Countries', stat2Value: '29', fact: 'Universal language of classical music terms like tempo, piano & forte.' },
+            { rank: 29, name: 'Javanese', subtitle: 'Java Island, Indonesia', category: 'Austronesian', countryCode: 'id', value: 69, stat1Label: 'Native', stat1Value: '68M', stat2Label: 'Countries', stat2Value: '3', fact: 'Largest language on Earth that does not hold national official status.' },
+            { rank: 28, name: 'Iranian Persian', subtitle: 'Iran (Farsi)', category: 'Indo-Iranian', countryCode: 'ir', value: 77, stat1Label: 'Native', stat1Value: '57M', stat2Label: 'Countries', stat2Value: '6', fact: 'Remained remarkably readable across 1,000 years of Persian poetry.' },
+            { rank: 27, name: 'Korean', subtitle: 'South & North Korea', category: 'Koreanic', countryCode: 'kr', value: 81, stat1Label: 'Native', stat1Value: '81M', stat2Label: 'Countries', stat2Value: '7', fact: 'Hangul alphabet was scientifically designed in 1443 to mirror mouth shapes.' },
+            { rank: 26, name: 'Western Punjabi', subtitle: 'Punjab, Pakistan', category: 'Indo-Aryan', countryCode: 'pk', value: 82, stat1Label: 'Native', stat1Value: '82M', stat2Label: 'Countries', stat2Value: '4', fact: 'Rare Indo-Aryan language that uses tonal pitch to shift word meanings.' },
+            { rank: 25, name: 'Wu Chinese', subtitle: 'Shanghai & Zhejiang', category: 'Sino-Tibetan', countryCode: 'cn', value: 83, stat1Label: 'Native', stat1Value: '83M', stat2Label: 'Region', stat2Value: 'East China', fact: 'Includes Shanghainese, spoken across China’s biggest financial hub.' },
+            { rank: 24, name: 'Tagalog', subtitle: 'Philippines (Filipino)', category: 'Austronesian', countryCode: 'ph', value: 84, stat1Label: 'Native', stat1Value: '29M', stat2Label: 'Countries', stat2Value: '4', fact: 'Foundation of Filipino, blending Austronesian roots with Spanish words.' },
+            { rank: 23, name: 'Vietnamese', subtitle: 'Vietnam', category: 'Austroasiatic', countryCode: 'vn', value: 85, stat1Label: 'Native', stat1Value: '85M', stat2Label: 'Tones', stat2Value: '6 Tones', fact: 'One syllable can carry six totally different meanings based on tone.' },
+            { rank: 22, name: 'Cantonese (Yue)', subtitle: 'Hong Kong & Guangdong', category: 'Sino-Tibetan', countryCode: 'hk', value: 86, stat1Label: 'Native', stat1Value: '85M', stat2Label: 'Countries', stat2Value: '8', fact: 'Preserves ancient Middle Chinese sounds and powers Hong Kong cinema.' },
+            { rank: 21, name: 'Swahili', subtitle: 'East Africa', category: 'Niger-Congo', countryCode: 'tz', value: 87, stat1Label: 'Native', stat1Value: '16M', stat2Label: 'Countries', stat2Value: '14', fact: 'Africa’s fastest-growing trade language connecting over a dozen nations.' },
+            { rank: 20, name: 'Tamil', subtitle: 'Tamil Nadu & Sri Lanka', category: 'Dravidian', countryCode: 'in', value: 88, stat1Label: 'Native', stat1Value: '79M', stat2Label: 'Countries', stat2Value: '12', fact: 'One of the world’s oldest continuously spoken classical languages (2,200+ yrs).' },
+            { rank: 19, name: 'Hausa', subtitle: 'Nigeria & Niger', category: 'Afroasiatic', countryCode: 'ng', value: 89, stat1Label: 'Native', stat1Value: '54M', stat2Label: 'Countries', stat2Value: '9', fact: 'Major West African trade tongue broadcast globally on international radio.' },
+            { rank: 18, name: 'Turkish', subtitle: 'Türkiye & Cyprus', category: 'Turkic', countryCode: 'tr', value: 90, stat1Label: 'Native', stat1Value: '84M', stat2Label: 'Countries', stat2Value: '15', fact: 'Agglutinative suffixes let a single Turkish word express a full sentence.' },
+            { rank: 17, name: 'Telugu', subtitle: 'Andhra & Telangana', category: 'Dravidian', countryCode: 'in', value: 96, stat1Label: 'Native', stat1Value: '83M', stat2Label: 'Countries', stat2Value: '4', fact: 'Called the "Italian of the East" because nearly every word ends in a vowel.' },
+            { rank: 16, name: 'Marathi', subtitle: 'Maharashtra, India', category: 'Indo-Aryan', countryCode: 'in', value: 99, stat1Label: 'Native', stat1Value: '83M', stat2Label: 'Heritage', stat2Value: '1,000+ Yrs', fact: 'Third largest native language in India with literature dating back to 1012 CE.' },
+            { rank: 15, name: 'Egyptian Arabic', subtitle: 'Egypt', category: 'Afroasiatic', countryCode: 'eg', value: 103, stat1Label: 'Native', stat1Value: '78M', stat2Label: 'Reach', stat2Value: 'Pan-Arab', fact: 'Most widely understood Arabic dialect thanks to Egypt’s cinema industry.' },
+            { rank: 14, name: 'Nigerian Pidgin', subtitle: 'Nigeria & West Africa', category: 'English Creole', countryCode: 'ng', value: 121, stat1Label: 'Native', stat1Value: '5M', stat2Label: 'L2 Speakers', stat2Value: '116M', fact: 'Unites 500+ local Nigerian tongues and fuels Afrobeats hits worldwide.' },
+            { rank: 13, name: 'Japanese', subtitle: 'Japan', category: 'Japonic', countryCode: 'jp', value: 123, stat1Label: 'Native', stat1Value: '123M', stat2Label: 'Scripts', stat2Value: '3 Systems', fact: 'Combines Kanji, Hiragana, and Katakana simultaneously in one sentence.' },
+            { rank: 12, name: 'Standard German', subtitle: 'Germany, Austria, Swiss', category: 'Germanic', countryCode: 'de', value: 134, stat1Label: 'Native', stat1Value: '76M', stat2Label: 'Countries', stat2Value: '28', fact: 'Largest native language in the European Union and hub of engineering.' },
+            { rank: 11, name: 'Indonesian', subtitle: 'Indonesia', category: 'Austronesian', countryCode: 'id', value: 199, stat1Label: 'Native', stat1Value: '44M', stat2Label: 'L2 Speakers', stat2Value: '155M', fact: 'Unites 17,000+ islands and 700 regional languages under one common tongue.' },
+            { rank: 10, name: 'Urdu', subtitle: 'Pakistan & India', category: 'Indo-Aryan', countryCode: 'pk', value: 238, stat1Label: 'Native', stat1Value: '71M', stat2Label: 'Countries', stat2Value: '10', fact: 'Celebrated for classic ghazals and shares spoken grammar with Hindi.' },
+            { rank: 9, name: 'Russian', subtitle: 'Russia & Eastern Europe', category: 'Slavic', countryCode: 'ru', value: 255, stat1Label: 'Native', stat1Value: '147M', stat2Label: 'Countries', stat2Value: '19', fact: 'Mandatory language for all astronauts aboard the International Space Station.' },
+            { rank: 8, name: 'Portuguese', subtitle: 'Brazil & Portugal', category: 'Romance', countryCode: 'br', value: 264, stat1Label: 'Native', stat1Value: '236M', stat2Label: 'Countries', stat2Value: '15', fact: 'Most spoken language in the Southern Hemisphere, led by Brazil.' },
+            { rank: 7, name: 'Bengali', subtitle: 'Bangladesh & West Bengal', category: 'Indo-Aryan', countryCode: 'bd', value: 278, stat1Label: 'Native', stat1Value: '237M', stat2Label: 'Countries', stat2Value: '5', fact: 'Inspired UNESCO’s International Mother Language Day every February 21.' },
+            { rank: 6, name: 'French', subtitle: 'France & Francophone Africa', category: 'Romance', countryCode: 'fr', value: 312, stat1Label: 'Native', stat1Value: '74M', stat2Label: 'Countries', stat2Value: '54', fact: 'Official across 5 continents and projected to grow rapidly across Africa.' },
+            { rank: 5, name: 'Arabic (MSA)', subtitle: 'Middle East & North Africa', category: 'Semitic', countryCode: 'sa', value: 332, stat1Label: 'Official In', stat1Value: '26 Nations', stat2Label: 'Script', stat2Value: 'RTL', fact: 'Gave global languages key words like algebra, algorithm, zero, and coffee.' },
+            { rank: 4, name: 'Spanish', subtitle: 'Latin America & Spain', category: 'Romance', countryCode: 'es', value: 560, stat1Label: 'Native', stat1Value: '486M', stat2Label: 'Countries', stat2Value: '31', fact: 'World’s 2nd largest native language and official in 20 sovereign countries.' },
+            { rank: 3, name: 'Hindi', subtitle: 'India', category: 'Indo-Aryan', countryCode: 'in', value: 609, stat1Label: 'Native', stat1Value: '345M', stat2Label: 'Script', stat2Value: 'Devanagari', fact: 'Written in phonetic Devanagari script and loved globally via Bollywood.' },
+            { rank: 2, name: 'Mandarin Chinese', subtitle: 'China, Taiwan & Singapore', category: 'Sino-Tibetan', countryCode: 'cn', value: 1140, stat1Label: 'Native', stat1Value: '941M', stat2Label: 'Countries', stat2Value: '16', fact: 'Holds the #1 spot on Earth for the most native first-language speakers.' },
+            { rank: 1, name: 'English', subtitle: 'Global Lingua Franca', category: 'Germanic', countryCode: 'gb', value: 1515, stat1Label: 'Native', stat1Value: '380M', stat2Label: 'Countries', stat2Value: '146', fact: 'Over 1.1 billion people speak English as a second language worldwide.' }
+          ]
+        },
+
+        movies: {
+          meta: {
+            title: 'TOP 10 HIGHEST GROSSING MOVIES',
+            subtitle: 'All-Time Worldwide Box Office (USD Billions)',
+            badge: 'BOX OFFICE LEGENDS',
+            source: 'Box Office Mojo & The Numbers',
+            theme: 'gold',
+            metricLabel: 'WORLDWIDE GROSS',
+            metricPrefix: '$',
+            metricSuffix: 'B',
+            metricDecimals: 2
+          },
+          insights: [
+            { atRank: 5, tag: 'CINEMA MILESTONE • TOP 5', text: 'Only 5 films in history passed $2.1B — and James Cameron directed three of them!' }
+          ],
+          items: [
+            { rank: 10, name: 'Jurassic World', subtitle: 'Dir. Colin Trevorrow', category: 'Sci-Fi / Adventure', posterColor: '#065f46', posterAccent: '#34d399', value: 1.67, stat1Label: 'Release', stat1Value: '2015', stat2Label: 'Studio', stat2Value: 'Universal', fact: 'First film in history to cross $500M worldwide on its opening weekend.' },
+            { rank: 9, name: 'Inside Out 2', subtitle: 'Dir. Kelsey Mann', category: 'Animation / Family', posterColor: '#4c1d95', posterAccent: '#fb923c', value: 1.70, stat1Label: 'Release', stat1Value: '2024', stat2Label: 'Studio', stat2Value: 'Pixar', fact: 'Fastest animated movie ever to pass $1 billion — in just 19 days.' },
+            { rank: 8, name: 'Spider-Man: NWH', subtitle: 'Dir. Jon Watts', category: 'Superhero / Action', posterColor: '#7f1d1d', posterAccent: '#f87171', value: 1.92, stat1Label: 'Release', stat1Value: '2021', stat2Label: 'Studio', stat2Value: 'Sony / Marvel', fact: 'Earned nearly $2 billion globally without releasing in mainland China.' },
+            { rank: 7, name: 'Avengers: Infinity War', subtitle: 'Dir. Russo Brothers', category: 'Superhero / Sci-Fi', posterColor: '#312e81', posterAccent: '#a78bfa', value: 2.05, stat1Label: 'Release', stat1Value: '2018', stat2Label: 'Studio', stat2Value: 'Marvel', fact: 'First superhero film in history to break the $2 billion global mark.' },
+            { rank: 6, name: 'Star Wars: Force Awakens', subtitle: 'Dir. J. J. Abrams', category: 'Space Opera', posterColor: '#27272a', posterAccent: '#facc15', value: 2.07, stat1Label: 'Release', stat1Value: '2015', stat2Label: 'Domestic', stat2Value: '$936M (#1)', fact: 'Still holds the all-time North American domestic record at $936.7M.' },
+            { rank: 5, name: 'Ne Zha 2', subtitle: 'Dir. Jiaozi', category: 'Animation / Fantasy', posterColor: '#7c2d12', posterAccent: '#fde047', value: 2.15, stat1Label: 'Release', stat1Value: '2025', stat2Label: 'Record', stat2Value: '#1 Animated', fact: 'First non-Hollywood & first animated film ever to surpass $2 billion.' },
+            { rank: 4, name: 'Titanic', subtitle: 'Dir. James Cameron', category: 'Romance / Drama', posterColor: '#0c4a6e', posterAccent: '#38bdf8', value: 2.26, stat1Label: 'Release', stat1Value: '1997', stat2Label: 'Oscars', stat2Value: '11 Won', fact: 'Held the #1 global record for 12 years and stayed #1 in US for 15 weeks.' },
+            { rank: 3, name: 'Avatar: Way of Water', subtitle: 'Dir. James Cameron', category: 'Sci-Fi / Epic', posterColor: '#164e63', posterAccent: '#22d3ee', value: 2.32, stat1Label: 'Release', stat1Value: '2022', stat2Label: 'Studio', stat2Value: '20th Century', fact: 'Pioneered real underwater performance capture after a 13-year wait.' },
+            { rank: 2, name: 'Avengers: Endgame', subtitle: 'Dir. Russo Brothers', category: 'Superhero / Epic', posterColor: '#3b0764', posterAccent: '#e879f9', value: 2.80, stat1Label: 'Release', stat1Value: '2019', stat2Label: 'Opening', stat2Value: '$1.22B Wknd', fact: 'Shattered global box office records with $1.22B in just 5 days.' },
+            { rank: 1, name: 'Avatar', subtitle: 'Dir. James Cameron', category: 'Sci-Fi / Epic', posterColor: '#064e3b', posterAccent: '#fbbf24', value: 2.92, stat1Label: 'Release', stat1Value: '2009', stat2Label: 'Studio', stat2Value: '20th Century', fact: 'Sparked the modern 3D cinema boom and remains the #1 film of all time.' }
+          ]
+        }
+      };
+
+      /* =======================================================================
+         3. LOGICAL 1920x1080 LAYOUT CONSTANTS & RUNTIME STATE
+         ======================================================================= */
+      const LOGICAL_W = 1920;
+      const LOGICAL_H = 1080;
+      const CARD_W = 432;
+      const CARD_H = 668;
+      const CARD_GAP = 48;
+      const CARD_STEP = CARD_W + CARD_GAP;
+      const CARD_CENTER_Y = 566;
+      const FINALE_HOLD_SECONDS = 2.5;
+
+      // Floating subtle ambient particles (deterministic lightweight array)
+      const PARTICLES = Array.from({ length: 36 }, (_, i) => ({
+        x: ((i * 197.3) % LOGICAL_W),
+        y: ((i * 131.7) % LOGICAL_H),
+        r: 1.8 + (i % 4) * 1.1,
+        vx: -10 - (i % 5) * 4.5,
+        vy: -4 + (i % 3) * 3.5,
+        alpha: 0.16 + (i % 5) * 0.08
+      }));
+
+      // Finale celebration sparks for Rank #1 hold
+      const CELEBRATION_SPARKS = Array.from({ length: 28 }, (_, i) => ({
+        angle: (i / 28) * Math.PI * 2,
+        speed: 80 + (i % 5) * 45,
+        radius: 2.5 + (i % 4) * 1.4,
+        phase: (i * 0.37) % 1
+      }));
+
+      const state = {
+        data: JSON.parse(JSON.stringify(PRESETS.languages)),
+        themeKey: 'teal',
+        canvasW: 1280,
+        canvasH: 720,
+        fps: 30,
+        isPlaying: true,
+        speedMultiplier: 1.0,
+        baseSpeed: 215, // Logical px/sec at 1.0x speed
+        slowMoEnabled: true,
+        insightsEnabled: true,
+
+        // Track timeline state
+        startX: 0,
+        endX: 0,
+        currentX: 0,
+        maxValue: 1,
+        animTime: 0,
+        finaleHoldTimer: 0,
+        inFinaleHold: false,
+        lastRafTime: 0,
+        cardAnimStates: [], // { started: boolean, progress: 0..1 }
+
+        // Export state
+        isExportingVideo: false,
+        isExportingZip: false,
+        zipCancelRequested: false,
+        zipMode: 'poster', // 'poster' (900x1200) | 'slide' (1920x1080)
+        mediaRecorder: null,
+        recordedChunks: [],
+        exportStartTime: 0,
+        exportMimeType: 'video/webm',
+        exportExt: 'webm',
+        exportCancelled: false,
+
+        // UI state
+        isScrubbing: false,
+        toastTimer: null
+      };
+
+      /* =======================================================================
+         4. CORS-SAFE IMAGE LOADER & CACHE (NEVER TAINTS CANVAS)
+         ======================================================================= */
+      const imageCache = new Map(); // key -> { status: 'loading'|'loaded'|'error', img: HTMLImageElement }
+
+      function getItemImageKey(item) {
+        if (item.localImage && item.localImage.startsWith('data:image')) {
+          return item.localImage;
+        }
+        if (item.imageUrl && item.imageUrl.trim() !== '') {
+          return item.imageUrl.trim();
+        }
+        if (item.countryCode && /^[a-zA-Z]{2}$/.test(item.countryCode.trim())) {
+          return `https://flagcdn.com/w320/${item.countryCode.trim().toLowerCase()}.png`;
+        }
+        return '';
+      }
+
+      function requestImage(src) {
+        if (!src) return null;
+        if (imageCache.has(src)) {
+          return imageCache.get(src);
+        }
+
+        const entry = { status: 'loading', img: new Image() };
+        // CRITICAL: crossOrigin = 'anonymous' guarantees canvas is NEVER tainted
+        if (!src.startsWith('data:')) {
+          entry.img.crossOrigin = 'anonymous';
+        }
+        entry.img.onload = () => {
+          entry.status = (entry.img.naturalWidth > 0) ? 'loaded' : 'error';
+        };
+        entry.img.onerror = () => {
+          entry.status = 'error';
+        };
+        entry.img.src = src;
+        imageCache.set(src, entry);
+        return entry;
+      }
+
+      function preloadAllImages() {
+        const items = state.data.items || [];
+        const pending = [];
+        items.forEach(item => {
+          const src = getItemImageKey(item);
+          if (!src) return;
+          const entry = requestImage(src);
+          if (entry && entry.status === 'loading') {
+            pending.push(new Promise(resolve => {
+              const prevLoad = entry.img.onload;
+              const prevErr = entry.img.onerror;
+              entry.img.onload = () => { if (prevLoad) prevLoad(); resolve(); };
+              entry.img.onerror = () => { if (prevErr) prevErr(); resolve(); };
+            }));
+          }
+        });
+        // Wait at most 1.5s so slow networks never stall export
+        return Promise.race([
+          Promise.all(pending),
+          new Promise(resolve => setTimeout(resolve, 1500))
+        ]);
+      }
+
+      /* =======================================================================
+         5. DOM ELEMENTS
+         ======================================================================= */
+      const dom = {
+        canvas: document.getElementById('studioCanvas'),
+        presetSelect: document.getElementById('presetSelect'),
+        themeSelect: document.getElementById('themeSelect'),
+        qualitySelect: document.getElementById('qualitySelect'),
+        btnEditData: document.getElementById('btnEditData'),
+        btnExportZip: document.getElementById('btnExportZip'),
+        btnExportVideo: document.getElementById('btnExportVideo'),
+        btnPlayPause: document.getElementById('btnPlayPause'),
+        iconPlay: document.getElementById('iconPlay'),
+        iconPause: document.getElementById('iconPause'),
+        playPauseLabel: document.getElementById('playPauseLabel'),
+        btnReset: document.getElementById('btnReset'),
+        speedSlider: document.getElementById('speedSlider'),
+        speedValue: document.getElementById('speedValue'),
+        btnSlowMo: document.getElementById('btnSlowMo'),
+        btnInsightToggle: document.getElementById('btnInsightToggle'),
+        btnSaveFrame: document.getElementById('btnSaveFrame'),
+        scrubStart: document.getElementById('scrubStart'),
+        scrubEnd: document.getElementById('scrubEnd'),
+        scrubberTrack: document.getElementById('scrubberTrack'),
+        scrubberFill: document.getElementById('scrubberFill'),
+
+        // Export Overlay
+        exportOverlay: document.getElementById('exportOverlay'),
+        exportBadgeText: document.getElementById('exportBadgeText'),
+        exportDot: document.getElementById('exportDot'),
+        exportFormatText: document.getElementById('exportFormatText'),
+        exportHeadline: document.getElementById('exportHeadline'),
+        exportSubtext: document.getElementById('exportSubtext'),
+        expStatCard: document.getElementById('expStatCard'),
+        expStatPct: document.getElementById('expStatPct'),
+        expStatTime: document.getElementById('expStatTime'),
+        exportProgressBar: document.getElementById('exportProgressBar'),
+        btnCancelExport: document.getElementById('btnCancelExport'),
+        btnStopAndSave: document.getElementById('btnStopAndSave'),
+
+        // ZIP Modal
+        zipModal: document.getElementById('zipModal'),
+        zipOptPoster: document.getElementById('zipOptPoster'),
+        zipOptSlide: document.getElementById('zipOptSlide'),
+        btnCloseZipModal: document.getElementById('btnCloseZipModal'),
+        btnCancelZipModal: document.getElementById('btnCancelZipModal'),
+        btnStartZipExport: document.getElementById('btnStartZipExport'),
+
+        // Drawer
+        drawerBackdrop: document.getElementById('drawerBackdrop'),
+        dataDrawer: document.getElementById('dataDrawer'),
+        btnCloseDrawer: document.getElementById('btnCloseDrawer'),
+        btnCancelDrawer: document.getElementById('btnCancelDrawer'),
+        btnApplyData: document.getElementById('btnApplyData'),
+        jsonTab: document.getElementById('jsonTab'),
+        photosTab: document.getElementById('photosTab'),
+        metaTitle: document.getElementById('metaTitle'),
+        metaSubtitle: document.getElementById('metaSubtitle'),
+        metaSource: document.getElementById('metaSource'),
+        metaMetricLabel: document.getElementById('metaMetricLabel'),
+        metaPrefix: document.getElementById('metaPrefix'),
+        metaSuffix: document.getElementById('metaSuffix'),
+        jsonTextarea: document.getElementById('jsonTextarea'),
+        jsonStatus: document.getElementById('jsonStatus'),
+        jsonStatusText: document.getElementById('jsonStatusText'),
+        jsonFileInput: document.getElementById('jsonFileInput'),
+        btnUploadJson: document.getElementById('btnUploadJson'),
+        btnDownloadJson: document.getElementById('btnDownloadJson'),
+        btnCopyJson: document.getElementById('btnCopyJson'),
+        btnFormatJson: document.getElementById('btnFormatJson'),
+        bulkPhotoInput: document.getElementById('bulkPhotoInput'),
+        btnBulkUploadPhotos: document.getElementById('btnBulkUploadPhotos'),
+        btnClearAllLocalPhotos: document.getElementById('btnClearAllLocalPhotos'),
+        photoListContainer: document.getElementById('photoListContainer'),
+
+        toast: document.getElementById('toast')
+      };
+
+      const ctx = dom.canvas.getContext('2d', { alpha: false });
+
+      /* =======================================================================
+         6. UTILITY HELPERS (FORMATTING, ROUNDED RECTS, WORD WRAP, TOAST)
+         ======================================================================= */
+      function showToast(msg, duration = 2200) {
+        clearTimeout(state.toastTimer);
+        dom.toast.textContent = msg;
+        dom.toast.classList.add('show');
+        state.toastTimer = setTimeout(() => {
+          dom.toast.classList.remove('show');
+        }, duration);
+      }
+
+      function formatMetric(val, meta) {
+        const decimals = Number.isInteger(meta.metricDecimals) ? meta.metricDecimals : 0;
+        const prefix = meta.metricPrefix || '';
+        const suffix = meta.metricSuffix || '';
+        const numStr = Number(val).toLocaleString('en-US', {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals
+        });
+        return `${prefix}${numStr}${suffix}`;
+      }
+
+      function formatElapsed(ms) {
+        const totalSec = Math.max(0, Math.floor(ms / 1000));
+        const m = String(Math.floor(totalSec / 60)).padStart(2, '0');
+        const s = String(totalSec % 60).padStart(2, '0');
+        return `${m}:${s}`;
+      }
+
+      function safeFileName(str) {
+        return String(str || 'ranking')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '_')
+          .replace(/^_+|_+$/g, '')
+          .slice(0, 48) || 'ranking';
+      }
+
+      function drawRoundedRectPath(c, x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        c.beginPath();
+        c.moveTo(x + radius, y);
+        c.arcTo(x + w, y, x + w, y + h, radius);
+        c.arcTo(x + w, y + h, x, y + h, radius);
+        c.arcTo(x, y + h, x, y, radius);
+        c.arcTo(x, y, x + w, y, radius);
+        c.closePath();
+      }
+
+      function drawTextEllipsis(c, text, x, y, maxWidth) {
+        const str = String(text || '');
+        if (c.measureText(str).width <= maxWidth) {
+          c.fillText(str, x, y);
+          return;
+        }
+        let truncated = str;
+        while (truncated.length > 1 && c.measureText(truncated + '…').width > maxWidth) {
+          truncated = truncated.slice(0, -1);
+        }
+        c.fillText(truncated + '…', x, y);
+      }
+
+      function drawWrappedLines(c, text, x, y, maxWidth, lineHeight, maxLines) {
+        const words = String(text || '').split(/\s+/);
+        const lines = [];
+        let current = '';
+
+        for (let i = 0; i < words.length; i++) {
+          const test = current ? `${current} ${words[i]}` : words[i];
+          if (c.measureText(test).width <= maxWidth) {
+            current = test;
+          } else {
+            if (current) lines.push(current);
+            current = words[i];
+            if (lines.length === maxLines - 1) {
+              // Gather remaining words for last line with ellipsis
+              const rest = words.slice(i).join(' ');
+              lines.push(rest);
+              current = '';
+              break;
+            }
+          }
+        }
+        if (current && lines.length < maxLines) {
+          lines.push(current);
+        }
+
+        lines.slice(0, maxLines).forEach((line, idx) => {
+          if (idx === maxLines - 1) {
+            drawTextEllipsis(c, line, x, y + idx * lineHeight, maxWidth);
+          } else {
+            c.fillText(line, x, y + idx * lineHeight);
+          }
+        });
+      }
+
+      function drawImageCover(c, img, x, y, w, h) {
+        const iw = img.naturalWidth || img.width;
+        const ih = img.naturalHeight || img.height;
+        if (!iw || !ih) return;
+        const scale = Math.max(w / iw, h / ih);
+        const dw = iw * scale;
+        const dh = ih * scale;
+        const dx = x + (w - dw) / 2;
+        const dy = y + (h - dh) / 2;
+        c.drawImage(img, dx, dy, dw, dh);
+      }
+
+      /* =======================================================================
+         7. CANVAS RENDERING PRIMITIVES (BG, HEADER, CARD, INSIGHT BANNER)
+         ======================================================================= */
+      function drawStudioBackground(c, w, h, theme, t) {
+        // Deep radial gradient studio backdrop
+        const bgGrad = c.createRadialGradient(w * 0.5, h * 0.45, 40, w * 0.5, h * 0.5, Math.max(w, h) * 0.78);
+        bgGrad.addColorStop(0, theme.bgCenter);
+        bgGrad.addColorStop(1, theme.bgEdge);
+        c.fillStyle = bgGrad;
+        c.fillRect(0, 0, w, h);
+
+        // Moving subtle ambient radial orbs
+        const orbs = [
+          { x: w * (0.20 + Math.sin(t * 0.22) * 0.08), y: h * (0.22 + Math.cos(t * 0.18) * 0.07), r: Math.max(w, h) * 0.36, color: theme.orb1 },
+          { x: w * (0.82 + Math.cos(t * 0.19) * 0.09), y: h * (0.78 + Math.sin(t * 0.21) * 0.08), r: Math.max(w, h) * 0.38, color: theme.orb2 },
+          { x: w * (0.50 + Math.sin(t * 0.15 + 1.2) * 0.10), y: h * (0.52 + Math.cos(t * 0.16) * 0.05), r: Math.max(w, h) * 0.28, color: theme.orb3 }
+        ];
+        for (let i = 0; i < orbs.length; i++) {
+          const o = orbs[i];
+          const og = c.createRadialGradient(o.x, o.y, 10, o.x, o.y, o.r);
+          og.addColorStop(0, o.color);
+          og.addColorStop(1, 'rgba(0,0,0,0)');
+          c.fillStyle = og;
+          c.fillRect(0, 0, w, h);
+        }
+
+        // Slow-drifting geometric grid
+        const gridSpacing = 68;
+        const offsetX = -(t * 18) % gridSpacing;
+        const offsetY = (t * 8) % gridSpacing;
+        c.strokeStyle = theme.grid;
+        c.lineWidth = 1;
+        c.beginPath();
+        for (let gx = offsetX; gx < w; gx += gridSpacing) {
+          c.moveTo(gx, 0);
+          c.lineTo(gx, h);
+        }
+        for (let gy = offsetY; gy < h; gy += gridSpacing) {
+          c.moveTo(0, gy);
+          c.lineTo(w, gy);
+        }
+        c.stroke();
+
+        // Floating bokeh particles
+        c.fillStyle = theme.particle;
+        for (let i = 0; i < PARTICLES.length; i++) {
+          const p = PARTICLES[i];
+          const px = ((p.x + p.vx * t) % w + w) % w;
+          const py = ((p.y + p.vy * t) % h + h) % h;
+          c.globalAlpha = p.alpha * (0.65 + 0.35 * Math.sin(t * 1.4 + i));
+          c.beginPath();
+          c.arc(px, py, p.r, 0, Math.PI * 2);
+          c.fill();
+        }
+        c.globalAlpha = 1;
+
+        // Subtle center spotlight beam behind focus card
+        const spot = c.createRadialGradient(w * 0.5, h * 0.53, 20, w * 0.5, h * 0.53, w * 0.30);
+        spot.addColorStop(0, theme.accentSoft);
+        spot.addColorStop(1, 'rgba(0,0,0,0)');
+        c.fillStyle = spot;
+        c.fillRect(0, 0, w, h);
+      }
+
+      function drawTopHeader(c, meta, theme, progressRatio, focusedRank, totalItems, slowMoActive) {
+        // 1. Live top-edge overall progress bar (full 1920 width)
+        c.fillStyle = 'rgba(255, 255, 255, 0.08)';
+        c.fillRect(0, 0, LOGICAL_W, 7);
+        const topBarGrad = c.createLinearGradient(0, 0, LOGICAL_W, 0);
+        topBarGrad.addColorStop(0, theme.barStart);
+        topBarGrad.addColorStop(0.55, theme.barMid);
+        topBarGrad.addColorStop(1, theme.barEnd);
+        c.fillStyle = topBarGrad;
+        c.fillRect(0, 0, LOGICAL_W * Math.max(0, Math.min(1, progressRatio)), 7);
+
+        // Header subtle glass backdrop strip
+        const headerBg = c.createLinearGradient(0, 7, 0, 165);
+        headerBg.addColorStop(0, 'rgba(3, 7, 18, 0.72)');
+        headerBg.addColorStop(1, 'rgba(3, 7, 18, 0.0)');
+        c.fillStyle = headerBg;
+        c.fillRect(0, 7, LOGICAL_W, 158);
+
+        // Left Badge Pill
+        const badgeText = (meta.badge || 'GLOBAL RANKING').toUpperCase();
+        c.font = '800 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        const badgeW = c.measureText(badgeText).width + 38;
+        drawRoundedRectPath(c, 58, 30, badgeW, 30, 15);
+        c.fillStyle = theme.accentSoft;
+        c.fill();
+        c.strokeStyle = theme.accent;
+        c.lineWidth = 1.5;
+        c.stroke();
+
+        // Pulsing dot inside badge
+        c.fillStyle = theme.accent;
+        c.beginPath();
+        c.arc(75, 45, 4.5, 0, Math.PI * 2);
+        c.fill();
+
+        c.fillStyle = theme.accent;
+        c.textBaseline = 'middle';
+        c.fillText(badgeText, 88, 45.5);
+
+        // Slow-Mo Active Pill
+        if (slowMoActive) {
+          const smText = 'FINALE SLOW-MO';
+          const smX = 58 + badgeW + 12;
+          const smW = c.measureText(smText).width + 26;
+          drawRoundedRectPath(c, smX, 30, smW, 30, 15);
+          c.fillStyle = 'rgba(245, 158, 11, 0.22)';
+          c.fill();
+          c.strokeStyle = '#fbbf24';
+          c.lineWidth = 1.5;
+          c.stroke();
+          c.fillStyle = '#fde68a';
+          c.fillText(smText, smX + 13, 45.5);
+        }
+
+        // Main Title
+        c.fillStyle = '#ffffff';
+        c.font = '900 44px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        c.textBaseline = 'alphabetic';
+        drawTextEllipsis(c, meta.title || 'TOP RANKING', 58, 112, 1320);
+
+        // Subtitle
+        c.fillStyle = '#94a3b8';
+        c.font = '500 20px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        drawTextEllipsis(c, meta.subtitle || '', 58, 144, 1320);
+
+        // Top-Right Rank Pill
+        const rankPillW = 216;
+        const rankPillX = LOGICAL_W - 58 - rankPillW;
+        drawRoundedRectPath(c, rankPillX, 34, rankPillW, 56, 14);
+        c.fillStyle = 'rgba(15, 23, 42, 0.78)';
+        c.fill();
+        c.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+        c.lineWidth = 1.5;
+        c.stroke();
+
+        c.fillStyle = '#94a3b8';
+        c.font = '700 14px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        c.textBaseline = 'middle';
+        c.fillText('RANK', rankPillX + 18, 62);
+
+        c.fillStyle = focusedRank === 1 ? '#fbbf24' : '#ffffff';
+        c.font = '800 28px ui-monospace, SFMono-Regular, Menlo, monospace';
+        c.fillText(`#${focusedRank}`, rankPillX + 72, 62);
+
+        c.fillStyle = '#64748b';
+        c.font = '600 18px ui-monospace, SFMono-Regular, Menlo, monospace';
+        c.fillText(`/ ${totalItems}`, rankPillX + 148, 63);
+
+        // Top-Right Source Label
+        const sourceText = `Source: ${meta.source || 'Verified Public Data'}`;
+        c.font = '600 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        const srcW = Math.min(420, c.measureText(sourceText).width + 28);
+        drawRoundedRectPath(c, LOGICAL_W - 58 - srcW, 102, srcW, 30, 9);
+        c.fillStyle = 'rgba(0, 0, 0, 0.40)';
+        c.fill();
+        c.fillStyle = '#cbd5e1';
+        c.textBaseline = 'middle';
+        drawTextEllipsis(c, sourceText, LOGICAL_W - 58 - srcW + 14, 117, srcW - 28);
+        c.textBaseline = 'alphabetic';
+      }
+
+      /**
+       * Draws a stylish fallback emblem/poster when a remote image isn't provided
+       * or fails CORS — guarantees zero SecurityError during export.
+       */
+      function drawStylizedFallbackArt(c, item, x, y, w, h, theme) {
+        const bg1 = item.posterColor || '#172554';
+        const acc = item.posterAccent || theme.accent;
+
+        const grad = c.createLinearGradient(x, y, x + w, y + h);
+        grad.addColorStop(0, bg1);
+        grad.addColorStop(1, '#090d1a');
+        c.fillStyle = grad;
+        c.fillRect(x, y, w, h);
+
+        // Decorative subtle rings
+        c.save();
+        c.strokeStyle = acc;
+        c.globalAlpha = 0.22;
+        c.lineWidth = 2;
+        c.beginPath();
+        c.arc(x + w * 0.78, y + h * 0.26, h * 0.55, 0, Math.PI * 2);
+        c.stroke();
+        c.beginPath();
+        c.arc(x + w * 0.20, y + h * 0.85, h * 0.42, 0, Math.PI * 2);
+        c.stroke();
+        c.restore();
+
+        // Crisp center emblem badge with initials or country code
+        const initials = (item.countryCode && item.countryCode.length === 2)
+          ? item.countryCode.toUpperCase()
+          : String(item.name || 'IT')
+              .split(/\s+/)
+              .slice(0, 2)
+              .map(s => s[0] || '')
+              .join('')
+              .toUpperCase();
+
+        c.save();
+        c.fillStyle = 'rgba(255, 255, 255, 0.10)';
+        c.strokeStyle = acc;
+        c.lineWidth = 2.5;
+        c.beginPath();
+        c.arc(x + w / 2, y + h * 0.44, 46, 0, Math.PI * 2);
+        c.fill();
+        c.stroke();
+
+        c.fillStyle = '#ffffff';
+        c.font = '900 34px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.fillText(initials, x + w / 2, y + h * 0.44 + 2);
+
+        // Movie / Item stylized poster subtitle ribbon
+        c.fillStyle = acc;
+        c.font = '800 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        drawTextEllipsis(c, (item.name || '').toUpperCase(), x + w / 2, y + h * 0.82, w - 36);
+        c.restore();
+      }
+
+      /**
+       * Renders a single ranking card centered at (centerX, centerY) with given scale,
+       * focus intensity (0..1), and animation progress (0..1 for bar & number count-up).
+       */
+      function drawRankingCard(c, item, opts) {
+        const {
+          centerX,
+          centerY,
+          scale,
+          opacity,
+          focusIntensity,
+          animProgress, // 0..1 eased progress for number count-up & progress bar
+          theme,
+          meta,
+          maxValue,
+          time,
+          isFinaleSparkle
+        } = opts;
+
+        const rank = Number(item.rank) || 1;
+        const val = Number(item.value) || 0;
+        const rawPct = Math.max(0, Math.min(100, (val / Math.max(1e-6, maxValue)) * 100));
+        const visualTargetPct = Math.max(8, rawPct);
+
+        // Ease-out cubic for count-up and bar fill
+        const eased = 1 - Math.pow(1 - Math.max(0, Math.min(1, animProgress)), 3);
+        const displayVal = val * eased;
+        const displayBarPct = visualTargetPct * eased;
+
+        // Top 3 medal color profiles
+        let borderColor = theme.cardBorder;
+        let glowColor = theme.accent;
+        let cardTop = theme.cardBgTop;
+        let cardBot = theme.cardBgBot;
+        let badgeBg = theme.accentSoft;
+        let badgeBorder = theme.accent;
+        let badgeTextCol = '#ffffff';
+        let barStart = theme.barStart;
+        let barMid = theme.barMid;
+        let barEnd = theme.barEnd;
+
+        if (rank === 1) {
+          borderColor = 'rgba(251, 191, 36, 0.85)';
+          glowColor = '#fbbf24';
+          cardTop = 'rgba(54, 38, 10, 0.95)';
+          cardBot = 'rgba(18, 14, 7, 0.97)';
+          badgeBg = '#fbbf24';
+          badgeBorder = '#fef08a';
+          badgeTextCol = '#0f172a';
+          barStart = '#d97706';
+          barMid = '#fbbf24';
+          barEnd = '#fef08a';
+        } else if (rank === 2) {
+          borderColor = 'rgba(226, 232, 240, 0.72)';
+          glowColor = '#e2e8f0';
+          cardTop = 'rgba(34, 44, 60, 0.94)';
+          cardBot = 'rgba(14, 19, 30, 0.97)';
+          badgeBg = '#e2e8f0';
+          badgeBorder = '#ffffff';
+          badgeTextCol = '#0f172a';
+          barStart = '#64748b';
+          barMid = '#cbd5e1';
+          barEnd = '#f8fafc';
+        } else if (rank === 3) {
+          borderColor = 'rgba(234, 128, 56, 0.72)';
+          glowColor = '#ea580c';
+          cardTop = 'rgba(46, 25, 14, 0.94)';
+          cardBot = 'rgba(18, 11, 8, 0.97)';
+          badgeBg = '#f97316';
+          badgeBorder = '#fed7aa';
+          badgeTextCol = '#0f172a';
+          barStart = '#9a3412';
+          barMid = '#f97316';
+          barEnd = '#fdba74';
+        } else if (focusIntensity > 0.35) {
+          borderColor = theme.accent;
+        }
+
+        c.save();
+        c.translate(centerX, centerY);
+        c.scale(scale, scale);
+        c.globalAlpha = opacity;
+
+        const x0 = -CARD_W / 2;
+        const y0 = -CARD_H / 2;
+
+        // Finale celebration golden aura & sparks around Rank #1
+        if (rank === 1 && isFinaleSparkle) {
+          const pulse = 0.5 + 0.5 * Math.sin(time * 4.5);
+          const aura = c.createRadialGradient(0, 0, CARD_W * 0.25, 0, 0, CARD_W * 0.85);
+          aura.addColorStop(0, `rgba(251, 191, 36, ${0.28 + pulse * 0.16})`);
+          aura.addColorStop(1, 'rgba(251, 191, 36, 0)');
+          c.fillStyle = aura;
+          c.fillRect(-CARD_W, -CARD_H * 0.8, CARD_W * 2, CARD_H * 1.6);
+
+          c.fillStyle = '#fef08a';
+          for (let s = 0; s < CELEBRATION_SPARKS.length; s++) {
+            const sp = CELEBRATION_SPARKS[s];
+            const cycle = (time * 0.65 + sp.phase) % 1;
+            const dist = 210 + cycle * 170;
+            const sx = Math.cos(sp.angle + time * 0.25) * dist;
+            const sy = Math.sin(sp.angle + time * 0.25) * dist * 1.2;
+            c.globalAlpha = opacity * (1 - cycle) * 0.85;
+            c.beginPath();
+            c.arc(sx, sy, sp.radius, 0, Math.PI * 2);
+            c.fill();
+          }
+          c.globalAlpha = opacity;
+        }
+
+        // Card Shadow & Neon Focus Glow
+        c.save();
+        drawRoundedRectPath(c, x0, y0, CARD_W, CARD_H, 26);
+        c.shadowColor = focusIntensity > 0.25 ? glowColor : 'rgba(0, 0, 0, 0.72)';
+        c.shadowBlur = focusIntensity > 0.25 ? (22 + focusIntensity * 34) : 24;
+        c.shadowOffsetY = focusIntensity > 0.25 ? 8 : 14;
+        const cardGrad = c.createLinearGradient(x0, y0, x0, y0 + CARD_H);
+        cardGrad.addColorStop(0, cardTop);
+        cardGrad.addColorStop(1, cardBot);
+        c.fillStyle = cardGrad;
+        c.fill();
+        c.restore();
+
+        // Crisp Card Border
+        drawRoundedRectPath(c, x0, y0, CARD_W, CARD_H, 26);
+        c.strokeStyle = borderColor;
+        c.lineWidth = focusIntensity > 0.35 || rank <= 3 ? 2.6 : 1.5;
+        c.stroke();
+
+        // Top inner specular highlight hairline
+        const hlGrad = c.createLinearGradient(x0 + 50, y0, x0 + CARD_W - 50, y0);
+        hlGrad.addColorStop(0, 'rgba(255,255,255,0)');
+        hlGrad.addColorStop(0.5, rank === 1 ? '#fef08a' : theme.accent);
+        hlGrad.addColorStop(1, 'rgba(255,255,255,0)');
+        c.fillStyle = hlGrad;
+        c.fillRect(x0 + 50, y0 + 1, CARD_W - 100, 2.5);
+
+        const pad = 22;
+        const innerW = CARD_W - pad * 2;
+        let curY = y0 + pad;
+
+        // ---- 1. TOP ROW: RANK BADGE & CATEGORY PILL ----
+        const rankLabel = rank === 1 ? `★ #1` : `#${rank}`;
+        c.font = '900 22px ui-monospace, SFMono-Regular, Menlo, monospace';
+        const rankBadgeW = Math.max(76, c.measureText(rankLabel).width + 28);
+        drawRoundedRectPath(c, x0 + pad, curY, rankBadgeW, 38, 12);
+        c.fillStyle = badgeBg;
+        c.fill();
+        c.strokeStyle = badgeBorder;
+        c.lineWidth = 1.6;
+        c.stroke();
+
+        c.fillStyle = badgeTextCol;
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.fillText(rankLabel, x0 + pad + rankBadgeW / 2, curY + 20);
+
+        // Category Pill on right
+        c.textAlign = 'left';
+        const catText = (item.category || 'RANKED').toUpperCase();
+        c.font = '700 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        const catW = Math.min(innerW - rankBadgeW - 12, c.measureText(catText).width + 24);
+        const catX = x0 + CARD_W - pad - catW;
+        drawRoundedRectPath(c, catX, curY + 4, catW, 30, 10);
+        c.fillStyle = 'rgba(255, 255, 255, 0.08)';
+        c.fill();
+        c.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+        c.lineWidth = 1;
+        c.stroke();
+        c.fillStyle = '#cbd5e1';
+        drawTextEllipsis(c, catText, catX + 12, curY + 20, catW - 24);
+
+        curY += 52;
+
+        // ---- 2. MEDIA FRAME (16:10 ROUNDED FLAG / POSTER) ----
+        const imgH = 224;
+        c.save();
+        drawRoundedRectPath(c, x0 + pad, curY, innerW, imgH, 18);
+        c.clip();
+
+        const imgKey = getItemImageKey(item);
+        const cached = imgKey ? requestImage(imgKey) : null;
+        if (cached && cached.status === 'loaded' && cached.img.naturalWidth > 0) {
+          drawImageCover(c, cached.img, x0 + pad, curY, innerW, imgH);
+        } else {
+          drawStylizedFallbackArt(c, item, x0 + pad, curY, innerW, imgH, theme);
+        }
+
+        // Bottom subtle gradient inside image for depth
+        const imgShade = c.createLinearGradient(0, curY + imgH * 0.55, 0, curY + imgH);
+        imgShade.addColorStop(0, 'rgba(0,0,0,0)');
+        imgShade.addColorStop(1, 'rgba(4,9,20,0.65)');
+        c.fillStyle = imgShade;
+        c.fillRect(x0 + pad, curY, innerW, imgH);
+        c.restore();
+
+        // Crisp image border
+        drawRoundedRectPath(c, x0 + pad, curY, innerW, imgH, 18);
+        c.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+        c.lineWidth = 1.5;
+        c.stroke();
+
+        // Top 3 overlay ribbon pill on image corner
+        if (rank <= 3) {
+          const ribText = rank === 1 ? 'CHAMPION #1' : rank === 2 ? 'SILVER #2' : 'BRONZE #3';
+          c.font = '800 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+          const ribW = c.measureText(ribText).width + 20;
+          drawRoundedRectPath(c, x0 + pad + innerW - ribW - 10, curY + 10, ribW, 24, 8);
+          c.fillStyle = 'rgba(0, 0, 0, 0.72)';
+          c.fill();
+          c.strokeStyle = badgeBorder;
+          c.lineWidth = 1.2;
+          c.stroke();
+          c.fillStyle = rank === 1 ? '#fde047' : '#ffffff';
+          c.textBaseline = 'middle';
+          c.fillText(ribText, x0 + pad + innerW - ribW, curY + 22.5);
+        }
+
+        curY += imgH + 20;
+
+        // ---- 3. ITEM TITLE & SUBTITLE ----
+        c.textBaseline = 'alphabetic';
+        c.fillStyle = '#ffffff';
+        c.font = '900 30px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        drawTextEllipsis(c, item.name || 'Untitled', x0 + pad, curY + 22, innerW);
+
+        c.fillStyle = '#94a3b8';
+        c.font = '600 16px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        drawTextEllipsis(c, item.subtitle || '', x0 + pad, curY + 46, innerW);
+
+        curY += 62;
+
+        // ---- 4. PRIMARY METRIC BOX & ANIMATED PROGRESS BAR ----
+        const metricBoxH = 108;
+        drawRoundedRectPath(c, x0 + pad, curY, innerW, metricBoxH, 16);
+        c.fillStyle = 'rgba(0, 0, 0, 0.36)';
+        c.fill();
+        c.strokeStyle = 'rgba(255, 255, 255, 0.09)';
+        c.lineWidth = 1.2;
+        c.stroke();
+
+        // Metric Label & % of #1
+        c.fillStyle = '#94a3b8';
+        c.font = '800 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        c.fillText((meta.metricLabel || 'SCORE').toUpperCase(), x0 + pad + 14, curY + 22);
+
+        const pctStr = `${Math.round(rawPct)}% of #1`;
+        c.font = '700 13px ui-monospace, SFMono-Regular, Menlo, monospace';
+        c.textAlign = 'right';
+        c.fillStyle = '#cbd5e1';
+        c.fillText(pctStr, x0 + pad + innerW - 14, curY + 22);
+        c.textAlign = 'left';
+
+        // Large Animated Count-Up Number
+        c.fillStyle = rank === 1 ? '#fef08a' : '#ffffff';
+        c.font = '900 38px ui-monospace, SFMono-Regular, Menlo, monospace';
+        drawTextEllipsis(c, formatMetric(displayVal, meta), x0 + pad + 14, curY + 66, innerW - 28);
+
+        // Animated Progress Bar Track
+        const barX = x0 + pad + 14;
+        const barY = curY + 82;
+        const barW = innerW - 28;
+        const barH = 13;
+        drawRoundedRectPath(c, barX, barY, barW, barH, 7);
+        c.fillStyle = 'rgba(255, 255, 255, 0.10)';
+        c.fill();
+
+        const fillW = Math.max(0, (barW * displayBarPct) / 100);
+        if (fillW > 2) {
+          c.save();
+          drawRoundedRectPath(c, barX, barY, fillW, barH, 7);
+          const bgBar = c.createLinearGradient(barX, barY, barX + barW, barY);
+          bgBar.addColorStop(0, barStart);
+          bgBar.addColorStop(0.55, barMid);
+          bgBar.addColorStop(1, barEnd);
+          c.fillStyle = bgBar;
+          c.fill();
+
+          // Subtle moving shimmer highlight on progress bar
+          c.clip();
+          const shimX = barX + (((time * 180) % (barW + 140)) - 70);
+          const shimGrad = c.createLinearGradient(shimX - 40, barY, shimX + 40, barY);
+          shimGrad.addColorStop(0, 'rgba(255,255,255,0)');
+          shimGrad.addColorStop(0.5, 'rgba(255,255,255,0.45)');
+          shimGrad.addColorStop(1, 'rgba(255,255,255,0)');
+          c.fillStyle = shimGrad;
+          c.fillRect(shimX - 40, barY, 80, barH);
+          c.restore();
+        }
+
+        curY += metricBoxH + 12;
+
+        // ---- 5. TWO COMPACT SUB-STAT PILLS ----
+        const statGap = 10;
+        const statW = (innerW - statGap) / 2;
+        const statH = 52;
+        const subStats = [
+          { lbl: item.stat1Label || 'Detail 1', val: item.stat1Value || '—' },
+          { lbl: item.stat2Label || 'Detail 2', val: item.stat2Value || '—' }
+        ];
+        subStats.forEach((st, idx) => {
+          const sx = x0 + pad + idx * (statW + statGap);
+          drawRoundedRectPath(c, sx, curY, statW, statH, 12);
+          c.fillStyle = 'rgba(255, 255, 255, 0.055)';
+          c.fill();
+          c.strokeStyle = 'rgba(255, 255, 255, 0.09)';
+          c.lineWidth = 1;
+          c.stroke();
+
+          c.fillStyle = '#94a3b8';
+          c.font = '700 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+          drawTextEllipsis(c, st.lbl.toUpperCase(), sx + 12, curY + 19, statW - 24);
+
+          c.fillStyle = '#f1f5f9';
+          c.font = '800 16px ui-monospace, SFMono-Regular, Menlo, monospace';
+          drawTextEllipsis(c, st.val, sx + 12, curY + 40, statW - 24);
+        });
+
+        curY += statH + 12;
+
+        // ---- 6. BOTTOM 1-LINE / 2-LINE INTERESTING FACT STRIP ----
+        const factH = Math.max(66, (y0 + CARD_H - pad) - curY);
+        drawRoundedRectPath(c, x0 + pad, curY, innerW, factH, 13);
+        c.fillStyle = theme.accentSoft;
+        c.fill();
+        c.strokeStyle = 'rgba(255, 255, 255, 0.10)';
+        c.lineWidth = 1;
+        c.stroke();
+
+        // Info Icon Circle
+        c.fillStyle = rank === 1 ? '#fbbf24' : theme.accent;
+        c.beginPath();
+        c.arc(x0 + pad + 20, curY + 24, 9, 0, Math.PI * 2);
+        c.fill();
+        c.fillStyle = '#070b14';
+        c.font = '900 12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.fillText('i', x0 + pad + 20, curY + 24.5);
+        c.textAlign = 'left';
+        c.textBaseline = 'alphabetic';
+
+        // Wrapped Fact Text
+        c.fillStyle = '#e2e8f0';
+        c.font = '600 14px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        drawWrappedLines(c, item.fact || 'Key highlight for this entry.', x0 + pad + 38, curY + 26, innerW - 50, 20, 2);
+
+        c.restore();
+      }
+
+      /**
+       * Optional Pattern-Interrupt floating insight bar at bottom of canvas
+       * triggered softly near milestone ranks (e.g. #20, #10, #5) without breaking flow.
+       */
+      function drawFloatingInsightBanner(c, items, currentX, theme) {
+        if (!state.insightsEnabled) return;
+        const insights = state.data.insights || [];
+        if (!insights.length) return;
+
+        // Find if any milestone rank card is near horizontal center
+        let activeInsight = null;
+        let strength = 0;
+
+        for (let k = 0; k < insights.length; k++) {
+          const ins = insights[k];
+          const idx = items.findIndex(it => Number(it.rank) === Number(ins.atRank));
+          if (idx === -1) continue;
+          const cardScreenX = currentX + idx * CARD_STEP;
+          const dist = Math.abs(cardScreenX - LOGICAL_W * 0.5);
+          const triggerWindow = CARD_STEP * 1.15;
+          if (dist < triggerWindow) {
+            const s = Math.max(0, 1 - dist / triggerWindow);
+            if (s > strength) {
+              strength = Math.min(1, s * 1.45);
+              activeInsight = ins;
+            }
+          }
+        }
+
+        if (!activeInsight || strength <= 0.02) return;
+
+        c.save();
+        c.globalAlpha = strength;
+        const slideOffset = (1 - strength) * 28;
+        const bannerW = 1220;
+        const bannerH = 68;
+        const bx = (LOGICAL_W - bannerW) / 2;
+        const by = LOGICAL_H - bannerH - 28 + slideOffset;
+
+        drawRoundedRectPath(c, bx, by, bannerW, bannerH, 18);
+        c.fillStyle = 'rgba(10, 18, 34, 0.92)';
+        c.fill();
+        c.strokeStyle = theme.accent;
+        c.lineWidth = 2;
+        c.stroke();
+
+        // Tag pill on left
+        c.font = '900 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        const tagText = (activeInsight.tag || 'INSIGHT').toUpperCase();
+        const tagW = c.measureText(tagText).width + 26;
+        drawRoundedRectPath(c, bx + 16, by + 17, tagW, 34, 10);
+        c.fillStyle = theme.accent;
+        c.fill();
+        c.fillStyle = '#040914';
+        c.textBaseline = 'middle';
+        c.fillText(tagText, bx + 29, by + 34.5);
+
+        // Insight copy
+        c.fillStyle = '#f8fafc';
+        c.font = '700 20px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        drawTextEllipsis(c, activeInsight.text || '', bx + 32 + tagW, by + 35, bannerW - tagW - 54);
+        c.restore();
+      }
+
+      /**
+       * Renders a complete 1920x1080 logical frame onto target context (live or export).
+       */
+      function renderSceneFrame(targetCtx, targetW, targetH, overrides = null) {
+        const theme = THEMES[state.themeKey] || THEMES.teal;
+        const meta = state.data.meta || {};
+        const items = state.data.items || [];
+        const xPos = overrides ? overrides.currentX : state.currentX;
+        const t = overrides ? overrides.time : state.animTime;
+
+        targetCtx.save();
+        targetCtx.scale(targetW / LOGICAL_W, targetH / LOGICAL_H);
+
+        // 1. Background
+        drawStudioBackground(targetCtx, LOGICAL_W, LOGICAL_H, theme, t);
+
+        // 2. Determine closest card to center & overall progress
+        let closestIdx = 0;
+        let minDist = Infinity;
+        for (let i = 0; i < items.length; i++) {
+          const cx = xPos + i * CARD_STEP;
+          const d = Math.abs(cx - LOGICAL_W * 0.5);
+          if (d < minDist) {
+            minDist = d;
+            closestIdx = i;
+          }
+        }
+
+        const totalRange = Math.max(1, state.startX - state.endX);
+        const progressRatio = overrides && typeof overrides.progressRatio === 'number'
+          ? overrides.progressRatio
+          : Math.max(0, Math.min(1, (state.startX - xPos) / totalRange));
+
+        const focusedItem = items[closestIdx] || { rank: items.length };
+        const focusedRank = Number(focusedItem.rank) || 1;
+        const slowMoActive = !overrides && state.slowMoEnabled && focusedRank <= 5;
+
+        // 3. Draw Cards (only draw visible cards within logical viewport bounds + buffer)
+        // Draw non-focused cards first, then focused card last on top so zoom/glow never gets clipped
+        const drawQueue = [];
+        for (let i = 0; i < items.length; i++) {
+          const cx = xPos + i * CARD_STEP;
+          if (cx < -CARD_W || cx > LOGICAL_W + CARD_W) continue;
+
+          const dist = Math.abs(cx - LOGICAL_W * 0.5);
+          const norm = Math.max(0, 1 - dist / (CARD_STEP * 1.15));
+          const focusIntensity = norm * norm * (3 - 2 * norm); // Smoothstep
+
+          const isRank1 = Number(items[i].rank) === 1;
+          const scale = 0.90 + focusIntensity * (isRank1 ? 0.19 : 0.16);
+          const opacity = 0.68 + focusIntensity * 0.32;
+
+          let animProg = 1;
+          if (!overrides) {
+            const st = state.cardAnimStates[i];
+            animProg = st ? st.progress : 0;
+          } else if (typeof overrides.forceAnimProgress === 'number') {
+            animProg = overrides.forceAnimProgress;
+          }
+
+          drawQueue.push({
+            index: i,
+            item: items[i],
+            cx,
+            scale,
+            opacity,
+            focusIntensity,
+            animProg,
+            isFocused: i === closestIdx
+          });
+        }
+
+        // Paint side cards first, center card last
+        drawQueue.sort((a, b) => (a.isFocused ? 1 : 0) - (b.isFocused ? 1 : 0));
+
+        for (let q = 0; q < drawQueue.length; q++) {
+          const d = drawQueue[q];
+          drawRankingCard(targetCtx, d.item, {
+            centerX: d.cx,
+            centerY: CARD_CENTER_Y,
+            scale: d.scale,
+            opacity: d.opacity,
+            focusIntensity: d.focusIntensity,
+            animProgress: d.animProg,
+            theme,
+            meta,
+            maxValue: state.maxValue,
+            time: t,
+            isFinaleSparkle: (Number(d.item.rank) === 1) && (d.focusIntensity > 0.7)
+          });
+        }
+
+        // 4. Edge Vignette for Broadcast Focus
+        const edgeL = targetCtx.createLinearGradient(0, 0, 170, 0);
+        edgeL.addColorStop(0, 'rgba(3, 6, 14, 0.72)');
+        edgeL.addColorStop(1, 'rgba(3, 6, 14, 0)');
+        targetCtx.fillStyle = edgeL;
+        targetCtx.fillRect(0, 0, 170, LOGICAL_H);
+
+        const edgeR = targetCtx.createLinearGradient(LOGICAL_W - 170, 0, LOGICAL_W, 0);
+        edgeR.addColorStop(0, 'rgba(3, 6, 14, 0)');
+        edgeR.addColorStop(1, 'rgba(3, 6, 14, 0.72)');
+        targetCtx.fillStyle = edgeR;
+        targetCtx.fillRect(LOGICAL_W - 170, 0, 170, LOGICAL_H);
+
+        // 5. Top Broadcast Header HUD
+        drawTopHeader(targetCtx, meta, theme, progressRatio, focusedRank, items.length, slowMoActive);
+
+        // 6. Floating Pattern-Interrupt Insight Banner (if enabled)
+        if (!overrides) {
+          drawFloatingInsightBanner(targetCtx, items, xPos, theme);
+        }
+
+        targetCtx.restore();
+        return { closestIdx, focusedRank, progressRatio };
+      }
+
+      /* =======================================================================
+         8. PLAYBACK ENGINE, TIMELINE & 60/30 FPS LOOP
+         ======================================================================= */
+      function initTrackMetrics(resetPos = true) {
+        const items = state.data.items || [];
+        state.maxValue = Math.max(1, ...items.map(it => Number(it.value) || 0));
+
+        // Start with Card #0 poised slightly right of center so first slide immediately enters focus
+        state.startX = LOGICAL_W * 0.66;
+        // End with final card (Rank #1) dead-center at LOGICAL_W / 2
+        state.endX = (LOGICAL_W * 0.5) - Math.max(0, items.length - 1) * CARD_STEP;
+
+        const firstRank = items.length ? (items[0].rank || items.length) : 0;
+        const lastRank = items.length ? (items[items.length - 1].rank || 1) : 1;
+        dom.scrubStart.textContent = `#${firstRank}`;
+        dom.scrubEnd.textContent = `#${lastRank}`;
+
+        if (resetPos) {
+          state.currentX = state.startX;
+          state.finaleHoldTimer = 0;
+          state.inFinaleHold = false;
+          state.cardAnimStates = items.map(() => ({ started: false, progress: 0 }));
+        }
+
+        preloadAllImages();
+        updateScrubberUI();
+      }
+
+      function updateScrubberUI() {
+        const range = Math.max(1, state.startX - state.endX);
+        const pct = Math.max(0, Math.min(100, ((state.startX - state.currentX) / range) * 100));
+        dom.scrubberFill.style.width = `${pct.toFixed(2)}%`;
+      }
+
+      function setPlaying(playing) {
+        state.isPlaying = playing;
+        dom.iconPlay.style.display = playing ? 'none' : 'block';
+        dom.iconPause.style.display = playing ? 'block' : 'none';
+        dom.playPauseLabel.textContent = playing ? 'Pause' : 'Play';
+      }
+
+      function resetTimeline(autoPlay = true) {
+        state.currentX = state.startX;
+        state.finaleHoldTimer = 0;
+        state.inFinaleHold = false;
+        state.cardAnimStates = (state.data.items || []).map(() => ({ started: false, progress: 0 }));
+        setPlaying(autoPlay);
+        updateScrubberUI();
+      }
+
+      function computeSlowMoFactor(focusedRank) {
+        if (!state.slowMoEnabled) return 1.0;
+        if (focusedRank === 5) return 0.72;
+        if (focusedRank === 4) return 0.64;
+        if (focusedRank === 3) return 0.54;
+        if (focusedRank === 2) return 0.46;
+        if (focusedRank === 1) return 0.36;
+        return 1.0;
+      }
+
+      function updateCardAnimations(dt) {
+        const items = state.data.items || [];
+        const triggerX = LOGICAL_W * 0.67;
+        const resetX = LOGICAL_W * 0.85;
+
+        for (let i = 0; i < items.length; i++) {
+          const cx = state.currentX + i * CARD_STEP;
+          const st = state.cardAnimStates[i];
+          if (!st) continue;
+
+          if (cx <= triggerX) {
+            st.started = true;
+          } else if (cx > resetX && state.isScrubbing) {
+            st.started = false;
+            st.progress = 0;
+          }
+
+          if (st.started && st.progress < 1) {
+            st.progress = Math.min(1, st.progress + dt / 0.88);
+          }
+        }
+      }
+
+      function mainLoop(timestamp) {
+        if (!state.lastRafTime) state.lastRafTime = timestamp;
+        const dt = Math.min(0.05, (timestamp - state.lastRafTime) / 1000);
+        state.lastRafTime = timestamp;
+        state.animTime += dt;
+
+        // Render & advance timeline
+        const items = state.data.items || [];
+        let focusedRank = items.length ? (Number(items[0].rank) || items.length) : 1;
+        let closestIdx = 0;
+        let minDist = Infinity;
+        for (let i = 0; i < items.length; i++) {
+          const d = Math.abs((state.currentX + i * CARD_STEP) - LOGICAL_W * 0.5);
+          if (d < minDist) {
+            minDist = d;
+            closestIdx = i;
+            focusedRank = Number(items[i].rank) || 1;
+          }
+        }
+
+        if (state.isPlaying && !state.isScrubbing && !state.isExportingZip) {
+          if (!state.inFinaleHold) {
+            const slowFactor = computeSlowMoFactor(focusedRank);
+            const remaining = state.currentX - state.endX;
+            const landingEase = (remaining < 180 && remaining > 0) ? Math.max(0.20, remaining / 180) : 1.0;
+            const velocity = state.baseSpeed * state.speedMultiplier * slowFactor * landingEase;
+
+            state.currentX -= velocity * dt;
+
+            if (state.currentX <= state.endX) {
+              state.currentX = state.endX;
+              state.inFinaleHold = true;
+              state.finaleHoldTimer = 0;
+            }
+          } else {
+            // Hold for 2.5 seconds on Rank #1 with celebratory glow
+            state.finaleHoldTimer += dt;
+            if (state.finaleHoldTimer >= FINALE_HOLD_SECONDS) {
+              if (state.isExportingVideo) {
+                finishVideoExport(false);
+              } else {
+                setPlaying(false);
+              }
+            }
+          }
+        }
+
+        updateCardAnimations(dt);
+        const frameInfo = renderSceneFrame(ctx, state.canvasW, state.canvasH);
+        updateScrubberUI();
+
+        // Update live video export HUD if actively recording
+        if (state.isExportingVideo) {
+          const scrollWeight = 0.92;
+          const holdRatio = state.inFinaleHold ? Math.min(1, state.finaleHoldTimer / FINALE_HOLD_SECONDS) : 0;
+          const totalPct = Math.min(100, Math.round((frameInfo.progressRatio * scrollWeight + holdRatio * (1 - scrollWeight)) * 100));
+
+          dom.expStatCard.textContent = `${frameInfo.closestIdx + 1} / ${items.length}`;
+          dom.expStatPct.textContent = `${totalPct}%`;
+          dom.expStatTime.textContent = formatElapsed(Date.now() - state.exportStartTime);
+          dom.exportProgressBar.style.width = `${totalPct}%`;
+        }
+
+        requestAnimationFrame(mainLoop);
+      }
+
+      /* =======================================================================
+         9. DIRECT VIDEO EXPORT (canvas.captureStream + MediaRecorder)
+         ======================================================================= */
+      function pickSupportedVideoFormat() {
+        const candidates = [
+          { mime: 'video/mp4;codecs=avc1.42E01E', ext: 'mp4' },
+          { mime: 'video/mp4;codecs=avc1', ext: 'mp4' },
+          { mime: 'video/mp4', ext: 'mp4' },
+          { mime: 'video/webm;codecs=vp9', ext: 'webm' },
+          { mime: 'video/webm;codecs=vp8', ext: 'webm' },
+          { mime: 'video/webm', ext: 'webm' }
+        ];
+        if (typeof MediaRecorder === 'undefined') return null;
+        for (let i = 0; i < candidates.length; i++) {
+          if (MediaRecorder.isTypeSupported(candidates[i].mime)) {
+            return candidates[i];
+          }
+        }
+        return { mime: '', ext: 'webm' };
+      }
+
+      async function startVideoExport() {
+        if (state.isExportingVideo || state.isExportingZip) return;
+
+        const fmt = pickSupportedVideoFormat();
+        if (!fmt || typeof dom.canvas.captureStream !== 'function') {
+          showToast('Your browser does not support direct canvas video recording. Try Chrome or Edge.', 3800);
+          return;
+        }
+
+        showToast('Preparing high-res assets...', 1200);
+        await preloadAllImages();
+
+        // Reset timeline cleanly to start
+        resetTimeline(false);
+        renderSceneFrame(ctx, state.canvasW, state.canvasH);
+
+        state.exportMimeType = fmt.mime;
+        state.exportExt = fmt.ext;
+        state.recordedChunks = [];
+        state.exportCancelled = false;
+        state.isExportingVideo = true;
+        state.exportStartTime = Date.now();
+
+        // Configure Export Overlay UI
+        dom.exportBadgeText.textContent = 'RECORDING VIDEO';
+        dom.exportDot.style.background = '#f43f5e';
+        dom.exportFormatText.textContent = `${state.canvasH}p • ${state.fps}fps • ${fmt.ext.toUpperCase()}`;
+        dom.exportHeadline.textContent = 'Direct Video Export Running';
+        dom.exportSubtext.textContent = 'Keep this tab visible. Your video file will download automatically right after the Rank #1 celebration hold.';
+        dom.btnStopAndSave.style.display = 'inline-flex';
+        dom.exportProgressBar.style.width = '0%';
+        dom.exportOverlay.classList.add('active');
+
+        try {
+          const stream = dom.canvas.captureStream(state.fps);
+          const bitrate = state.canvasH >= 1080 ? 9000000 : 5200000;
+          const recOpts = fmt.mime
+            ? { mimeType: fmt.mime, videoBitsPerSecond: bitrate }
+            : { videoBitsPerSecond: bitrate };
+
+          const recorder = new MediaRecorder(stream, recOpts);
+          state.mediaRecorder = recorder;
+
+          recorder.ondataavailable = (ev) => {
+            if (ev.data && ev.data.size > 0) {
+              state.recordedChunks.push(ev.data);
+            }
+          };
+
+          recorder.onstop = () => {
+            // Release captured stream tracks
+            stream.getTracks().forEach(tr => tr.stop());
+            dom.exportOverlay.classList.remove('active');
+            state.isExportingVideo = false;
+            state.mediaRecorder = null;
+
+            if (state.exportCancelled) {
+              showToast('Video export cancelled.', 1800);
+              return;
+            }
+
+            if (state.recordedChunks.length === 0) {
+              showToast('No video data recorded. Please try again.', 2600);
+              return;
+            }
+
+            const blob = new Blob(state.recordedChunks, {
+              type: state.exportMimeType || 'video/webm'
+            });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const titleSlug = safeFileName(state.data.meta && state.data.meta.title);
+            a.href = url;
+            a.download = `${titleSlug}_${state.canvasH}p_${state.fps}fps.${state.exportExt}`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 5000);
+
+            showToast(`Video saved! (${(blob.size / (1024 * 1024)).toFixed(1)} MB .${state.exportExt})`, 3400);
+          };
+
+          recorder.onerror = (err) => {
+            console.error('MediaRecorder error:', err);
+            finishVideoExport(true);
+            showToast('Recording error occurred. Try 720p 30fps mode.', 3200);
+          };
+
+          // Start recording in 250ms chunks for steady low-RAM laptop performance
+          recorder.start(250);
+          setPlaying(true);
+        } catch (err) {
+          console.error(err);
+          state.isExportingVideo = false;
+          dom.exportOverlay.classList.remove('active');
+          showToast('Could not start MediaRecorder: ' + err.message, 3400);
+        }
+      }
+
+      function finishVideoExport(cancelled) {
+        state.exportCancelled = cancelled;
+        setPlaying(false);
+        if (state.mediaRecorder && state.mediaRecorder.state !== 'inactive') {
+          try {
+            state.mediaRecorder.stop();
+          } catch (e) {
+            dom.exportOverlay.classList.remove('active');
+            state.isExportingVideo = false;
+          }
+        } else {
+          dom.exportOverlay.classList.remove('active');
+          state.isExportingVideo = false;
+        }
+      }
+
+      /* =======================================================================
+         10. PURE JAVASCRIPT ZIP CREATOR (STORE + IEEE CRC32, 100% OFFLINE)
+         ======================================================================= */
+      const CRC32_TABLE = (() => {
+        const table = new Uint32Array(256);
+        for (let n = 0; n < 256; n++) {
+          let c = n;
+          for (let k = 0; k < 8; k++) {
+            c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+          }
+          table[n] = c >>> 0;
+        }
+        return table;
+      })();
+
+      function computeCRC32(bytes) {
+        let crc = 0xFFFFFFFF;
+        for (let i = 0; i < bytes.length; i++) {
+          crc = CRC32_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+        }
+        return (crc ^ 0xFFFFFFFF) >>> 0;
+      }
+
+      function createZipBlob(files) {
+        const encoder = new TextEncoder();
+        const localParts = [];
+        const centralParts = [];
+        let offset = 0;
+
+        const now = new Date();
+        const dosTime = ((now.getHours() & 0x1F) << 11) | ((now.getMinutes() & 0x3F) << 5) | ((now.getSeconds() >> 1) & 0x1F);
+        const dosDate = (((Math.max(1980, now.getFullYear()) - 1980) & 0x7F) << 9) | (((now.getMonth() + 1) & 0x0F) << 5) | (now.getDate() & 0x1F);
+
+        for (let i = 0; i < files.length; i++) {
+          const file = files[i];
+          const nameBytes = encoder.encode(file.name);
+          const data = file.data; // Uint8Array
+          const crc = computeCRC32(data);
+          const size = data.length;
+
+          // Local File Header (30 + filename length)
+          const lh = new ArrayBuffer(30 + nameBytes.length);
+          const lhv = new DataView(lh);
+          lhv.setUint32(0, 0x04034b50, true);   // Local header signature
+          lhv.setUint16(4, 20, true);           // Version needed to extract
+          lhv.setUint16(6, 0x0800, true);       // UTF-8 filename flag
+          lhv.setUint16(8, 0, true);            // Compression method: 0 (STORE)
+          lhv.setUint16(10, dosTime, true);     // Last mod time
+          lhv.setUint16(12, dosDate, true);     // Last mod date
+          lhv.setUint32(14, crc, true);         // CRC-32
+          lhv.setUint32(18, size, true);        // Compressed size
+          lhv.setUint32(22, size, true);        // Uncompressed size
+          lhv.setUint16(26, nameBytes.length, true);
+          lhv.setUint16(28, 0, true);           // Extra field length
+          new Uint8Array(lh, 30).set(nameBytes);
+
+          localParts.push(new Uint8Array(lh), data);
+
+          // Central Directory File Header (46 + filename length)
+          const ch = new ArrayBuffer(46 + nameBytes.length);
+          const chv = new DataView(ch);
+          chv.setUint32(0, 0x02014b50, true);   // Central dir signature
+          chv.setUint16(4, 20, true);           // Version made by
+          chv.setUint16(6, 20, true);           // Version needed
+          chv.setUint16(8, 0x0800, true);       // UTF-8 flag
+          chv.setUint16(10, 0, true);           // Compression: STORE
+          chv.setUint16(12, dosTime, true);
+          chv.setUint16(14, dosDate, true);
+          chv.setUint32(16, crc, true);
+          chv.setUint32(20, size, true);
+          chv.setUint32(24, size, true);
+          chv.setUint16(28, nameBytes.length, true);
+          chv.setUint16(30, 0, true);           // Extra length
+          chv.setUint16(32, 0, true);           // Comment length
+          chv.setUint16(34, 0, true);           // Disk number start
+          chv.setUint16(36, 0, true);           // Internal file attributes
+          chv.setUint32(38, 0, true);           // External file attributes
+          chv.setUint32(42, offset, true);      // Relative offset of local header
+          new Uint8Array(ch, 46).set(nameBytes);
+
+          centralParts.push(new Uint8Array(ch));
+          offset += 30 + nameBytes.length + size;
+        }
+
+        const centralOffset = offset;
+        let centralSize = 0;
+        for (let i = 0; i < centralParts.length; i++) {
+          centralSize += centralParts[i].length;
+        }
+
+        // End of Central Directory Record (22 bytes)
+        const eocd = new ArrayBuffer(22);
+        const ev = new DataView(eocd);
+        ev.setUint32(0, 0x06054b50, true);
+        ev.setUint16(4, 0, true);
+        ev.setUint16(6, 0, true);
+        ev.setUint16(8, files.length, true);
+        ev.setUint16(10, files.length, true);
+        ev.setUint32(12, centralSize, true);
+        ev.setUint32(16, centralOffset, true);
+        ev.setUint16(20, 0, true);
+
+        return new Blob([...localParts, ...centralParts, new Uint8Array(eocd)], {
+          type: 'application/zip'
+        });
+      }
+
+      /* =======================================================================
+         11. BULK PNG RENDERER & ZIP EXPORT (900x1200 POSTERS OR 1920x1080 SLIDES)
+         ======================================================================= */
+      function renderPortraitPosterCard(offCtx, item, index, total, meta, theme) {
+        const W = 900;
+        const H = 1200;
+        drawStudioBackground(offCtx, W, H, theme, index * 0.7 + 1.2);
+
+        // Top Topic Header Pill
+        const title = (meta.title || 'TOP RANKING').toUpperCase();
+        offCtx.font = '800 18px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        const pillW = Math.min(W - 80, offCtx.measureText(title).width + 48);
+        drawRoundedRectPath(offCtx, (W - pillW) / 2, 46, pillW, 44, 22);
+        offCtx.fillStyle = theme.accentSoft;
+        offCtx.fill();
+        offCtx.strokeStyle = theme.accent;
+        offCtx.lineWidth = 1.8;
+        offCtx.stroke();
+
+        offCtx.fillStyle = '#ffffff';
+        offCtx.textAlign = 'center';
+        offCtx.textBaseline = 'middle';
+        drawTextEllipsis(offCtx, title, W / 2, 69, pillW - 32);
+        offCtx.textAlign = 'left';
+        offCtx.textBaseline = 'alphabetic';
+
+        // Crisp Centered Card (Scaled nicely to fill portrait canvas)
+        drawRankingCard(offCtx, item, {
+          centerX: W / 2,
+          centerY: H * 0.515,
+          scale: 1.44,
+          opacity: 1,
+          focusIntensity: 1,
+          animProgress: 1,
+          theme,
+          meta,
+          maxValue: state.maxValue,
+          time: index * 0.9 + 2,
+          isFinaleSparkle: Number(item.rank) === 1
+        });
+
+        // Bottom Source Footer
+        offCtx.fillStyle = 'rgba(203, 213, 225, 0.75)';
+        offCtx.font = '600 16px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        offCtx.textAlign = 'center';
+        offCtx.fillText(`Source: ${meta.source || 'Verified Public Data'}  •  Card ${index + 1} of ${total}`, W / 2, H - 36);
+        offCtx.textAlign = 'left';
+      }
+
+      function canvasToUint8Array(cvs) {
+        return new Promise((resolve, reject) => {
+          cvs.toBlob((blob) => {
+            if (!blob) {
+              reject(new Error('Failed to encode PNG'));
+              return;
+            }
+            const reader = new FileReader();
+            reader.onload = () => resolve(new Uint8Array(reader.result));
+            reader.onerror = reject;
+            reader.readAsArrayBuffer(blob);
+          }, 'image/png');
+        });
+      }
+
+      async function startBulkZipExport() {
+        if (state.isExportingVideo || state.isExportingZip) return;
+
+        dom.zipModal.classList.remove('open');
+        const wasPlaying = state.isPlaying;
+        setPlaying(false);
+
+        state.isExportingZip = true;
+        state.zipCancelRequested = false;
+        state.exportStartTime = Date.now();
+
+        const items = state.data.items || [];
+        const meta = state.data.meta || {};
+        const theme = THEMES[state.themeKey] || THEMES.teal;
+        const isPoster = state.zipMode === 'poster';
+        const outW = isPoster ? 900 : 1920;
+        const outH = isPoster ? 1200 : 1080;
+
+        // Configure Overlay
+        dom.exportBadgeText.textContent = 'BUILDING PNG ZIP';
+        dom.exportDot.style.background = '#10b981';
+        dom.exportFormatText.textContent = isPoster ? '900×1200 PNG Cards' : '1920×1080 Full Slides';
+        dom.exportHeadline.textContent = `Generating ${items.length} High-Res PNG Images`;
+        dom.exportSubtext.textContent = 'Rendering each card cleanly offline and packing them into ranking_cards.zip...';
+        dom.btnStopAndSave.style.display = 'none';
+        dom.exportProgressBar.style.width = '0%';
+        dom.exportOverlay.classList.add('active');
+
+        await preloadAllImages();
+
+        const offCanvas = document.createElement('canvas');
+        offCanvas.width = outW;
+        offCanvas.height = outH;
+        const offCtx = offCanvas.getContext('2d', { alpha: false });
+
+        const zipFiles = [];
+
+        try {
+          for (let i = 0; i < items.length; i++) {
+            if (state.zipCancelRequested) {
+              showToast('ZIP export cancelled.', 1800);
+              return;
+            }
+
+            const item = items[i];
+            const rankNum = String(Number(item.rank) || (items.length - i)).padStart(2, '0');
+            const slug = safeFileName(item.name);
+
+            if (isPoster) {
+              renderPortraitPosterCard(offCtx, item, i, items.length, meta, theme);
+            } else {
+              // Full 1920x1080 widescreen slide centered directly on card i
+              const centeredX = (LOGICAL_W * 0.5) - i * CARD_STEP;
+              const progRatio = items.length > 1 ? (i / (items.length - 1)) : 1;
+              renderSceneFrame(offCtx, outW, outH, {
+                currentX: centeredX,
+                time: i * 0.8 + 1.5,
+                progressRatio: progRatio,
+                forceAnimProgress: 1
+              });
+            }
+
+            const pngBytes = await canvasToUint8Array(offCanvas);
+            zipFiles.push({
+              name: `rank_${rankNum}_${slug}.png`,
+              data: pngBytes
+            });
+
+            // Update Progress UI & yield briefly so browser stays responsive
+            const pct = Math.round(((i + 1) / items.length) * 100);
+            dom.expStatCard.textContent = `${i + 1} / ${items.length}`;
+            dom.expStatPct.textContent = `${pct}%`;
+            dom.expStatTime.textContent = formatElapsed(Date.now() - state.exportStartTime);
+            dom.exportProgressBar.style.width = `${pct}%`;
+
+            await new Promise(r => setTimeout(r, 12));
+          }
+
+          // Build & Download ZIP
+          const zipBlob = createZipBlob(zipFiles);
+          const url = URL.createObjectURL(zipBlob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'ranking_cards.zip';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 5000);
+
+          showToast(`Saved ranking_cards.zip (${zipFiles.length} PNGs, ${(zipBlob.size / (1024 * 1024)).toFixed(1)} MB)!`, 3600);
+        } catch (err) {
+          console.error('ZIP Export Error:', err);
+          showToast('PNG Export failed: ' + err.message, 3200);
+        } finally {
+          state.isExportingZip = false;
+          dom.exportOverlay.classList.remove('active');
+          if (wasPlaying) setPlaying(true);
+        }
+      }
+
+      /* Save Current Live Canvas Frame as PNG */
+      function saveCurrentFramePng() {
+        try {
+          dom.canvas.toBlob((blob) => {
+            if (!blob) {
+              showToast('Could not export frame.', 2000);
+              return;
+            }
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const slug = safeFileName(state.data.meta && state.data.meta.title);
+            a.href = url;
+            a.download = `${slug}_frame.png`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 3000);
+            showToast('Current frame PNG saved!', 1800);
+          }, 'image/png');
+        } catch (err) {
+          showToast('Frame save error: ' + err.message, 2600);
+        }
+      }
+
+      /* =======================================================================
+         12. DATA DRAWER (JSON EDITOR + LOCAL IMAGE/POSTER UPLOADER)
+         ======================================================================= */
+      function openDrawer() {
+        const meta = state.data.meta || {};
+        dom.metaTitle.value = meta.title || '';
+        dom.metaSubtitle.value = meta.subtitle || '';
+        dom.metaSource.value = meta.source || '';
+        dom.metaMetricLabel.value = meta.metricLabel || '';
+        dom.metaPrefix.value = meta.metricPrefix || '';
+        dom.metaSuffix.value = meta.metricSuffix || '';
+
+        // Strip large base64 strings from JSON editor view so editing stays fast & clean
+        const cleanItems = (state.data.items || []).map(it => {
+          const copy = { ...it };
+          delete copy.localImage;
+          return copy;
+        });
+        dom.jsonTextarea.value = JSON.stringify(cleanItems, null, 2);
+        validateDrawerJson();
+        renderLocalPhotoList();
+
+        dom.drawerBackdrop.classList.add('open');
+        dom.dataDrawer.classList.add('open');
+      }
+
+      function closeDrawer() {
+        dom.drawerBackdrop.classList.remove('open');
+        dom.dataDrawer.classList.remove('open');
+      }
+
+      function validateDrawerJson() {
+        try {
+          const parsed = JSON.parse(dom.jsonTextarea.value);
+          // Support either an items array directly OR a full { meta, items } object
+          let items = null;
+          if (Array.isArray(parsed)) {
+            items = parsed;
+          } else if (parsed && Array.isArray(parsed.items)) {
+            items = parsed.items;
+          }
+          if (!items || items.length === 0) {
+            throw new Error('Must be a non-empty array of ranking items.');
+          }
+          dom.jsonStatus.className = 'status-pill status-ok';
+          dom.jsonStatusText.textContent = `Valid JSON • ${items.length} ranking cards ready.`;
+          dom.btnApplyData.disabled = false;
+          return parsed;
+        } catch (err) {
+          dom.jsonStatus.className = 'status-pill status-err';
+          dom.jsonStatusText.textContent = `Error: ${err.message}`;
+          dom.btnApplyData.disabled = true;
+          return null;
+        }
+      }
+
+      function renderLocalPhotoList() {
+        const items = state.data.items || [];
+        dom.photoListContainer.innerHTML = '';
+
+        items.forEach((item, idx) => {
+          const row = document.createElement('div');
+          row.className = 'photo-item-row';
+
+          const previewSrc = item.localImage || getItemImageKey(item);
+          const hasLocal = Boolean(item.localImage);
+
+          row.innerHTML = `
+            <div class="photo-thumb">
+              ${previewSrc ? `<img src="${previewSrc}" alt="" onerror="this.remove()" />` : `#${item.rank}`}
+            </div>
+            <div style="flex:1;min-width:0;">
+              <div style="font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                <span style="color:#38bdf8;font-family:var(--font-mono);margin-right:5px;">#${item.rank}</span>${item.name || 'Item'}
+              </div>
+              <div style="font-size:11px;color:${hasLocal ? '#34d399' : '#94a3b8'};">
+                ${hasLocal ? 'Local offline photo attached' : (item.countryCode ? `Auto Flag (${item.countryCode.toUpperCase()})` : 'Stylized Poster Fallback')}
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;flex-shrink:0;">
+              <input type="file" accept="image/*" style="display:none;" class="js-single-photo-input" data-idx="${idx}" />
+              <button class="btn js-upload-single" data-idx="${idx}" style="padding:6px 10px;font-size:11px;">Upload</button>
+              ${hasLocal ? `<button class="btn js-clear-single" data-idx="${idx}" style="padding:6px 8px;font-size:11px;color:#fda4af;">Clear</button>` : ''}
+            </div>
+          `;
+
+          dom.photoListContainer.appendChild(row);
+        });
+
+        // Wire single-card photo buttons
+        dom.photoListContainer.querySelectorAll('.js-upload-single').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = btn.getAttribute('data-idx');
+            const input = dom.photoListContainer.querySelector(`.js-single-photo-input[data-idx="${idx}"]`);
+            if (input) input.click();
+          });
+        });
+
+        dom.photoListContainer.querySelectorAll('.js-single-photo-input').forEach(inp => {
+          inp.addEventListener('change', (e) => {
+            const idx = Number(inp.getAttribute('data-idx'));
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            readImageFileAsDataUrl(file).then(dataUrl => {
+              state.data.items[idx].localImage = dataUrl;
+              requestImage(dataUrl);
+              renderLocalPhotoList();
+              showToast(`Attached photo to #${state.data.items[idx].rank} ${state.data.items[idx].name}`, 1800);
+            });
+          });
+        });
+
+        dom.photoListContainer.querySelectorAll('.js-clear-single').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.getAttribute('data-idx'));
+            delete state.data.items[idx].localImage;
+            renderLocalPhotoList();
+            showToast(`Reverted #${state.data.items[idx].rank} to default visual`, 1500);
+          });
+        });
+      }
+
+      function readImageFileAsDataUrl(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
+      async function handleBulkPhotoUpload(fileList) {
+        const files = Array.from(fileList || []);
+        if (!files.length) return;
+
+        const items = state.data.items || [];
+        let matchedCount = 0;
+        const unmatchedFiles = [];
+
+        for (let i = 0; i < files.length; i++) {
+          const file = files[i];
+          const baseName = file.name.replace(/\.[^.]+$/, '').toLowerCase();
+
+          // 1. Try matching exact rank number in filename (e.g. "01.jpg", "rank_15.png", "30_italy.webp")
+          const numMatch = baseName.match(/\d+/);
+          let targetIdx = -1;
+          if (numMatch) {
+            const rankVal = parseInt(numMatch[0], 10);
+            targetIdx = items.findIndex(it => Number(it.rank) === rankVal);
+          }
+
+          // 2. Try matching item name substring
+          if (targetIdx === -1) {
+            targetIdx = items.findIndex(it => {
+              const nm = String(it.name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+              const bn = baseName.replace(/[^a-z0-9]/g, '');
+              return nm && bn && (bn.includes(nm) || nm.includes(bn));
+            });
+          }
+
+          if (targetIdx !== -1) {
+            const dataUrl = await readImageFileAsDataUrl(file);
+            items[targetIdx].localImage = dataUrl;
+            requestImage(dataUrl);
+            matchedCount++;
+          } else {
+            unmatchedFiles.push(file);
+          }
+        }
+
+        // 3. Assign any remaining unmatched files sequentially to cards without local images
+        for (let u = 0; u < unmatchedFiles.length; u++) {
+          const freeIdx = items.findIndex(it => !it.localImage);
+          if (freeIdx === -1) break;
+          const dataUrl = await readImageFileAsDataUrl(unmatchedFiles[u]);
+          items[freeIdx].localImage = dataUrl;
+          requestImage(dataUrl);
+          matchedCount++;
+        }
+
+        renderLocalPhotoList();
+        showToast(`Attached ${matchedCount} local offline photo(s)!`, 2400);
+      }
+
+      /* =======================================================================
+         13. EVENT LISTENERS & INITIALIZATION
+         ======================================================================= */
+      function applyQualitySetting(val) {
+        const [res, fps] = String(val).split('-').map(Number);
+        state.canvasW = res === 1080 ? 1920 : 1280;
+        state.canvasH = res === 1080 ? 1080 : 720;
+        state.fps = fps === 60 ? 60 : 30;
+        dom.canvas.width = state.canvasW;
+        dom.canvas.height = state.canvasH;
+        showToast(`Output set to ${state.canvasW}×${state.canvasH} @ ${state.fps}fps`, 1600);
+      }
+
+      dom.presetSelect.addEventListener('change', (e) => {
+        const key = e.target.value;
+        if (!PRESETS[key]) return;
+        state.data = JSON.parse(JSON.stringify(PRESETS[key]));
+        state.themeKey = state.data.meta.theme || 'teal';
+        dom.themeSelect.value = state.themeKey;
+        initTrackMetrics(true);
+        setPlaying(true);
+        showToast(`Loaded preset: ${state.data.meta.title}`, 1800);
+      });
+
+      dom.themeSelect.addEventListener('change', (e) => {
+        state.themeKey = e.target.value;
+        if (state.data.meta) state.data.meta.theme = state.themeKey;
+      });
+
+      dom.qualitySelect.addEventListener('change', (e) => {
+        applyQualitySetting(e.target.value);
+      });
+
+      // Playback controls
+      dom.btnPlayPause.addEventListener('click', () => {
+        if (!state.isPlaying && state.inFinaleHold && state.finaleHoldTimer >= FINALE_HOLD_SECONDS) {
+          resetTimeline(true);
+          return;
+        }
+        setPlaying(!state.isPlaying);
+      });
+
+      dom.btnReset.addEventListener('click', () => resetTimeline(true));
+
+      dom.speedSlider.addEventListener('input', (e) => {
+        state.speedMultiplier = parseFloat(e.target.value) || 1.0;
+        dom.speedValue.textContent = `${state.speedMultiplier.toFixed(1)}x`;
+      });
+
+      dom.btnSlowMo.addEventListener('click', () => {
+        state.slowMoEnabled = !state.slowMoEnabled;
+        dom.btnSlowMo.className = state.slowMoEnabled ? 'btn btn-amber' : 'btn btn-toggle-off';
+        dom.btnSlowMo.textContent = `Top 5 Slow-Mo: ${state.slowMoEnabled ? 'ON' : 'OFF'}`;
+      });
+
+      dom.btnInsightToggle.addEventListener('click', () => {
+        state.insightsEnabled = !state.insightsEnabled;
+        dom.btnInsightToggle.className = state.insightsEnabled ? 'btn btn-toggle-on' : 'btn btn-toggle-off';
+        dom.btnInsightToggle.textContent = `Insight Bars: ${state.insightsEnabled ? 'ON' : 'OFF'}`;
+      });
+
+      dom.btnSaveFrame.addEventListener('click', saveCurrentFramePng);
+
+      // Timeline Scrubber (Mouse & Touch)
+      function scrubToClientX(clientX) {
+        const rect = dom.scrubberTrack.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+        state.currentX = state.startX - ratio * (state.startX - state.endX);
+        state.inFinaleHold = false;
+        state.finaleHoldTimer = 0;
+
+        // Ensure passed cards show full bar immediately while scrubbing
+        const items = state.data.items || [];
+        for (let i = 0; i < items.length; i++) {
+          const cx = state.currentX + i * CARD_STEP;
+          const st = state.cardAnimStates[i];
+          if (!st) continue;
+          if (cx <= LOGICAL_W * 0.62) {
+            st.started = true;
+            st.progress = 1;
+          } else {
+            st.started = false;
+            st.progress = 0;
+          }
+        }
+        updateScrubberUI();
+      }
+
+      dom.scrubberTrack.addEventListener('mousedown', (e) => {
+        if (state.isExportingVideo) return;
+        state.isScrubbing = true;
+        scrubToClientX(e.clientX);
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (state.isScrubbing) scrubToClientX(e.clientX);
+      });
+      window.addEventListener('mouseup', () => { state.isScrubbing = false; });
+
+      dom.scrubberTrack.addEventListener('touchstart', (e) => {
+        if (state.isExportingVideo) return;
+        state.isScrubbing = true;
+        if (e.touches[0]) scrubToClientX(e.touches[0].clientX);
+      }, { passive: true });
+      window.addEventListener('touchmove', (e) => {
+        if (state.isScrubbing && e.touches[0]) scrubToClientX(e.touches[0].clientX);
+      }, { passive: true });
+      window.addEventListener('touchend', () => { state.isScrubbing = false; });
+
+      // Export Video Buttons
+      dom.btnExportVideo.addEventListener('click', startVideoExport);
+      dom.btnStopAndSave.addEventListener('click', () => finishVideoExport(false));
+      dom.btnCancelExport.addEventListener('click', () => {
+        if (state.isExportingVideo) finishVideoExport(true);
+        if (state.isExportingZip) state.zipCancelRequested = true;
+      });
+
+      // ZIP Modal Buttons
+      dom.btnExportZip.addEventListener('click', () => {
+        if (state.isExportingVideo || state.isExportingZip) return;
+        dom.zipModal.classList.add('open');
+      });
+      dom.btnCloseZipModal.addEventListener('click', () => dom.zipModal.classList.remove('open'));
+      dom.btnCancelZipModal.addEventListener('click', () => dom.zipModal.classList.remove('open'));
+      dom.zipModal.addEventListener('click', (e) => {
+        if (e.target === dom.zipModal) dom.zipModal.classList.remove('open');
+      });
+
+      [dom.zipOptPoster, dom.zipOptSlide].forEach(el => {
+        el.addEventListener('click', () => {
+          state.zipMode = el.getAttribute('data-zip-mode');
+          dom.zipOptPoster.classList.toggle('selected', state.zipMode === 'poster');
+          dom.zipOptSlide.classList.toggle('selected', state.zipMode === 'slide');
+        });
+      });
+
+      dom.btnStartZipExport.addEventListener('click', startBulkZipExport);
+
+      // Drawer Open / Close / Tabs
+      dom.btnEditData.addEventListener('click', openDrawer);
+      dom.btnCloseDrawer.addEventListener('click', closeDrawer);
+      dom.btnCancelDrawer.addEventListener('click', closeDrawer);
+      dom.drawerBackdrop.addEventListener('click', closeDrawer);
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.getAttribute('data-tab');
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+          dom.jsonTab.style.display = targetId === 'jsonTab' ? 'block' : 'none';
+          dom.photosTab.style.display = targetId === 'photosTab' ? 'block' : 'none';
+          if (targetId === 'photosTab') renderLocalPhotoList();
+        });
+      });
+
+      dom.jsonTextarea.addEventListener('input', validateDrawerJson);
+
+      dom.btnFormatJson.addEventListener('click', () => {
+        const valid = validateDrawerJson();
+        if (valid) dom.jsonTextarea.value = JSON.stringify(valid, null, 2);
+      });
+
+      dom.btnApplyData.addEventListener('click', () => {
+        const parsed = validateDrawerJson();
+        if (!parsed) return;
+
+        // Preserve any attached localImages by rank if user edited JSON text
+        const prevLocalMap = new Map();
+        (state.data.items || []).forEach(it => {
+          if (it.localImage) prevLocalMap.set(Number(it.rank), it.localImage);
+        });
+
+        let newItems = Array.isArray(parsed) ? parsed : parsed.items;
+        if (!Array.isArray(parsed) && parsed.meta) {
+          state.data.meta = { ...state.data.meta, ...parsed.meta };
+          if (parsed.insights) state.data.insights = parsed.insights;
+        }
+
+        // Apply form meta overrides
+        state.data.meta.title = dom.metaTitle.value.trim() || state.data.meta.title;
+        state.data.meta.subtitle = dom.metaSubtitle.value.trim();
+        state.data.meta.source = dom.metaSource.value.trim() || 'Public Data';
+        state.data.meta.metricLabel = dom.metaMetricLabel.value.trim() || 'VALUE';
+        state.data.meta.metricPrefix = dom.metaPrefix.value;
+        state.data.meta.metricSuffix = dom.metaSuffix.value;
+
+        // Re-attach preserved local photos
+        newItems = newItems.map(it => {
+          const rankNum = Number(it.rank);
+          if (!it.localImage && prevLocalMap.has(rankNum)) {
+            return { ...it, localImage: prevLocalMap.get(rankNum) };
+          }
+          return it;
+        });
+
+        state.data.items = newItems;
+        closeDrawer();
+        initTrackMetrics(true);
+        setPlaying(true);
+        showToast(`Applied ${newItems.length} cards live!`, 2000);
+      });
+
+      // JSON File Upload / Download / Copy
+      dom.btnUploadJson.addEventListener('click', () => {
+        dom.jsonFileInput.value = '';
+        dom.jsonFileInput.click();
+      });
+
+      dom.jsonFileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (parsed && parsed.meta) {
+              dom.metaTitle.value = parsed.meta.title || '';
+              dom.metaSubtitle.value = parsed.meta.subtitle || '';
+              dom.metaSource.value = parsed.meta.source || '';
+              dom.metaMetricLabel.value = parsed.meta.metricLabel || '';
+              dom.metaPrefix.value = parsed.meta.metricPrefix || '';
+              dom.metaSuffix.value = parsed.meta.metricSuffix || '';
+            }
+            const itemsArr = Array.isArray(parsed) ? parsed : (parsed.items || []);
+            dom.jsonTextarea.value = JSON.stringify(itemsArr, null, 2);
+            validateDrawerJson();
+            showToast(`Loaded ${file.name} — click Apply Live`, 2000);
+          } catch (err) {
+            showToast('Invalid JSON file selected.', 2400);
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      dom.btnDownloadJson.addEventListener('click', () => {
+        try {
+          const exportObj = {
+            meta: {
+              ...state.data.meta,
+              title: dom.metaTitle.value.trim(),
+              subtitle: dom.metaSubtitle.value.trim(),
+              source: dom.metaSource.value.trim(),
+              metricLabel: dom.metaMetricLabel.value.trim(),
+              metricPrefix: dom.metaPrefix.value,
+              metricSuffix: dom.metaSuffix.value
+            },
+            insights: state.data.insights || [],
+            items: (state.data.items || []).map(it => {
+              const c = { ...it };
+              delete c.localImage;
+              return c;
+            })
+          };
+          const blob = new Blob([JSON.stringify(exportObj, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `${safeFileName(exportObj.meta.title)}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('JSON template downloaded!', 1600);
+        } catch (err) {
+          showToast('Download failed.', 2000);
+        }
+      });
+
+      dom.btnCopyJson.addEventListener('click', () => {
+        try {
+          dom.jsonTextarea.focus();
+          dom.jsonTextarea.select();
+          document.execCommand('copy');
+          showToast('JSON copied to clipboard!', 1500);
+        } catch (err) {
+          showToast('Press Ctrl+C to copy JSON.', 1800);
+        }
+      });
+
+      // Bulk Local Photos Upload & Clear
+      dom.btnBulkUploadPhotos.addEventListener('click', () => {
+        dom.bulkPhotoInput.value = '';
+        dom.bulkPhotoInput.click();
+      });
+
+      dom.bulkPhotoInput.addEventListener('change', (e) => {
+        handleBulkPhotoUpload(e.target.files);
+      });
+
+      dom.btnClearAllLocalPhotos.addEventListener('click', () => {
+        (state.data.items || []).forEach(it => { delete it.localImage; });
+        renderLocalPhotoList();
+        showToast('Cleared all local photos.', 1600);
+      });
+
+      // Keyboard Shortcuts
+      window.addEventListener('keydown', (e) => {
+        const tag = document.activeElement ? document.activeElement.tagName : '';
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) return;
+        if (state.isExportingVideo || state.isExportingZip) return;
+
+        if (e.code === 'Space') {
+          e.preventDefault();
+          dom.btnPlayPause.click();
+        } else if (e.key === 'r' || e.key === 'R') {
+          e.preventDefault();
+          resetTimeline(true);
+        } else if (e.key === 'Escape') {
+          closeDrawer();
+          dom.zipModal.classList.remove('open');
+        }
+      });
+
+      // Boot Studio on Window Load
+      window.addEventListener('load', () => {
+        dom.canvas.width = state.canvasW;
+        dom.canvas.height = state.canvasH;
+        initTrackMetrics(true);
+        setPlaying(true);
+        requestAnimationFrame(mainLoop);
+      });
+    })();
+  </script>
+</body>
+</html>

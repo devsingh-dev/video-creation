@@ -1,0 +1,1987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RankFlow Studio — 60fps YouTube Ranking Slide Generator</title>
+
+  <!-- Google Fonts: Inter for crisp broadcast typography, JetBrains Mono for tabular metrics & JSON -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS for responsive layout & modal/control UI -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* =========================================================================
+       1. THEME DESIGN TOKENS & STUDIO VARIABLES
+       ========================================================================= */
+    :root {
+      --bg-base: #040914;
+      --bg-radial: #0b1933;
+      --accent-1: #38bdf8;
+      --accent-2: #6366f1;
+      --accent-3: #0ea5e9;
+      --accent-glow: rgba(56, 189, 248, 0.38);
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --grid-color: rgba(56, 189, 248, 0.09);
+      --card-bg: rgba(12, 20, 38, 0.84);
+      --card-border: rgba(148, 163, 184, 0.16);
+      --bar-gradient: linear-gradient(90deg, #0284c7 0%, #38bdf8 55%, #818cf8 100%);
+    }
+
+    body[data-theme="ocean"] {
+      --bg-base: #040914;
+      --bg-radial: #0b1933;
+      --accent-1: #38bdf8;
+      --accent-2: #6366f1;
+      --accent-3: #22d3ee;
+      --accent-glow: rgba(56, 189, 248, 0.42);
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --grid-color: rgba(56, 189, 248, 0.09);
+      --card-bg: rgba(10, 18, 34, 0.86);
+      --bar-gradient: linear-gradient(90deg, #0284c7 0%, #38bdf8 55%, #818cf8 100%);
+    }
+
+    body[data-theme="gold"] {
+      --bg-base: #0a0805;
+      --bg-radial: #23190a;
+      --accent-1: #f59e0b;
+      --accent-2: #fbbf24;
+      --accent-3: #ea580c;
+      --accent-glow: rgba(245, 158, 11, 0.42);
+      --accent-soft: rgba(245, 158, 11, 0.14);
+      --grid-color: rgba(251, 191, 36, 0.085);
+      --card-bg: rgba(22, 17, 11, 0.88);
+      --bar-gradient: linear-gradient(90deg, #b45309 0%, #f59e0b 55%, #fde047 100%);
+    }
+
+    body[data-theme="emerald"] {
+      --bg-base: #030e0b;
+      --bg-radial: #082920;
+      --accent-1: #10b981;
+      --accent-2: #14b8a6;
+      --accent-3: #34d399;
+      --accent-glow: rgba(16, 185, 129, 0.42);
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --grid-color: rgba(16, 185, 129, 0.09);
+      --card-bg: rgba(8, 24, 19, 0.88);
+      --bar-gradient: linear-gradient(90deg, #047857 0%, #10b981 55%, #2dd4bf 100%);
+    }
+
+    body[data-theme="crimson"] {
+      --bg-base: #0c0406;
+      --bg-radial: #290b13;
+      --accent-1: #f43f5e;
+      --accent-2: #fb7185;
+      --accent-3: #e11d48;
+      --accent-glow: rgba(244, 63, 94, 0.44);
+      --accent-soft: rgba(244, 63, 94, 0.14);
+      --grid-color: rgba(244, 63, 94, 0.09);
+      --card-bg: rgba(24, 10, 15, 0.88);
+      --bar-gradient: linear-gradient(90deg, #be123c 0%, #f43f5e 55%, #fb923c 100%);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-base);
+      color: #f8fafc;
+      user-select: none;
+    }
+
+    .font-mono-nums {
+      font-family: 'JetBrains Mono', 'Inter', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* =========================================================================
+       2. ANIMATED STUDIO BACKGROUND (DOT MATRIX + PERSPECTIVE FLOOR + ORBS)
+       ========================================================================= */
+    .studio-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background: radial-gradient(circle at 50% 42%, var(--bg-radial) 0%, var(--bg-base) 74%);
+      overflow: hidden;
+      transition: background 0.6s ease;
+    }
+
+    /* Subtle drifting dot grid across upper canvas */
+    .dot-matrix {
+      position: absolute;
+      inset: -60px;
+      background-image: radial-gradient(var(--grid-color) 1.5px, transparent 1.5px);
+      background-size: 36px 36px;
+      animation: driftDots 26s linear infinite;
+      will-change: transform;
+    }
+
+    @keyframes driftDots {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-72px, 36px, 0); }
+    }
+
+    /* Perspective scrolling floor grid for broadcast depth */
+    .perspective-floor {
+      position: absolute;
+      left: -30%;
+      right: -30%;
+      bottom: -14%;
+      height: 46%;
+      background-image:
+        linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
+      background-size: 64px 64px;
+      transform: perspective(560px) rotateX(66deg);
+      transform-origin: center top;
+      mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.8) 50%, rgba(0, 0, 0, 0.25) 100%);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.8) 50%, rgba(0, 0, 0, 0.25) 100%);
+      animation: floorSlide 14s linear infinite;
+      will-change: background-position;
+      pointer-events: none;
+    }
+
+    @keyframes floorSlide {
+      0% { background-position: 0px 0px; }
+      100% { background-position: -128px 0px; }
+    }
+
+    /* Ambient drifting glowing orbs adapting to theme */
+    .ambient-orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(110px);
+      opacity: 0.34;
+      pointer-events: none;
+      will-change: transform;
+      transition: background 0.7s ease;
+    }
+
+    .orb-1 {
+      width: 44vw;
+      height: 44vw;
+      max-width: 680px;
+      max-height: 680px;
+      top: -12%;
+      left: -8%;
+      background: radial-gradient(circle, var(--accent-1) 0%, transparent 70%);
+      animation: floatOrb1 22s ease-in-out infinite alternate;
+    }
+
+    .orb-2 {
+      width: 40vw;
+      height: 40vw;
+      max-width: 620px;
+      max-height: 620px;
+      bottom: -18%;
+      right: -6%;
+      background: radial-gradient(circle, var(--accent-2) 0%, transparent 70%);
+      animation: floatOrb2 28s ease-in-out infinite alternate;
+    }
+
+    .orb-3 {
+      width: 30vw;
+      height: 30vw;
+      max-width: 480px;
+      max-height: 480px;
+      top: 32%;
+      left: 38%;
+      opacity: 0.18;
+      background: radial-gradient(circle, var(--accent-3) 0%, transparent 72%);
+      animation: floatOrb3 19s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatOrb1 {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(9vw, 6vh, 0) scale(1.14); }
+    }
+
+    @keyframes floatOrb2 {
+      0% { transform: translate3d(0, 0, 0) scale(1.05); }
+      100% { transform: translate3d(-10vw, -8vh, 0) scale(0.92); }
+    }
+
+    @keyframes floatOrb3 {
+      0% { transform: translate3d(-4vw, 3vh, 0) scale(0.95); }
+      100% { transform: translate3d(5vw, -5vh, 0) scale(1.15); }
+    }
+
+    /* Cinematic edge vignette to keep viewer eye locked to center stage */
+    .studio-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        linear-gradient(90deg, rgba(2, 6, 16, 0.72) 0%, transparent 14%, transparent 86%, rgba(2, 6, 16, 0.72) 100%),
+        radial-gradient(ellipse at center, transparent 58%, rgba(2, 5, 14, 0.65) 100%);
+    }
+
+    /* Subtle center spotlight beam behind active card */
+    .center-spotlight {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: 520px;
+      height: 520px;
+      transform: translate(-50%, -48%);
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--accent-soft) 0%, transparent 68%);
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.7;
+      transition: background 0.6s ease;
+    }
+
+    /* =========================================================================
+       3. SLIDING TRACK & HIGH-RETENTION CARD STYLES
+       ========================================================================= */
+    .stage-viewport {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      padding-top: 72px;
+      padding-bottom: 58px;
+    }
+
+    .sliding-track {
+      display: flex;
+      align-items: center;
+      gap: clamp(22px, 2.2vw, 36px);
+      will-change: transform;
+      transform: translate3d(0, 0, 0);
+      padding-left: 0;
+      padding-right: 0;
+    }
+
+    /* Outer wrapper holds fixed flex geometry so scaling inner card never causes jitter */
+    .card-slot {
+      flex: 0 0 auto;
+      width: clamp(310px, 23.5vw, 405px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card-slot.insight-slot {
+      width: clamp(350px, 27vw, 455px);
+    }
+
+    /* Core ranking card surface */
+    .rank-card {
+      position: relative;
+      width: 100%;
+      background: var(--card-bg);
+      border: 1.5px solid var(--card-border);
+      border-radius: 22px;
+      padding: 18px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 18px 45px -18px rgba(0, 0, 0, 0.75);
+      transform: scale(0.935) translateZ(0);
+      opacity: 0.72;
+      transition:
+        transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.45s ease,
+        border-color 0.45s ease,
+        box-shadow 0.48s ease;
+      will-change: transform, opacity;
+      overflow: hidden;
+    }
+
+    /* Top accent hairline inside card */
+    .rank-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 14%;
+      right: 14%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent-1), transparent);
+      opacity: 0.35;
+      transition: opacity 0.4s ease;
+    }
+
+    /* Active center-focus state */
+    .card-slot.is-focused .rank-card {
+      transform: scale(1.045) translateZ(0);
+      opacity: 1;
+      border-color: var(--accent-1);
+      box-shadow:
+        0 28px 65px -16px rgba(0, 0, 0, 0.85),
+        0 0 38px -6px var(--accent-glow),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .card-slot.is-focused .rank-card::before {
+      opacity: 1;
+    }
+
+    /* =========================================================================
+       4. SPECIAL TOP 3 MEDAL STYLING (BRONZE #3, SILVER #2, GOLD #1)
+       ========================================================================= */
+    .rank-card.tier-bronze {
+      border-color: rgba(205, 127, 50, 0.45);
+      background: linear-gradient(165deg, rgba(42, 24, 14, 0.9) 0%, var(--card-bg) 65%);
+    }
+    .card-slot.is-focused .rank-card.tier-bronze {
+      border-color: #d97736;
+      box-shadow: 0 28px 65px -14px rgba(0, 0, 0, 0.88), 0 0 44px -4px rgba(217, 119, 54, 0.5);
+    }
+
+    .rank-card.tier-silver {
+      border-color: rgba(203, 213, 225, 0.5);
+      background: linear-gradient(165deg, rgba(35, 44, 58, 0.92) 0%, var(--card-bg) 65%);
+    }
+    .card-slot.is-focused .rank-card.tier-silver {
+      border-color: #e2e8f0;
+      box-shadow: 0 28px 68px -14px rgba(0, 0, 0, 0.9), 0 0 48px -4px rgba(226, 232, 240, 0.48);
+    }
+
+    .rank-card.tier-gold {
+      border-color: rgba(251, 191, 36, 0.65);
+      background: linear-gradient(165deg, rgba(56, 39, 8, 0.94) 0%, rgba(18, 16, 12, 0.92) 68%);
+    }
+    .card-slot.is-focused .rank-card.tier-gold {
+      border-color: #fbbf24;
+      transform: scale(1.07) translateZ(0);
+      box-shadow:
+        0 32px 80px -12px rgba(0, 0, 0, 0.92),
+        0 0 62px 0px rgba(251, 191, 36, 0.55),
+        inset 0 1px 0 rgba(254, 240, 138, 0.35);
+      animation: goldPulse 2.8s ease-in-out infinite;
+    }
+
+    @keyframes goldPulse {
+      0%, 100% {
+        box-shadow: 0 32px 80px -12px rgba(0, 0, 0, 0.92), 0 0 54px -2px rgba(251, 191, 36, 0.52);
+      }
+      50% {
+        box-shadow: 0 34px 86px -10px rgba(0, 0, 0, 0.95), 0 0 78px 6px rgba(251, 191, 36, 0.74);
+      }
+    }
+
+    /* Animated Progress Bar Fill */
+    .metric-bar-track {
+      position: relative;
+      width: 100%;
+      height: 11px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.55);
+    }
+
+    .metric-bar-fill {
+      position: relative;
+      height: 100%;
+      width: 0%;
+      border-radius: 9999px;
+      background: var(--bar-gradient);
+      transition: width 1.05s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 0 14px var(--accent-glow);
+    }
+
+    .rank-card.tier-gold .metric-bar-fill {
+      background: linear-gradient(90deg, #d97706 0%, #fbbf24 55%, #fef08a 100%);
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.65);
+    }
+    .rank-card.tier-silver .metric-bar-fill {
+      background: linear-gradient(90deg, #64748b 0%, #cbd5e1 55%, #f8fafc 100%);
+      box-shadow: 0 0 16px rgba(226, 232, 240, 0.5);
+    }
+    .rank-card.tier-bronze .metric-bar-fill {
+      background: linear-gradient(90deg, #9a3412 0%, #ea580c 55%, #fdba74 100%);
+      box-shadow: 0 0 16px rgba(234, 88, 12, 0.5);
+    }
+
+    /* Animated shimmer traveling over filled bar */
+    .metric-bar-fill::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.38) 50%, transparent 100%);
+      transform: translateX(-100%);
+      animation: barShimmer 2.4s ease-in-out infinite;
+    }
+
+    @keyframes barShimmer {
+      0% { transform: translateX(-120%); }
+      65%, 100% { transform: translateX(160%); }
+    }
+
+    /* =========================================================================
+       5. PATTERN INTERRUPT ("INSIGHT") DIVIDER CARD
+       ========================================================================= */
+    .insight-card {
+      position: relative;
+      width: 100%;
+      min-height: 465px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-radius: 26px;
+      padding: 28px 26px;
+      background: linear-gradient(155deg, rgba(15, 23, 42, 0.92) 0%, var(--bg-radial) 100%);
+      border: 1.5px solid var(--accent-soft);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      box-shadow: 0 22px 55px -16px rgba(0, 0, 0, 0.8);
+      transform: scale(0.93) translateZ(0);
+      opacity: 0.72;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease, border-color 0.45s ease, box-shadow 0.5s ease;
+      overflow: hidden;
+    }
+
+    .insight-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 5px;
+      background: var(--bar-gradient);
+    }
+
+    .card-slot.is-focused .insight-card {
+      transform: scale(1.04) translateZ(0);
+      opacity: 1;
+      border-color: var(--accent-1);
+      box-shadow: 0 28px 70px -14px rgba(0, 0, 0, 0.9), 0 0 48px -8px var(--accent-glow);
+    }
+
+    /* =========================================================================
+       6. RECORD MODE & CONTROLS TRANSITIONS
+       ========================================================================= */
+    .control-dock {
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+    }
+
+    body.record-mode .control-dock {
+      transform: translate(-50%, 140%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Tiny unobtrusive corner restore button only shown subtly when hovered or tapped in Record Mode */
+    .record-restore-btn {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    body.record-mode .record-restore-btn {
+      pointer-events: auto;
+    }
+    body.record-mode .record-restore-btn:hover,
+    body.record-mode .record-restore-btn:focus {
+      opacity: 0.85;
+    }
+
+    /* Custom sleek range slider */
+    input[type="range"].studio-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 5px;
+      border-radius: 9999px;
+      background: rgba(148, 163, 184, 0.28);
+      outline: none;
+    }
+    input[type="range"].studio-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--accent-1);
+      cursor: pointer;
+      box-shadow: 0 0 10px var(--accent-glow);
+      border: 2px solid #fff;
+    }
+
+    /* Scrollbar styling inside JSON modal */
+    textarea::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    textarea::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.6);
+      border-radius: 8px;
+    }
+    textarea::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body data-theme="ocean">
+
+  <!-- =========================================================================
+       MOVING BACKGROUND LAYERS
+       ========================================================================= -->
+  <div class="studio-bg" aria-hidden="true">
+    <div class="dot-matrix"></div>
+    <div class="perspective-floor"></div>
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+  </div>
+  <div class="center-spotlight" aria-hidden="true"></div>
+  <div class="studio-vignette" aria-hidden="true"></div>
+
+  <!-- =========================================================================
+       TOP BROADCAST HUD HEADER
+       ========================================================================= -->
+  <header class="fixed top-0 left-0 right-0 z-30 px-4 sm:px-8 pt-4 sm:pt-5 pb-3 flex items-start justify-between gap-4 pointer-events-none">
+    <!-- Left: Video Title & Edition Pill -->
+    <div class="flex flex-col gap-1.5 min-w-0">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-widest uppercase border"
+              style="background: var(--accent-soft); border-color: var(--accent-1); color: var(--accent-1);">
+          <span class="w-1.5 h-1.5 rounded-full animate-pulse" style="background: var(--accent-1);"></span>
+          <span id="hudBadge">2026 GLOBAL RANKING</span>
+        </span>
+        <span id="hudSlowMoPill"
+              class="hidden inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase bg-amber-500/20 border border-amber-400/50 text-amber-300">
+          FINALE SLOW-MO
+        </span>
+      </div>
+      <h1 id="hudTitle" class="text-lg sm:text-2xl lg:text-3xl font-black tracking-tight text-white truncate drop-shadow-md">
+        TOP 30 MOST SPOKEN LANGUAGES
+      </h1>
+      <p id="hudSubtitle" class="text-xs sm:text-sm text-slate-400 font-medium truncate hidden sm:block">
+        Ranked by total global speakers (Native + Second Language)
+      </p>
+    </div>
+
+    <!-- Right: Live Rank Tracker & Subtle Data Source -->
+    <div class="flex flex-col items-end gap-1.5 shrink-0">
+      <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900/70 border border-white/10 backdrop-blur-md shadow-lg">
+        <span class="text-[10px] font-semibold uppercase tracking-widest text-slate-400">NOW</span>
+        <span id="hudCurrentRank" class="font-mono-nums text-sm sm:text-base font-extrabold text-white">#30</span>
+        <span class="text-slate-600 text-xs">/</span>
+        <span id="hudTotalRanks" class="font-mono-nums text-xs sm:text-sm font-semibold text-slate-400">30</span>
+      </div>
+      <div class="px-2.5 py-1 rounded-lg bg-black/35 border border-white/5 backdrop-blur-sm">
+        <span class="text-[10px] sm:text-[11px] font-medium tracking-wide text-slate-400">
+          Source: <strong id="hudSource" class="text-slate-300 font-semibold">Ethnologue &amp; UN Data</strong>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       CENTER STAGE HORIZONTAL SLIDING TRACK
+       ========================================================================= -->
+  <main class="stage-viewport" id="stageViewport">
+    <div class="sliding-track" id="slidingTrack">
+      <!-- Cards are dynamically rendered here from JSON -->
+    </div>
+  </main>
+
+  <!-- =========================================================================
+       BOTTOM TIMELINE PROGRESS BAR (VISIBLE IN RECORD MODE, CLICK/SCRUB ENABLED)
+       ========================================================================= -->
+  <div class="fixed bottom-0 left-0 right-0 z-30 px-4 sm:px-8 pb-2.5 pt-2 select-none">
+    <div class="flex items-center justify-between text-[10px] sm:text-[11px] font-mono-nums font-semibold text-slate-400 mb-1.5 px-0.5">
+      <span id="timelineStartLabel">START #30</span>
+      <span id="timelineMidLabel" class="hidden sm:inline text-slate-500">COUNTDOWN PROGRESS</span>
+      <span id="timelineEndLabel" class="text-amber-400 font-bold">RANK #1</span>
+    </div>
+    <div id="timelineScrubber"
+         class="relative w-full h-2 rounded-full bg-white/10 cursor-pointer overflow-visible group"
+         title="Click or drag to scrub timeline">
+      <div id="timelineFill"
+           class="h-full rounded-full relative"
+           style="width: 0%; background: var(--bar-gradient); box-shadow: 0 0 14px var(--accent-glow);">
+        <div class="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-3.5 h-3.5 rounded-full bg-white shadow-lg ring-2 ring-white/40 transition-transform group-hover:scale-125"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       FLOATING COLLAPSIBLE CONTROL DOCK (HIDDEN IN RECORD MODE WITH 'H')
+       ========================================================================= -->
+  <div id="controlDock"
+       class="control-dock fixed bottom-10 left-1/2 -translate-x-1/2 z-40 w-[95vw] max-w-4xl px-3 sm:px-4 py-2.5 rounded-2xl bg-slate-950/85 border border-white/15 backdrop-blur-xl shadow-2xl flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+
+    <!-- Playback Controls -->
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <button id="btnPlayPause"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-950 transition active:scale-95 cursor-pointer"
+              style="background: var(--accent-1);"
+              title="Play / Pause (Space)">
+        <svg id="iconPlay" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        <svg id="iconPause" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+        <span id="playPauseText">Pause</span>
+      </button>
+
+      <button id="btnReset"
+              class="p-2.5 rounded-xl bg-white/8 hover:bg-white/15 border border-white/10 text-slate-200 transition active:scale-95 cursor-pointer"
+              title="Reset to Start (R)">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Speed Slider -->
+    <div class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-white/5 border border-white/10">
+      <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Speed</span>
+      <input id="speedSlider" type="range" min="0.4" max="2.5" step="0.1" value="1.0" class="studio-slider w-20 sm:w-24" />
+      <span id="speedValue" class="font-mono-nums text-xs font-bold text-white w-9 text-right">1.0x</span>
+    </div>
+
+    <!-- Top 5 Slow-Mo Toggle -->
+    <button id="btnSlowMo"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer bg-amber-500/20 border-amber-400/50 text-amber-300"
+            title="Automatically slow down scroll speed during Top 5 for extra suspense">
+      <span id="slowMoDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+      <span>Top 5 Slow-Mo</span>
+    </button>
+
+    <!-- Theme Selector -->
+    <div class="flex items-center gap-1.5 px-2 py-1.5 rounded-xl bg-white/5 border border-white/10" title="Switch Studio Color Theme">
+      <span class="text-[11px] font-semibold text-slate-400 hidden md:inline mr-1">Theme</span>
+      <button data-set-theme="ocean" class="theme-swatch w-5 h-5 rounded-full bg-sky-400 ring-2 ring-white cursor-pointer transition hover:scale-110" title="Ocean Blue"></button>
+      <button data-set-theme="gold" class="theme-swatch w-5 h-5 rounded-full bg-amber-400 ring-0 ring-white cursor-pointer transition hover:scale-110" title="Cinematic Gold"></button>
+      <button data-set-theme="emerald" class="theme-swatch w-5 h-5 rounded-full bg-emerald-400 ring-0 ring-white cursor-pointer transition hover:scale-110" title="Emerald Green"></button>
+      <button data-set-theme="crimson" class="theme-swatch w-5 h-5 rounded-full bg-rose-500 ring-0 ring-white cursor-pointer transition hover:scale-110" title="Crimson Dark"></button>
+    </div>
+
+    <!-- Data Modal, Fullscreen & Record Mode -->
+    <div class="flex items-center gap-1.5">
+      <button id="btnOpenJson"
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-indigo-500/25 hover:bg-indigo-500/40 border border-indigo-400/40 text-indigo-200 transition active:scale-95 cursor-pointer"
+              title="Edit JSON Data or Switch Presets">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
+        </svg>
+        <span>Edit JSON</span>
+      </button>
+
+      <button id="btnFullscreen"
+              class="p-2 rounded-xl bg-white/8 hover:bg-white/15 border border-white/10 text-slate-200 transition active:scale-95 cursor-pointer"
+              title="Toggle Fullscreen (F)">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+        </svg>
+      </button>
+
+      <button id="btnRecordMode"
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-rose-500/20 hover:bg-rose-500/35 border border-rose-500/45 text-rose-200 transition active:scale-95 cursor-pointer"
+              title="Hide controls for clean OBS recording (Press H)">
+        <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+        <span>Record (H)</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Subtle corner restore trigger for touch/mouse users in Record Mode -->
+  <button id="btnExitRecord"
+          class="record-restore-btn fixed bottom-10 right-4 z-40 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-white/20 text-xs font-semibold text-slate-200 shadow-xl cursor-pointer">
+    Exit Record Mode (H)
+  </button>
+
+  <!-- =========================================================================
+       TOAST NOTIFICATION BANNER (NO alert() USED)
+       ========================================================================= -->
+  <div id="toastContainer"
+       class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 opacity-0 -translate-y-2">
+    <div id="toastBox" class="px-4 py-2 rounded-xl bg-slate-900/95 border border-white/15 text-xs sm:text-sm font-semibold text-white shadow-2xl backdrop-blur-md">
+      Notification
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       JSON DATA EDITOR & PRESETS MODAL
+       ========================================================================= -->
+  <div id="jsonModal"
+       class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-md p-3 sm:p-6">
+    <div class="w-full max-w-4xl max-h-[92vh] flex flex-col rounded-2xl bg-slate-950 border border-white/15 shadow-2xl overflow-hidden">
+
+      <!-- Modal Header -->
+      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-3 bg-slate-900/70">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
+            <span>Ranking Data Studio (JSON)</span>
+          </h2>
+          <p class="text-xs text-slate-400 mt-0.5">
+            Paste custom data, use 2-letter <code class="text-sky-300">countryCode</code> for auto HD flags, or add <code class="text-amber-300">"type": "insight"</code> divider cards.
+          </p>
+        </div>
+        <button id="btnCloseModal"
+                class="p-2 rounded-xl bg-white/5 hover:bg-white/15 text-slate-300 transition cursor-pointer"
+                title="Close (Esc)">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Quick Presets & File Tools Bar -->
+      <div class="px-5 py-3 border-b border-white/10 bg-slate-900/40 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-1">Presets:</span>
+          <button id="btnPresetLanguages"
+                  class="px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/40 text-sky-200 transition cursor-pointer">
+            Top 30 Spoken Languages
+          </button>
+          <button id="btnPresetMovies"
+                  class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-amber-200 transition cursor-pointer">
+            Top 10 Highest Grossing Movies
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          <input type="file" id="jsonFileInput" accept=".json,application/json" class="hidden" />
+          <button id="btnUploadJson"
+                  class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/8 hover:bg-white/15 border border-white/10 text-slate-200 transition cursor-pointer">
+            Upload .json
+          </button>
+          <button id="btnDownloadJson"
+                  class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/8 hover:bg-white/15 border border-white/10 text-slate-200 transition cursor-pointer">
+            Download .json
+          </button>
+          <button id="btnCopyJson"
+                  class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/8 hover:bg-white/15 border border-white/10 text-slate-200 transition cursor-pointer">
+            Copy
+          </button>
+        </div>
+      </div>
+
+      <!-- JSON Editor Textarea -->
+      <div class="flex-1 p-4 sm:p-5 overflow-hidden flex flex-col gap-2 min-h-[260px]">
+        <textarea id="jsonTextarea"
+                  spellcheck="false"
+                  class="w-full flex-1 min-h-[260px] p-4 rounded-xl bg-slate-900/90 border border-white/10 focus:border-sky-400 focus:outline-none font-mono-nums text-xs leading-relaxed text-slate-200 resize-none"></textarea>
+
+        <!-- Validation Status Line -->
+        <div id="jsonStatus" class="text-xs font-semibold px-3 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 flex items-center justify-between">
+          <span id="jsonStatusText">Valid JSON ready to apply.</span>
+          <button id="btnFormatJson" class="underline text-slate-300 hover:text-white cursor-pointer">Prettify JSON</button>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-5 py-3.5 border-t border-white/10 bg-slate-900/70 flex items-center justify-between gap-3">
+        <span class="text-[11px] text-slate-400 hidden sm:inline">
+          Shortcuts: <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-slate-200">Space</kbd> Play/Pause &bull;
+          <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-slate-200">R</kbd> Reset &bull;
+          <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-slate-200">H</kbd> Record Mode &bull;
+          <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-slate-200">F</kbd> Fullscreen
+        </span>
+        <div class="flex items-center gap-2 ml-auto">
+          <button id="btnCancelModal"
+                  class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white/8 hover:bg-white/15 text-slate-300 transition cursor-pointer">
+            Cancel
+          </button>
+          <button id="btnApplyJson"
+                  class="px-5 py-2 rounded-xl text-xs sm:text-sm font-extrabold text-slate-950 transition active:scale-95 cursor-pointer shadow-lg"
+                  style="background: var(--accent-1);">
+            Apply &amp; Restart
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       APPLICATION JAVASCRIPT ENGINE (PURE VANILLA JS, 60FPS RAF)
+       ========================================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* =======================================================================
+         1. BUILT-IN PRESETS (TOP 30 SPOKEN LANGUAGES & TOP 10 MOVIES)
+         ======================================================================= */
+      const PRESET_LANGUAGES = {
+        meta: {
+          title: "TOP 30 MOST SPOKEN LANGUAGES",
+          subtitle: "Ranked by total global speakers (Native + Second Language)",
+          badge: "2026 GLOBAL EDITION",
+          source: "Ethnologue & UN Population Data",
+          theme: "ocean",
+          metricLabel: "TOTAL SPEAKERS",
+          metricPrefix: "",
+          metricSuffix: "M",
+          metricDecimals: 0
+        },
+        items: [
+          {
+            rank: 30, name: "Italian", subtitle: "Primary: Italy & Switzerland", category: "Romance",
+            countryCode: "it", value: 68, stat1Label: "Native", stat1Value: "65M",
+            stat2Label: "Countries", stat2Value: "29",
+            fact: "Official language of classical music terms like piano, tempo, and forte worldwide."
+          },
+          {
+            rank: 29, name: "Javanese", subtitle: "Primary: Java Island, Indonesia", category: "Austronesian",
+            countryCode: "id", value: 69, stat1Label: "Native", stat1Value: "68M",
+            stat2Label: "Countries", stat2Value: "3",
+            fact: "Largest language in the world that does not hold national official status."
+          },
+          {
+            rank: 28, name: "Iranian Persian", subtitle: "Primary: Iran (Farsi)", category: "Indo-Iranian",
+            countryCode: "ir", value: 77, stat1Label: "Native", stat1Value: "57M",
+            stat2Label: "Countries", stat2Value: "6",
+            fact: "Has remained remarkably readable across 1,000 years of classic poetry."
+          },
+          {
+            rank: 27, name: "Korean", subtitle: "Primary: South & North Korea", category: "Koreanic",
+            countryCode: "kr", value: 81, stat1Label: "Native", stat1Value: "81M",
+            stat2Label: "Countries", stat2Value: "7",
+            fact: "Hangul alphabet was scientifically designed in 1443 to mirror mouth shapes."
+          },
+          {
+            rank: 26, name: "Western Punjabi", subtitle: "Primary: Punjab, Pakistan", category: "Indo-Aryan",
+            countryCode: "pk", value: 82, stat1Label: "Native", stat1Value: "82M",
+            stat2Label: "Countries", stat2Value: "4",
+            fact: "One of the rare Indo-Aryan languages that uses tonal pitch to change word meanings."
+          },
+          {
+            rank: 25, name: "Wu Chinese", subtitle: "Primary: Shanghai & Zhejiang", category: "Sino-Tibetan",
+            countryCode: "cn", value: 83, stat1Label: "Native", stat1Value: "83M",
+            stat2Label: "Regions", stat2Value: "Eastern China",
+            fact: "Shanghainese is its best-known dialect, spoken in China's financial capital."
+          },
+          {
+            rank: 24, name: "Tagalog", subtitle: "Primary: Philippines (Filipino)", category: "Austronesian",
+            countryCode: "ph", value: 84, stat1Label: "Native", stat1Value: "29M",
+            stat2Label: "Countries", stat2Value: "4",
+            fact: "Forms the foundation of Filipino and blends Austronesian roots with Spanish loanwords."
+          },
+          {
+            rank: 23, name: "Vietnamese", subtitle: "Primary: Vietnam", category: "Austroasiatic",
+            countryCode: "vn", value: 85, stat1Label: "Native", stat1Value: "85M",
+            stat2Label: "Countries", stat2Value: "6",
+            fact: "Uses six distinct tones where one syllable can carry six completely different meanings."
+          },
+          {
+            rank: 22, name: "Cantonese (Yue)", subtitle: "Primary: Hong Kong & Guangdong", category: "Sino-Tibetan",
+            countryCode: "hk", value: 86, stat1Label: "Native", stat1Value: "85M",
+            stat2Label: "Countries", stat2Value: "8",
+            fact: "Preserves ancient Middle Chinese sounds and powers Hong Kong's iconic cinema."
+          },
+          {
+            rank: 21, name: "Swahili", subtitle: "Primary: East Africa", category: "Niger-Congo",
+            countryCode: "tz", value: 87, stat1Label: "Native", stat1Value: "16M",
+            stat2Label: "Countries", stat2Value: "14",
+            fact: "Fastest-growing lingua franca in Africa, uniting over a dozen nations in trade."
+          },
+          {
+            type: "insight",
+            badge: "MILESTONE • ENTERING TOP 20",
+            highlight: "TOP 20",
+            title: "Crossing 87 Million Speakers",
+            body: "Every language from #20 onward has more speakers than the entire population of Germany. South Asia and Africa dominate the next tier."
+          },
+          {
+            rank: 20, name: "Tamil", subtitle: "Primary: Tamil Nadu & Sri Lanka", category: "Dravidian",
+            countryCode: "in", value: 88, stat1Label: "Native", stat1Value: "79M",
+            stat2Label: "Countries", stat2Value: "12",
+            fact: "One of the world's oldest continuously spoken classical languages, over 2,200 years old."
+          },
+          {
+            rank: 19, name: "Hausa", subtitle: "Primary: Nigeria & Niger", category: "Afroasiatic",
+            countryCode: "ng", value: 89, stat1Label: "Native", stat1Value: "54M",
+            stat2Label: "Countries", stat2Value: "9",
+            fact: "Widely spoken across West African markets and broadcast globally on international radio."
+          },
+          {
+            rank: 18, name: "Turkish", subtitle: "Primary: Türkiye & Cyprus", category: "Turkic",
+            countryCode: "tr", value: 90, stat1Label: "Native", stat1Value: "84M",
+            stat2Label: "Countries", stat2Value: "15",
+            fact: "Agglutinative grammar allows a single long Turkish word to express an entire sentence."
+          },
+          {
+            rank: 17, name: "Telugu", subtitle: "Primary: Andhra & Telangana", category: "Dravidian",
+            countryCode: "in", value: 96, stat1Label: "Native", stat1Value: "83M",
+            stat2Label: "Countries", stat2Value: "4",
+            fact: "Known as the 'Italian of the East' because nearly every native word ends in a vowel."
+          },
+          {
+            rank: 16, name: "Marathi", subtitle: "Primary: Maharashtra, India", category: "Indo-Aryan",
+            countryCode: "in", value: 99, stat1Label: "Native", stat1Value: "83M",
+            stat2Label: "Countries", stat2Value: "3",
+            fact: "Third most spoken native language in India with a literary heritage dating back to 1012 CE."
+          },
+          {
+            rank: 15, name: "Egyptian Arabic", subtitle: "Primary: Egypt", category: "Afroasiatic",
+            countryCode: "eg", value: 103, stat1Label: "Native", stat1Value: "78M",
+            stat2Label: "Reach", stat2Value: "Pan-Arab",
+            fact: "Most widely understood spoken Arabic dialect thanks to Egypt's massive film and TV industry."
+          },
+          {
+            rank: 14, name: "Nigerian Pidgin", subtitle: "Primary: Nigeria & West Africa", category: "English Creole",
+            countryCode: "ng", value: 121, stat1Label: "Native", stat1Value: "5M",
+            stat2Label: "L2 Speakers", stat2Value: "116M",
+            fact: "Bridges over 500 local Nigerian languages and powers Afrobeats lyrics worldwide."
+          },
+          {
+            rank: 13, name: "Japanese", subtitle: "Primary: Japan", category: "Japonic",
+            countryCode: "jp", value: 123, stat1Label: "Native", stat1Value: "123M",
+            stat2Label: "Scripts", stat2Value: "3 Systems",
+            fact: "Combines Kanji, Hiragana, and Katakana simultaneously—often within a single sentence."
+          },
+          {
+            rank: 12, name: "Standard German", subtitle: "Primary: Germany, Austria, Swiss", category: "Germanic",
+            countryCode: "de", value: 134, stat1Label: "Native", stat1Value: "76M",
+            stat2Label: "Countries", stat2Value: "28",
+            fact: "Most widely spoken native language in the European Union and a hub for engineering."
+          },
+          {
+            rank: 11, name: "Indonesian", subtitle: "Primary: Indonesia", category: "Austronesian",
+            countryCode: "id", value: 199, stat1Label: "Native", stat1Value: "44M",
+            stat2Label: "L2 Speakers", stat2Value: "155M",
+            fact: "Unites over 17,000 islands and 700+ regional languages under one accessible national tongue."
+          },
+          {
+            type: "insight",
+            badge: "GLOBAL INSIGHT • ENTERING TOP 10",
+            highlight: "48%+",
+            title: "Nearly Half of Humanity",
+            body: "The Top 10 languages alone are spoken by almost half the entire world's population—and the Top 4 each surpass half a billion speakers."
+          },
+          {
+            rank: 10, name: "Urdu", subtitle: "Primary: Pakistan & India", category: "Indo-Aryan",
+            countryCode: "pk", value: 238, stat1Label: "Native", stat1Value: "71M",
+            stat2Label: "Countries", stat2Value: "10",
+            fact: "Celebrated for its poetic ghazals and shares conversational grammar with spoken Hindi."
+          },
+          {
+            rank: 9, name: "Russian", subtitle: "Primary: Russia & Eastern Europe", category: "Slavic",
+            countryCode: "ru", value: 255, stat1Label: "Native", stat1Value: "147M",
+            stat2Label: "Countries", stat2Value: "19",
+            fact: "All astronauts aboard the International Space Station must learn Russian for mission operations."
+          },
+          {
+            rank: 8, name: "Portuguese", subtitle: "Primary: Brazil & Portugal", category: "Romance",
+            countryCode: "br", value: 264, stat1Label: "Native", stat1Value: "236M",
+            stat2Label: "Countries", stat2Value: "15",
+            fact: "Most spoken language in the Southern Hemisphere, with Brazil home to over 75% of speakers."
+          },
+          {
+            rank: 7, name: "Bengali", subtitle: "Primary: Bangladesh & West Bengal", category: "Indo-Aryan",
+            countryCode: "bd", value: 278, stat1Label: "Native", stat1Value: "237M",
+            stat2Label: "Countries", stat2Value: "5",
+            fact: "Inspired UNESCO's International Mother Language Day, celebrated globally every February 21."
+          },
+          {
+            rank: 6, name: "French", subtitle: "Primary: France & Francophone Africa", category: "Romance",
+            countryCode: "fr", value: 312, stat1Label: "Native", stat1Value: "74M",
+            stat2Label: "Countries", stat2Value: "54",
+            fact: "Spoken officially across five continents and projected to grow rapidly across Africa."
+          },
+          {
+            rank: 5, name: "Arabic (MSA)", subtitle: "Primary: Middle East & North Africa", category: "Semitic",
+            countryCode: "sa", value: 332, stat1Label: "Official In", stat1Value: "26 Nations",
+            stat2Label: "Script", stat2Value: "Right-to-Left",
+            fact: "Unites 26 nations in news, diplomacy, and literature, and contributed algebra & coffee to English."
+          },
+          {
+            rank: 4, name: "Spanish", subtitle: "Primary: Latin America & Spain", category: "Romance",
+            countryCode: "es", value: 560, stat1Label: "Native", stat1Value: "486M",
+            stat2Label: "Countries", stat2Value: "31",
+            fact: "World's second-largest native language and official across 20 sovereign countries."
+          },
+          {
+            rank: 3, name: "Hindi", subtitle: "Primary: India", category: "Indo-Aryan",
+            countryCode: "in", value: 609, stat1Label: "Native", stat1Value: "345M",
+            stat2Label: "Script", stat2Value: "Devanagari",
+            fact: "Written in phonetic Devanagari script and propelled globally by Bollywood cinema."
+          },
+          {
+            rank: 2, name: "Mandarin Chinese", subtitle: "Primary: China, Taiwan & Singapore", category: "Sino-Tibetan",
+            countryCode: "cn", value: 1140, stat1Label: "Native", stat1Value: "941M",
+            stat2Label: "Countries", stat2Value: "16",
+            fact: "Holds the #1 spot on Earth for the most native first-language speakers by a huge margin."
+          },
+          {
+            rank: 1, name: "English", subtitle: "Global Lingua Franca", category: "Germanic",
+            countryCode: "gb", value: 1515, stat1Label: "Native", stat1Value: "380M",
+            stat2Label: "Countries", stat2Value: "146",
+            fact: "Over 1.1 billion people speak English as a second language—powering aviation, science & the web."
+          }
+        ]
+      };
+
+      const PRESET_MOVIES = {
+        meta: {
+          title: "TOP 10 HIGHEST GROSSING MOVIES",
+          subtitle: "All-Time Worldwide Box Office (Unadjusted USD Billions)",
+          badge: "BOX OFFICE LEGENDS",
+          source: "Box Office Mojo & The Numbers",
+          theme: "gold",
+          metricLabel: "WORLDWIDE GROSS",
+          metricPrefix: "$",
+          metricSuffix: "B",
+          metricDecimals: 2
+        },
+        items: [
+          {
+            rank: 10, name: "Jurassic World", subtitle: "Dir. Colin Trevorrow", category: "Sci-Fi / Adventure",
+            imageUrl: "https://placehold.co/640x400/0f2922/34d399?text=JURASSIC+WORLD",
+            value: 1.67, stat1Label: "Release", stat1Value: "2015",
+            stat2Label: "Studio", stat2Value: "Universal",
+            fact: "First film in history to cross $500 million worldwide on its opening weekend."
+          },
+          {
+            rank: 9, name: "Inside Out 2", subtitle: "Dir. Kelsey Mann", category: "Animation / Family",
+            imageUrl: "https://placehold.co/640x400/2e1065/fb923c?text=INSIDE+OUT+2",
+            value: 1.70, stat1Label: "Release", stat1Value: "2024",
+            stat2Label: "Studio", stat2Value: "Pixar / Disney",
+            fact: "Became the fastest animated film to cross $1 billion, reaching it in just 19 days."
+          },
+          {
+            rank: 8, name: "Spider-Man: No Way Home", subtitle: "Dir. Jon Watts", category: "Superhero / Action",
+            imageUrl: "https://placehold.co/640x400/450a0a/f87171?text=SPIDER-MAN+NWH",
+            value: 1.92, stat1Label: "Release", stat1Value: "2021",
+            stat2Label: "Studio", stat2Value: "Sony / Marvel",
+            fact: "Achieved nearly $2B worldwide without ever releasing in mainland China."
+          },
+          {
+            rank: 7, name: "Avengers: Infinity War", subtitle: "Dir. Russo Brothers", category: "Superhero / Sci-Fi",
+            imageUrl: "https://placehold.co/640x400/1e1b4b/a78bfa?text=INFINITY+WAR",
+            value: 2.05, stat1Label: "Release", stat1Value: "2018",
+            stat2Label: "Studio", stat2Value: "Marvel Studios",
+            fact: "First superhero film in box office history to break the $2 billion global barrier."
+          },
+          {
+            rank: 6, name: "Star Wars: Force Awakens", subtitle: "Dir. J. J. Abrams", category: "Space Opera",
+            imageUrl: "https://placehold.co/640x400/18181b/facc15?text=STAR+WARS+VII",
+            value: 2.07, stat1Label: "Release", stat1Value: "2015",
+            stat2Label: "Domestic", stat2Value: "$936M (#1 US)",
+            fact: "Still holds the all-time North American domestic box office record at $936.7 million."
+          },
+          {
+            type: "insight",
+            badge: "CINEMA MILESTONE • TOP 5",
+            highlight: "$2.1B+",
+            title: "The Ultra-Blockbuster Club",
+            body: "Only 5 films in cinema history have grossed above $2.1 billion—and director James Cameron is behind three of them."
+          },
+          {
+            rank: 5, name: "Ne Zha 2", subtitle: "Dir. Jiaozi", category: "Animation / Fantasy",
+            imageUrl: "https://placehold.co/640x400/7c2d12/fde047?text=NE+ZHA+2",
+            value: 2.15, stat1Label: "Release", stat1Value: "2025",
+            stat2Label: "Record", stat2Value: "#1 Animated",
+            fact: "First non-Hollywood film and first animated feature ever to surpass $2 billion globally."
+          },
+          {
+            rank: 4, name: "Titanic", subtitle: "Dir. James Cameron", category: "Romance / Drama",
+            imageUrl: "https://placehold.co/640x400/0c4a6e/7dd3fc?text=TITANIC+1997",
+            value: 2.26, stat1Label: "Release", stat1Value: "1997",
+            stat2Label: "Oscars", stat2Value: "11 Won",
+            fact: "Held the #1 worldwide record for 12 years and stayed #1 at the US box office for 15 weeks."
+          },
+          {
+            rank: 3, name: "Avatar: Way of Water", subtitle: "Dir. James Cameron", category: "Sci-Fi / Epic",
+            imageUrl: "https://placehold.co/640x400/083344/22d3ee?text=AVATAR+2",
+            value: 2.32, stat1Label: "Release", stat1Value: "2022",
+            stat2Label: "Studio", stat2Value: "20th Century",
+            fact: "Pioneered underwater performance capture technology over a 13-year wait after the original."
+          },
+          {
+            rank: 2, name: "Avengers: Endgame", subtitle: "Dir. Russo Brothers", category: "Superhero / Epic",
+            imageUrl: "https://placehold.co/640x400/311042/e879f9?text=AVENGERS+ENDGAME",
+            value: 2.80, stat1Label: "Release", stat1Value: "2019",
+            stat2Label: "Opening", stat2Value: "$1.22B Wknd",
+            fact: "Shattered global opening records with $1.22 billion in just 5 days of release."
+          },
+          {
+            rank: 1, name: "Avatar", subtitle: "Dir. James Cameron", category: "Sci-Fi / Epic",
+            imageUrl: "https://placehold.co/640x400/064e3b/fbbf24?text=AVATAR+%231",
+            value: 2.92, stat1Label: "Release", stat1Value: "2009",
+            stat2Label: "Studio", stat2Value: "20th Century",
+            fact: "Ignited the modern 3D cinema boom and remains the undisputed #1 film of all time."
+          }
+        ]
+      };
+
+      /* =======================================================================
+         2. APPLICATION STATE & DOM REFERENCES
+         ======================================================================= */
+      const state = {
+        data: JSON.parse(JSON.stringify(PRESET_LANGUAGES)),
+        isPlaying: true,
+        baseSpeed: 155,       // Base pixels per second at 1.0x speed (tuned for 1080p readability)
+        speedMultiplier: 1.0,
+        slowMoEnabled: true,
+        currentX: 0,
+        startX: 0,
+        endX: 0,
+        lastTimestamp: 0,
+        cardNodes: [],        // Array of { el, type, rank, value, targetPct, animated, barEl, numEl, centerOffset }
+        maxValue: 1,
+        totalRankCards: 30,
+        startRankNum: 30,
+        isScrubbing: false,
+        modalOpen: false,
+        toastTimer: null
+      };
+
+      const dom = {
+        body: document.body,
+        hudBadge: document.getElementById('hudBadge'),
+        hudTitle: document.getElementById('hudTitle'),
+        hudSubtitle: document.getElementById('hudSubtitle'),
+        hudSource: document.getElementById('hudSource'),
+        hudCurrentRank: document.getElementById('hudCurrentRank'),
+        hudTotalRanks: document.getElementById('hudTotalRanks'),
+        hudSlowMoPill: document.getElementById('hudSlowMoPill'),
+        stageViewport: document.getElementById('stageViewport'),
+        slidingTrack: document.getElementById('slidingTrack'),
+        timelineStartLabel: document.getElementById('timelineStartLabel'),
+        timelineEndLabel: document.getElementById('timelineEndLabel'),
+        timelineScrubber: document.getElementById('timelineScrubber'),
+        timelineFill: document.getElementById('timelineFill'),
+        btnPlayPause: document.getElementById('btnPlayPause'),
+        iconPlay: document.getElementById('iconPlay'),
+        iconPause: document.getElementById('iconPause'),
+        playPauseText: document.getElementById('playPauseText'),
+        btnReset: document.getElementById('btnReset'),
+        speedSlider: document.getElementById('speedSlider'),
+        speedValue: document.getElementById('speedValue'),
+        btnSlowMo: document.getElementById('btnSlowMo'),
+        slowMoDot: document.getElementById('slowMoDot'),
+        btnOpenJson: document.getElementById('btnOpenJson'),
+        btnFullscreen: document.getElementById('btnFullscreen'),
+        btnRecordMode: document.getElementById('btnRecordMode'),
+        btnExitRecord: document.getElementById('btnExitRecord'),
+        toastContainer: document.getElementById('toastContainer'),
+        toastBox: document.getElementById('toastBox'),
+        jsonModal: document.getElementById('jsonModal'),
+        jsonTextarea: document.getElementById('jsonTextarea'),
+        jsonStatus: document.getElementById('jsonStatus'),
+        jsonStatusText: document.getElementById('jsonStatusText'),
+        jsonFileInput: document.getElementById('jsonFileInput'),
+        btnCloseModal: document.getElementById('btnCloseModal'),
+        btnCancelModal: document.getElementById('btnCancelModal'),
+        btnApplyJson: document.getElementById('btnApplyJson'),
+        btnPresetLanguages: document.getElementById('btnPresetLanguages'),
+        btnPresetMovies: document.getElementById('btnPresetMovies'),
+        btnUploadJson: document.getElementById('btnUploadJson'),
+        btnDownloadJson: document.getElementById('btnDownloadJson'),
+        btnCopyJson: document.getElementById('btnCopyJson'),
+        btnFormatJson: document.getElementById('btnFormatJson')
+      };
+
+      /* =======================================================================
+         3. UTILITY HELPERS (FORMATTING, TOASTS, IMAGE FALLBACKS, ESCAPING)
+         ======================================================================= */
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatMetricValue(num, meta) {
+        const decimals = Number.isInteger(meta.metricDecimals) ? meta.metricDecimals : 0;
+        const prefix = meta.metricPrefix || '';
+        const suffix = meta.metricSuffix || '';
+        const formatted = Number(num).toLocaleString('en-US', {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals
+        });
+        return `${prefix}${formatted}${suffix}`;
+      }
+
+      function showToast(message, duration = 2000) {
+        clearTimeout(state.toastTimer);
+        dom.toastBox.textContent = message;
+        dom.toastContainer.classList.remove('opacity-0', '-translate-y-2');
+        dom.toastContainer.classList.add('opacity-100', 'translate-y-0');
+
+        state.toastTimer = setTimeout(() => {
+          dom.toastContainer.classList.add('opacity-0', '-translate-y-2');
+          dom.toastContainer.classList.remove('opacity-100', 'translate-y-0');
+        }, duration);
+      }
+
+      function resolveImageUrl(item) {
+        if (item.imageUrl && item.imageUrl.trim() !== '') {
+          return item.imageUrl.trim();
+        }
+        if (item.countryCode && /^[a-zA-Z]{2}$/.test(item.countryCode.trim())) {
+          return `https://flagcdn.com/w640/${item.countryCode.trim().toLowerCase()}.png`;
+        }
+        return `https://placehold.co/640x400/1e293b/cbd5e1?text=${encodeURIComponent(item.name || 'ITEM')}`;
+      }
+
+      function setTheme(themeName) {
+        const validThemes = ['ocean', 'gold', 'emerald', 'crimson'];
+        const chosen = validThemes.includes(themeName) ? themeName : 'ocean';
+        dom.body.setAttribute('data-theme', chosen);
+
+        document.querySelectorAll('.theme-swatch').forEach(btn => {
+          const isMatch = btn.getAttribute('data-set-theme') === chosen;
+          btn.classList.toggle('ring-2', isMatch);
+          btn.classList.toggle('ring-0', !isMatch);
+        });
+      }
+
+      /* =======================================================================
+         4. CARD & TRACK BUILDER
+         ======================================================================= */
+      function buildTrack() {
+        const meta = state.data.meta || {};
+        const items = Array.isArray(state.data.items) ? state.data.items : [];
+
+        // Update HUD Header
+        dom.hudBadge.textContent = meta.badge || 'GLOBAL RANKING';
+        dom.hudTitle.textContent = meta.title || 'TOP RANKING COUNTDOWN';
+        dom.hudSubtitle.textContent = meta.subtitle || '';
+        dom.hudSource.textContent = meta.source || 'Verified Public Data';
+        if (meta.theme) setTheme(meta.theme);
+
+        // Identify rank items and max numeric value (Rank #1 baseline for progress bars)
+        const rankItems = items.filter(it => it.type !== 'insight');
+        state.totalRankCards = rankItems.length;
+        state.maxValue = Math.max(
+          1,
+          ...rankItems.map(it => Number(it.value) || 0)
+        );
+        state.startRankNum = rankItems.length > 0 ? (rankItems[0].rank || rankItems.length) : 0;
+
+        dom.hudTotalRanks.textContent = state.totalRankCards;
+        dom.hudCurrentRank.textContent = `#${state.startRankNum}`;
+        dom.timelineStartLabel.textContent = `START #${state.startRankNum}`;
+        dom.timelineEndLabel.textContent = `RANK #1`;
+
+        // Clear track and rebuild DOM
+        dom.slidingTrack.innerHTML = '';
+        state.cardNodes = [];
+
+        const fragment = document.createDocumentFragment();
+
+        items.forEach((item, index) => {
+          const slot = document.createElement('div');
+          slot.className = item.type === 'insight' ? 'card-slot insight-slot' : 'card-slot';
+
+          if (item.type === 'insight') {
+            // Pattern Interrupt / Insight Divider Card
+            slot.innerHTML = `
+              <article class="insight-card">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-widest border"
+                        style="background: var(--accent-soft); border-color: var(--accent-1); color: var(--accent-1);">
+                    ${escapeHtml(item.badge || 'QUICK INSIGHT')}
+                  </span>
+                  <svg class="w-6 h-6 opacity-70" style="color: var(--accent-1);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+                  </svg>
+                </div>
+
+                <div class="my-6">
+                  <div class="font-mono-nums text-5xl sm:text-6xl font-black tracking-tight text-transparent bg-clip-text"
+                       style="background-image: var(--bar-gradient);">
+                    ${escapeHtml(item.highlight || 'INSIGHT')}
+                  </div>
+                  <h2 class="text-2xl sm:text-3xl font-black text-white mt-3 leading-tight">
+                    ${escapeHtml(item.title || 'Key Highlight')}
+                  </h2>
+                  <p class="text-sm sm:text-base text-slate-300 mt-3 leading-relaxed">
+                    ${escapeHtml(item.body || '')}
+                  </p>
+                </div>
+
+                <div class="flex items-center justify-between pt-4 border-t border-white/10 text-xs font-bold tracking-widest uppercase text-slate-400">
+                  <span>Keep Watching</span>
+                  <span class="flex items-center gap-1" style="color: var(--accent-1);">
+                    NEXT TIER
+                    <svg class="w-4 h-4 animate-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
+                  </span>
+                </div>
+              </article>
+            `;
+
+            fragment.appendChild(slot);
+            state.cardNodes.push({
+              el: slot,
+              type: 'insight',
+              rank: null,
+              animated: false,
+              centerOffset: 0
+            });
+            return;
+          }
+
+          // Standard High-Retention Ranking Card
+          const rank = Number(item.rank) || (state.totalRankCards - index);
+          const numericValue = Number(item.value) || 0;
+          const rawPct = (numericValue / state.maxValue) * 100;
+          const visualPct = Math.max(8, Math.min(100, rawPct));
+          const imgSrc = resolveImageUrl(item);
+          const fallbackUrl = `https://placehold.co/640x400/1e293b/e2e8f0?text=${encodeURIComponent(item.name || 'ITEM')}`;
+
+          // Tier classes & badge styles for Top 3
+          let tierClass = '';
+          let rankPillStyle = 'background: var(--accent-soft); border-color: var(--accent-1); color: #ffffff;';
+          let medalIcon = '';
+
+          if (rank === 1) {
+            tierClass = 'tier-gold';
+            rankPillStyle = 'background: linear-gradient(135deg, #f59e0b, #fde047); border-color: #fef08a; color: #0f172a;';
+            medalIcon = `<svg class="w-4 h-4 mr-1 inline-block" viewBox="0 0 24 24" fill="currentColor"><path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/></svg>`;
+          } else if (rank === 2) {
+            tierClass = 'tier-silver';
+            rankPillStyle = 'background: linear-gradient(135deg, #94a3b8, #f8fafc); border-color: #ffffff; color: #0f172a;';
+            medalIcon = `<svg class="w-3.5 h-3.5 mr-1 inline-block" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="9"/></svg>`;
+          } else if (rank === 3) {
+            tierClass = 'tier-bronze';
+            rankPillStyle = 'background: linear-gradient(135deg, #b45309, #fb923c); border-color: #fdba74; color: #0f172a;';
+            medalIcon = `<svg class="w-3.5 h-3.5 mr-1 inline-block" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="9"/></svg>`;
+          }
+
+          slot.innerHTML = `
+            <article class="rank-card ${tierClass}">
+              <!-- Top Row: Rank Pill & Category Tag -->
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <div class="inline-flex items-center px-3 py-1 rounded-xl font-mono-nums text-sm sm:text-base font-black border shadow-sm"
+                     style="${rankPillStyle}">
+                  ${medalIcon}#${rank}
+                </div>
+                <span class="px-2.5 py-1 rounded-lg text-[10px] sm:text-[11px] font-bold uppercase tracking-wider bg-white/6 border border-white/10 text-slate-300 truncate max-w-[60%]">
+                  ${escapeHtml(item.category || 'FEATURED')}
+                </span>
+              </div>
+
+              <!-- 16:10 Clean Media Frame (Flag / Movie Poster / Image) -->
+              <div class="relative w-full aspect-[16/10] rounded-2xl overflow-hidden bg-slate-900 border border-white/10 mb-3.5 shadow-inner">
+                <img src="${escapeHtml(imgSrc)}"
+                     alt="${escapeHtml(item.name || 'Ranking Item')}"
+                     loading="eager"
+                     onerror="this.onerror=null;this.src='${escapeHtml(fallbackUrl)}';"
+                     class="w-full h-full object-cover transition-transform duration-700" />
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-950/65 via-transparent to-transparent pointer-events-none"></div>
+                ${rank <= 3 ? `
+                  <div class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-lg text-[10px] font-black tracking-widest uppercase bg-black/65 backdrop-blur-md border border-white/20 text-white">
+                    ${rank === 1 ? 'CHAMPION #1' : rank === 2 ? 'RUNNER-UP' : 'TOP 3'}
+                  </div>
+                ` : ''}
+              </div>
+
+              <!-- Item Title & Subtitle -->
+              <div class="mb-3">
+                <h2 class="text-xl sm:text-2xl font-black tracking-tight text-white leading-tight truncate" title="${escapeHtml(item.name)}">
+                  ${escapeHtml(item.name || 'Untitled')}
+                </h2>
+                <p class="text-xs text-slate-400 font-medium truncate mt-0.5">
+                  ${escapeHtml(item.subtitle || '')}
+                </p>
+              </div>
+
+              <!-- Primary Metric Value & Animated Progress Bar -->
+              <div class="p-3 rounded-2xl bg-black/30 border border-white/8 mb-3">
+                <div class="flex items-baseline justify-between gap-2 mb-1">
+                  <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400">
+                    ${escapeHtml(meta.metricLabel || 'VALUE')}
+                  </span>
+                  <span class="font-mono-nums text-[11px] font-semibold text-slate-400">
+                    ${Math.round(rawPct)}% of #1
+                  </span>
+                </div>
+                <div class="font-mono-nums text-2xl sm:text-3xl font-extrabold text-white tracking-tight mb-2 js-metric-num">
+                  ${escapeHtml(formatMetricValue(0, meta))}
+                </div>
+                <div class="metric-bar-track">
+                  <div class="metric-bar-fill js-metric-bar" data-target="${visualPct.toFixed(1)}"></div>
+                </div>
+              </div>
+
+              <!-- Two Compact Sub-Stat Pills -->
+              <div class="grid grid-cols-2 gap-2 mb-3">
+                <div class="px-2.5 py-2 rounded-xl bg-white/5 border border-white/8">
+                  <div class="text-[9px] font-bold uppercase tracking-wider text-slate-400 truncate">
+                    ${escapeHtml(item.stat1Label || 'Detail 1')}
+                  </div>
+                  <div class="font-mono-nums text-xs sm:text-sm font-bold text-slate-100 truncate mt-0.5">
+                    ${escapeHtml(item.stat1Value || '—')}
+                  </div>
+                </div>
+                <div class="px-2.5 py-2 rounded-xl bg-white/5 border border-white/8">
+                  <div class="text-[9px] font-bold uppercase tracking-wider text-slate-400 truncate">
+                    ${escapeHtml(item.stat2Label || 'Detail 2')}
+                  </div>
+                  <div class="font-mono-nums text-xs sm:text-sm font-bold text-slate-100 truncate mt-0.5">
+                    ${escapeHtml(item.stat2Value || '—')}
+                  </div>
+                </div>
+              </div>
+
+              <!-- 1-Line "Did You Know / Fact" Strip -->
+              <div class="px-3 py-2.5 rounded-xl border flex items-start gap-2"
+                   style="background: var(--accent-soft); border-color: rgba(255,255,255,0.09);">
+                <svg class="w-4 h-4 shrink-0 mt-0.5" style="color: var(--accent-1);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>
+                </svg>
+                <p class="text-[11px] sm:text-xs text-slate-200 leading-snug line-clamp-2">
+                  ${escapeHtml(item.fact || 'Key statistical highlight for this entry.')}
+                </p>
+              </div>
+            </article>
+          `;
+
+          fragment.appendChild(slot);
+          state.cardNodes.push({
+            el: slot,
+            type: 'rank',
+            rank: rank,
+            value: numericValue,
+            targetPct: visualPct,
+            animated: false,
+            animRafId: null,
+            barEl: slot.querySelector('.js-metric-bar'),
+            numEl: slot.querySelector('.js-metric-num'),
+            centerOffset: 0
+          });
+        });
+
+        dom.slidingTrack.appendChild(fragment);
+
+        // Compute exact layout positions and reset playback to start
+        measureTrackLayout(true);
+      }
+
+      /* =======================================================================
+         5. LAYOUT MEASUREMENT & RESIZE HANDLING
+         ======================================================================= */
+      function measureTrackLayout(resetPosition = false) {
+        const vw = window.innerWidth;
+        const oldRange = Math.max(1, state.startX - state.endX);
+        const prevProgress = resetPosition ? 0 : Math.max(0, Math.min(1, (state.startX - state.currentX) / oldRange));
+
+        state.cardNodes.forEach(node => {
+          node.centerOffset = node.el.offsetLeft + (node.el.offsetWidth / 2);
+        });
+
+        if (state.cardNodes.length === 0) {
+          state.startX = 0;
+          state.endX = 0;
+          state.currentX = 0;
+          return;
+        }
+
+        const firstNode = state.cardNodes[0];
+        const lastNode = state.cardNodes[state.cardNodes.length - 1];
+
+        // Start with Card #1 (first in sequence, e.g., #30) poised nicely on the right so motion begins immediately
+        state.startX = (vw * 0.68) - firstNode.centerOffset;
+        // End with final card (Rank #1) locked dead center of the viewport
+        state.endX = (vw * 0.5) - lastNode.centerOffset;
+
+        if (resetPosition) {
+          state.currentX = state.startX;
+          resetAllCardAnimations();
+        } else {
+          state.currentX = state.startX - prevProgress * (state.startX - state.endX);
+        }
+
+        applyTrackTransform();
+        evaluateCenterFocus();
+      }
+
+      /* =======================================================================
+         6. ANIMATIONS: SMOOTH NUMBER COUNTER & PROGRESS BAR TRIGGER
+         ======================================================================= */
+      function animateCardStats(node) {
+        if (node.animated || node.type !== 'rank') return;
+        node.animated = true;
+
+        // Trigger CSS progress bar fill
+        if (node.barEl) {
+          node.barEl.style.width = `${node.targetPct}%`;
+        }
+
+        // Run smooth ease-out cubic number counter animation
+        const meta = state.data.meta || {};
+        const duration = 900; // ms
+        const startVal = 0;
+        const endVal = node.value;
+        const startTime = performance.now();
+
+        function stepCounter(now) {
+          const elapsed = now - startTime;
+          const t = Math.min(1, elapsed / duration);
+          const eased = 1 - Math.pow(1 - t, 3); // Ease-out cubic
+          const currentVal = startVal + (endVal - startVal) * eased;
+
+          if (node.numEl) {
+            node.numEl.textContent = formatMetricValue(currentVal, meta);
+          }
+
+          if (t < 1 && node.animated) {
+            node.animRafId = requestAnimationFrame(stepCounter);
+          } else if (node.numEl && node.animated) {
+            node.numEl.textContent = formatMetricValue(endVal, meta);
+          }
+        }
+
+        node.animRafId = requestAnimationFrame(stepCounter);
+      }
+
+      function resetCardStats(node) {
+        if (node.type !== 'rank') return;
+        node.animated = false;
+        if (node.animRafId) {
+          cancelAnimationFrame(node.animRafId);
+          node.animRafId = null;
+        }
+        if (node.barEl) {
+          // Disable transition briefly for instant snap back to 0
+          node.barEl.style.transition = 'none';
+          node.barEl.style.width = '0%';
+          void node.barEl.offsetWidth; // force reflow
+          node.barEl.style.transition = '';
+        }
+        if (node.numEl) {
+          node.numEl.textContent = formatMetricValue(0, state.data.meta || {});
+        }
+      }
+
+      function resetAllCardAnimations() {
+        state.cardNodes.forEach(node => {
+          node.el.classList.remove('is-focused');
+          resetCardStats(node);
+        });
+      }
+
+      /* =======================================================================
+         7. 60FPS MAIN LOOP (REQUESTANIMATIONFRAME) & CENTER-FOCUS LOGIC
+         ======================================================================= */
+      function applyTrackTransform() {
+        dom.slidingTrack.style.transform = `translate3d(${state.currentX.toFixed(2)}px, 0, 0)`;
+
+        // Update bottom timeline bar
+        const totalDistance = Math.max(1, state.startX - state.endX);
+        const progress = Math.max(0, Math.min(1, (state.startX - state.currentX) / totalDistance));
+        dom.timelineFill.style.width = `${(progress * 100).toFixed(2)}%`;
+      }
+
+      function evaluateCenterFocus() {
+        const vw = window.innerWidth;
+        const viewportCenter = vw * 0.5;
+        const activeZoneHalfWidth = Math.max(180, vw * 0.165);
+
+        let closestNode = null;
+        let minDistance = Infinity;
+
+        for (let i = 0; i < state.cardNodes.length; i++) {
+          const node = state.cardNodes[i];
+          const cardScreenCenter = state.currentX + node.centerOffset;
+          const dist = Math.abs(cardScreenCenter - viewportCenter);
+
+          if (dist < minDistance) {
+            minDistance = dist;
+            closestNode = node;
+          }
+
+          // Trigger stat animation as soon as card enters the central focus band (or has passed center)
+          if (cardScreenCenter <= viewportCenter + activeZoneHalfWidth) {
+            if (!node.animated && node.type === 'rank') {
+              animateCardStats(node);
+            }
+          } else if (cardScreenCenter > viewportCenter + activeZoneHalfWidth * 1.6) {
+            // If user scrubbed backward, reset upcoming cards so they animate cleanly again
+            if (node.animated) {
+              resetCardStats(node);
+            }
+          }
+        }
+
+        // Apply active focus highlight strictly to the card closest to center (within focus zone)
+        state.cardNodes.forEach(node => {
+          const shouldFocus = (node === closestNode && minDistance <= activeZoneHalfWidth * 1.25);
+          node.el.classList.toggle('is-focused', shouldFocus);
+        });
+
+        // Update live HUD Rank indicator & Slow-Mo indicator
+        if (closestNode && closestNode.type === 'rank') {
+          dom.hudCurrentRank.textContent = `#${closestNode.rank}`;
+          const isTop5 = state.slowMoEnabled && closestNode.rank <= 5;
+          dom.hudSlowMoPill.classList.toggle('hidden', !isTop5);
+        } else if (closestNode && closestNode.type === 'insight') {
+          dom.hudCurrentRank.textContent = 'INFO';
+        }
+
+        return closestNode;
+      }
+
+      function computeDynamicSpeedFactor(closestNode) {
+        if (!closestNode) return 1.0;
+
+        // Slightly ease speed on insight divider cards so silent viewers can read comfortably
+        if (closestNode.type === 'insight') {
+          return 0.62;
+        }
+
+        // Top 5 Suspense Slow-Mo progressive deceleration
+        if (state.slowMoEnabled && closestNode.type === 'rank' && closestNode.rank <= 5) {
+          if (closestNode.rank === 5) return 0.74;
+          if (closestNode.rank === 4) return 0.66;
+          if (closestNode.rank === 3) return 0.56;
+          if (closestNode.rank === 2) return 0.48;
+          if (closestNode.rank === 1) return 0.38;
+        }
+
+        return 1.0;
+      }
+
+      function animationLoop(timestamp) {
+        if (!state.lastTimestamp) state.lastTimestamp = timestamp;
+        // Clamp delta time to max 50ms to prevent huge jumps when switching tabs
+        const dt = Math.min(0.05, (timestamp - state.lastTimestamp) / 1000);
+        state.lastTimestamp = timestamp;
+
+        const closestNode = evaluateCenterFocus();
+
+        if (state.isPlaying && !state.isScrubbing && !state.modalOpen) {
+          const dynamicFactor = computeDynamicSpeedFactor(closestNode);
+          const velocity = state.baseSpeed * state.speedMultiplier * dynamicFactor;
+
+          // Smooth ease-out landing right as #1 approaches exact center
+          const remaining = state.currentX - state.endX;
+          let landingEase = 1.0;
+          if (remaining < 160 && remaining > 0) {
+            landingEase = Math.max(0.18, remaining / 160);
+          }
+
+          state.currentX -= velocity * landingEase * dt;
+
+          if (state.currentX <= state.endX) {
+            state.currentX = state.endX;
+            setPlaying(false);
+            evaluateCenterFocus();
+          }
+
+          applyTrackTransform();
+        }
+
+        requestAnimationFrame(animationLoop);
+      }
+
+      /* =======================================================================
+         8. PLAYBACK, SCRUBBING, RECORD MODE & KEYBOARD CONTROLS
+         ======================================================================= */
+      function setPlaying(playing) {
+        state.isPlaying = playing;
+        dom.iconPlay.classList.toggle('hidden', playing);
+        dom.iconPause.classList.toggle('hidden', !playing);
+        dom.playPauseText.textContent = playing ? 'Pause' : 'Play';
+      }
+
+      function togglePlayPause() {
+        // If already finished at #1, pressing Play restarts smoothly from the beginning
+        if (!state.isPlaying && state.currentX <= state.endX + 1) {
+          resetPlayback(true);
+          return;
+        }
+        setPlaying(!state.isPlaying);
+      }
+
+      function resetPlayback(autoPlay = true) {
+        state.currentX = state.startX;
+        resetAllCardAnimations();
+        applyTrackTransform();
+        evaluateCenterFocus();
+        setPlaying(autoPlay);
+      }
+
+      function toggleRecordMode() {
+        const isRecord = dom.body.classList.toggle('record-mode');
+        if (isRecord) {
+          showToast('Record Mode ON — Press H anytime to restore controls', 1700);
+        } else {
+          showToast('Controls Restored', 1200);
+        }
+      }
+
+      function toggleFullscreen() {
+        try {
+          if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen();
+          } else {
+            document.exitFullscreen();
+          }
+        } catch (err) {
+          showToast('Fullscreen unavailable in embedded preview', 2200);
+        }
+      }
+
+      function scrubFromClientX(clientX) {
+        const rect = dom.timelineScrubber.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+        state.currentX = state.startX - ratio * (state.startX - state.endX);
+        applyTrackTransform();
+        evaluateCenterFocus();
+      }
+
+      /* =======================================================================
+         9. JSON EDITOR MODAL & LIVE VALIDATION
+         ======================================================================= */
+      function validateJsonText(text) {
+        try {
+          const parsed = JSON.parse(text);
+          if (!parsed || typeof parsed !== 'object') {
+            throw new Error('Root JSON must be an object with "meta" and "items".');
+          }
+          if (!Array.isArray(parsed.items) || parsed.items.length === 0) {
+            throw new Error('"items" must be a non-empty array of cards.');
+          }
+          const rankCount = parsed.items.filter(i => i.type !== 'insight').length;
+          const insightCount = parsed.items.filter(i => i.type === 'insight').length;
+
+          dom.jsonStatus.className = 'text-xs font-semibold px-3 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 flex items-center justify-between';
+          dom.jsonStatusText.textContent = `Valid JSON • ${rankCount} Ranking Cards + ${insightCount} Insight Dividers`;
+          dom.btnApplyJson.disabled = false;
+          dom.btnApplyJson.classList.remove('opacity-50', 'cursor-not-allowed');
+          return parsed;
+        } catch (err) {
+          dom.jsonStatus.className = 'text-xs font-semibold px-3 py-2 rounded-xl bg-rose-500/15 border border-rose-500/35 text-rose-300 flex items-center justify-between';
+          dom.jsonStatusText.textContent = `JSON Error: ${err.message}`;
+          dom.btnApplyJson.disabled = true;
+          dom.btnApplyJson.classList.add('opacity-50', 'cursor-not-allowed');
+          return null;
+        }
+      }
+
+      function openJsonModal() {
+        state.modalOpen = true;
+        dom.jsonTextarea.value = JSON.stringify(state.data, null, 2);
+        validateJsonText(dom.jsonTextarea.value);
+        dom.jsonModal.classList.remove('hidden');
+        dom.jsonModal.classList.add('flex');
+      }
+
+      function closeJsonModal() {
+        state.modalOpen = false;
+        dom.jsonModal.classList.add('hidden');
+        dom.jsonModal.classList.remove('flex');
+      }
+
+      function loadPresetIntoEditor(presetObj, label) {
+        dom.jsonTextarea.value = JSON.stringify(presetObj, null, 2);
+        validateJsonText(dom.jsonTextarea.value);
+        showToast(`Loaded "${label}" — click Apply & Restart`, 2000);
+      }
+
+      /* =======================================================================
+         10. EVENT LISTENERS WIRING
+         ======================================================================= */
+      dom.btnPlayPause.addEventListener('click', togglePlayPause);
+      dom.btnReset.addEventListener('click', () => resetPlayback(true));
+      dom.btnRecordMode.addEventListener('click', toggleRecordMode);
+      dom.btnExitRecord.addEventListener('click', toggleRecordMode);
+      dom.btnFullscreen.addEventListener('click', toggleFullscreen);
+
+      // Speed slider
+      dom.speedSlider.addEventListener('input', (e) => {
+        state.speedMultiplier = parseFloat(e.target.value) || 1.0;
+        dom.speedValue.textContent = `${state.speedMultiplier.toFixed(1)}x`;
+      });
+
+      // Top 5 Suspense Slow-Mo toggle
+      dom.btnSlowMo.addEventListener('click', () => {
+        state.slowMoEnabled = !state.slowMoEnabled;
+        if (state.slowMoEnabled) {
+          dom.btnSlowMo.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer bg-amber-500/20 border-amber-400/50 text-amber-300';
+          dom.slowMoDot.className = 'w-2 h-2 rounded-full bg-amber-400';
+          showToast('Top 5 Suspense Slow-Mo: ON', 1400);
+        } else {
+          dom.btnSlowMo.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer bg-white/5 border-white/10 text-slate-400';
+          dom.slowMoDot.className = 'w-2 h-2 rounded-full bg-slate-500';
+          dom.hudSlowMoPill.classList.add('hidden');
+          showToast('Top 5 Suspense Slow-Mo: OFF', 1400);
+        }
+      });
+
+      // Theme Swatches
+      document.querySelectorAll('.theme-swatch').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const theme = btn.getAttribute('data-set-theme');
+          setTheme(theme);
+          if (state.data.meta) state.data.meta.theme = theme;
+        });
+      });
+
+      // Timeline Scrubbing (Mouse & Touch)
+      dom.timelineScrubber.addEventListener('mousedown', (e) => {
+        state.isScrubbing = true;
+        scrubFromClientX(e.clientX);
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (state.isScrubbing) scrubFromClientX(e.clientX);
+      });
+      window.addEventListener('mouseup', () => {
+        state.isScrubbing = false;
+      });
+      dom.timelineScrubber.addEventListener('touchstart', (e) => {
+        state.isScrubbing = true;
+        if (e.touches[0]) scrubFromClientX(e.touches[0].clientX);
+      }, { passive: true });
+      window.addEventListener('touchmove', (e) => {
+        if (state.isScrubbing && e.touches[0]) scrubFromClientX(e.touches[0].clientX);
+      }, { passive: true });
+      window.addEventListener('touchend', () => {
+        state.isScrubbing = false;
+      });
+
+      // JSON Modal Triggers
+      dom.btnOpenJson.addEventListener('click', openJsonModal);
+      dom.btnCloseModal.addEventListener('click', closeJsonModal);
+      dom.btnCancelModal.addEventListener('click', closeJsonModal);
+      dom.jsonModal.addEventListener('click', (e) => {
+        if (e.target === dom.jsonModal) closeJsonModal();
+      });
+
+      dom.jsonTextarea.addEventListener('input', () => {
+        validateJsonText(dom.jsonTextarea.value);
+      });
+
+      dom.btnFormatJson.addEventListener('click', () => {
+        const parsed = validateJsonText(dom.jsonTextarea.value);
+        if (parsed) {
+          dom.jsonTextarea.value = JSON.stringify(parsed, null, 2);
+        }
+      });
+
+      dom.btnPresetLanguages.addEventListener('click', () => {
+        loadPresetIntoEditor(PRESET_LANGUAGES, 'Top 30 Spoken Languages');
+      });
+
+      dom.btnPresetMovies.addEventListener('click', () => {
+        loadPresetIntoEditor(PRESET_MOVIES, 'Top 10 Highest Grossing Movies');
+      });
+
+      // Apply JSON & Rebuild Track
+      dom.btnApplyJson.addEventListener('click', () => {
+        const parsed = validateJsonText(dom.jsonTextarea.value);
+        if (!parsed) return;
+        state.data = parsed;
+        closeJsonModal();
+        buildTrack();
+        setPlaying(true);
+        showToast('New ranking data loaded & restarted!', 1800);
+      });
+
+      // Upload .json File
+      dom.btnUploadJson.addEventListener('click', () => {
+        dom.jsonFileInput.value = '';
+        dom.jsonFileInput.click();
+      });
+
+      dom.jsonFileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          dom.jsonTextarea.value = ev.target.result;
+          const valid = validateJsonText(dom.jsonTextarea.value);
+          if (valid) showToast(`Uploaded ${file.name}`, 1800);
+        };
+        reader.onerror = () => showToast('Failed to read JSON file', 2200);
+        reader.readAsText(file);
+      });
+
+      // Download Template .json File
+      dom.btnDownloadJson.addEventListener('click', () => {
+        try {
+          const textToSave = dom.jsonTextarea.value || JSON.stringify(state.data, null, 2);
+          const blob = new Blob([textToSave], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          const safeName = (state.data.meta && state.data.meta.title
+            ? state.data.meta.title.toLowerCase().replace(/[^a-z0-9]+/g, '_')
+            : 'ranking_data');
+          a.href = url;
+          a.download = `${safeName}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('JSON template downloaded!', 1600);
+        } catch (err) {
+          showToast('Could not download file', 2000);
+        }
+      });
+
+      // Copy JSON (iFrame-safe execCommand fallback)
+      dom.btnCopyJson.addEventListener('click', () => {
+        try {
+          dom.jsonTextarea.focus();
+          dom.jsonTextarea.select();
+          document.execCommand('copy');
+          showToast('JSON copied to clipboard!', 1500);
+        } catch (err) {
+          showToast('Copy failed — select all and press Ctrl+C', 2000);
+        }
+      });
+
+      // Global Keyboard Shortcuts
+      window.addEventListener('keydown', (e) => {
+        if (state.modalOpen) {
+          if (e.key === 'Escape') closeJsonModal();
+          return;
+        }
+        // Ignore shortcuts if typing in an input
+        if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+
+        if (e.code === 'Space') {
+          e.preventDefault();
+          togglePlayPause();
+        } else if (e.key === 'r' || e.key === 'R') {
+          e.preventDefault();
+          resetPlayback(true);
+        } else if (e.key === 'h' || e.key === 'H') {
+          e.preventDefault();
+          toggleRecordMode();
+        } else if (e.key === 'f' || e.key === 'F') {
+          e.preventDefault();
+          toggleFullscreen();
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          state.currentX = Math.max(state.endX, state.currentX - 240);
+          applyTrackTransform();
+          evaluateCenterFocus();
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          state.currentX = Math.min(state.startX, state.currentX + 240);
+          applyTrackTransform();
+          evaluateCenterFocus();
+        }
+      });
+
+      // Responsive Resize Recalculation
+      window.addEventListener('resize', () => {
+        measureTrackLayout(false);
+      });
+
+      /* =======================================================================
+         11. INITIALIZATION
+         ======================================================================= */
+      window.addEventListener('load', () => {
+        buildTrack();
+        setPlaying(true);
+        requestAnimationFrame(animationLoop);
+      });
+    })();
+  </script>
+</body>
+</html>

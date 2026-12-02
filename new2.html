@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RankExport Studio Pro — Minimalist Clean Edition</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Preview Area -->
+    <main class="stage-area">
+      <header class="topbar">
+        <div class="brand">
+          <span class="dot"></span>
+          <h1>RankExport Studio <span>PRO • CLEAN</span></h1>
+        </div>
+        <div id="statusBadge" class="status-badge">Ready • 30 Items</div>
+      </header>
+
+      <div class="canvas-wrap">
+        <canvas id="stageCanvas" width="1280" height="720"></canvas>
+      </div>
+
+      <div class="transport-bar">
+        <button id="btnPlay" class="btn primary">▶ Play Preview</button>
+        <button id="btnReset" class="btn">⏮ Reset</button>
+        <input id="timelineSlider" type="range" min="0" max="1000" value="0" />
+        <span id="timeLabel" class="time-label">00:00 / 00:00</span>
+      </div>
+    </main>
+
+    <!-- Right Control Sidebar -->
+    <aside class="sidebar">
+      <nav class="tabs">
+        <button class="tab-btn active" data-tab="design">Design</button>
+        <button class="tab-btn" data-tab="data">Data & Photos</button>
+        <button class="tab-btn" data-tab="export">Export</button>
+      </nav>
+
+      <!-- TAB 1: DESIGN -->
+      <section id="tab-design" class="tab-panel active">
+        <div class="field">
+          <label>Video Title</label>
+          <input id="inpTitle" type="text" placeholder="Top 100 Highest Grossing Movies" />
+        </div>
+        <div class="field">
+          <label>Subtitle</label>
+          <input id="inpSubtitle" type="text" placeholder="Worldwide Box Office Collection" />
+        </div>
+        <div class="field">
+          <label>Source Credit (Bottom Corner)</label>
+          <input id="inpSource" type="text" placeholder="Source: Box Office Mojo" />
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label>Eye-Friendly Theme</label>
+            <select id="selTheme">
+              <option value="editorial" selected>Clean White & Soft Blue</option>
+              <option value="sage">Soft Sage Green</option>
+              <option value="sky">Calm Sky & Mist Blue</option>
+              <option value="paper">Warm Cream Paper</option>
+              <option value="slate">Soft Matte Dark (No Neon)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Fallback Pattern</label>
+            <select id="selBgStyle">
+              <option value="dots" selected>Subtle Minimal Dots</option>
+              <option value="grid">Ultra-Soft Paper Grid</option>
+              <option value="minimal">Pure Smooth Gradient</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Blurred Photo Backdrop Controls -->
+        <div class="box">
+          <label>Blurred Background Photo (Active Card Crossfade)</label>
+          <label class="toggle-row mt-6">
+            <input id="chkBlurBg" type="checkbox" checked />
+            <span>Show Active Card's Photo Blurred in Background</span>
+          </label>
+          <label class="toggle-row mt-6">
+            <input id="chkKenBurns" type="checkbox" checked />
+            <span>Subtle Slow Zoom on Blurred Backdrop</span>
+          </label>
+          <div class="field mt-6">
+            <label>Blur Strength: <strong id="valBlur">20 px</strong></label>
+            <input id="inpBlur" type="range" min="4" max="40" step="2" value="20" />
+          </div>
+          <div class="field mt-6">
+            <label>Soft Readability Tint: <strong id="valVeil">56%</strong></label>
+            <input id="inpVeil" type="range" min="20" max="85" step="2" value="56" />
+          </div>
+        </div>
+
+        <!-- Background Music (MP3) Controls -->
+        <div class="box">
+          <label>Background Music (MP3 / WAV / OGG)</label>
+          <p class="hint">Music direct exported video mein mix hokar save hoga (offline safe).</p>
+          <input id="inpBgm" type="file" accept="audio/*" />
+          <div class="row-inline mt-6">
+            <span id="bgmStatus" class="mini-stat">No music loaded</span>
+            <button id="btnClearBgm" class="btn small danger">Clear</button>
+          </div>
+          <div class="field mt-6">
+            <label>Music Volume: <strong id="valBgmVol">25%</strong></label>
+            <input id="inpBgmVol" type="range" min="0" max="100" step="2" value="25" />
+          </div>
+          <label class="toggle-row mt-6">
+            <input id="chkBgmLoop" type="checkbox" checked />
+            <span>Auto-Loop Track (Video lamba hone par repeat karein)</span>
+          </label>
+          <label class="toggle-row mt-6">
+            <input id="chkBgmFade" type="checkbox" checked />
+            <span>Smooth 2-Sec Fade-Out at Video End</span>
+          </label>
+        </div>
+
+        <div class="field">
+          <label>Scroll Speed: <strong id="valSpeed">240 px/s</strong></label>
+          <input id="inpSpeed" type="range" min="110" max="460" step="10" value="240" />
+        </div>
+
+        <div class="toggles">
+          <label class="toggle-row">
+            <input id="chkTopSlowMo" type="checkbox" checked />
+            <span>Top 5 Suspense Slow-Mo (Auto speed down)</span>
+          </label>
+          <label class="toggle-row">
+            <input id="chkIntro" type="checkbox" checked />
+            <span>3-Sec Clean Intro Teaser</span>
+          </label>
+          <label class="toggle-row">
+            <input id="chkSfx" type="checkbox" checked />
+            <span>Soft Audio SFX (Gentle Tick + Chime)</span>
+          </label>
+          <label class="toggle-row">
+            <input id="chkProgress" type="checkbox" checked />
+            <span>Animated Progress Bar & Number Counter</span>
+          </label>
+          <label class="toggle-row">
+            <input id="chkMedals" type="checkbox" checked />
+            <span>Soft Gold / Silver / Bronze Top 3</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- TAB 2: DATA & PHOTOS -->
+      <section id="tab-data" class="tab-panel">
+        <div class="field">
+          <label>Quick Sample Presets</label>
+          <div class="row-inline">
+            <select id="selPreset">
+              <option value="languages">Top 30 Spoken Languages</option>
+              <option value="movies">Top 15 Highest Grossing Movies</option>
+              <option value="sample100">Test Generator: 100 Sample Cards</option>
+            </select>
+            <button id="btnLoadPreset" class="btn">Load</button>
+          </div>
+        </div>
+
+        <div class="box">
+          <label>1. Bulk Local Images / Posters (Offline Safe)</label>
+          <p class="hint">Photos ka naam rank par rakhein (jaise <code>1.jpg</code>, <code>2.png</code> ... <code>100.jpg</code>) aur sab ek saath select karein — card + blurred background dono auto-match ho jayenge.</p>
+          <input id="inpImages" type="file" accept="image/*" multiple />
+          <div class="row-inline mt-6">
+            <span id="imgMatchStatus" class="mini-stat">0 local photos loaded</span>
+            <button id="btnClearImages" class="btn small danger">Clear</button>
+          </div>
+        </div>
+
+        <div class="box">
+          <label>2. Excel / Google Sheets Paste (Fastest for 100 Cards)</label>
+          <p class="hint">Columns: <code>rank, name, subtext, value, displayValue, image, fact</code></p>
+          <textarea id="txtCsv" rows="4" placeholder="100&#9;Movie Name&#9;2024 • Action&#9;0.85&#9;$850M&#9;100.jpg&#9;Short fact here"></textarea>
+          <button id="btnConvertCsv" class="btn full mt-6">Convert Sheet Data → Load Cards</button>
+        </div>
+
+        <div class="box">
+          <label>3. Direct JSON Editor</label>
+          <textarea id="txtJson" rows="7" spellcheck="false"></textarea>
+          <div class="row-3 mt-6">
+            <button id="btnApplyJson" class="btn primary small">Apply JSON</button>
+            <button id="btnDownloadJson" class="btn small">Save .json</button>
+            <label class="btn small file-btn">
+              Open .json
+              <input id="inpJsonFile" type="file" accept=".json" hidden />
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: EXPORT -->
+      <section id="tab-export" class="tab-panel">
+        <div class="box">
+          <label>Batch Export Range (Crash-Free 100 Cards)</label>
+          <p class="hint">100 cards ko 25-25 ke 4 parts mein export karein taaki laptop hang na ho.</p>
+          <div class="row-2 mt-6">
+            <div class="field">
+              <label>From Rank (Start)</label>
+              <input id="inpRankFrom" type="number" min="1" value="30" />
+            </div>
+            <div class="field">
+              <label>To Rank (End)</label>
+              <input id="inpRankTo" type="number" min="1" value="1" />
+            </div>
+          </div>
+          <div class="batch-grid mt-6">
+            <button class="btn small batch-btn" data-mode="all">All</button>
+            <button class="btn small batch-btn" data-from="100" data-to="76">100–76</button>
+            <button class="btn small batch-btn" data-from="75" data-to="51">75–51</button>
+            <button class="btn small batch-btn" data-from="50" data-to="26">50–26</button>
+            <button class="btn small batch-btn" data-from="25" data-to="1">25–1</button>
+          </div>
+        </div>
+
+        <div class="box">
+          <label>Direct Video Export (No OBS Needed)</label>
+          <div class="row-2 mt-6">
+            <div class="field">
+              <label>Resolution</label>
+              <select id="selResolution">
+                <option value="720" selected>720p (Fast / Low RAM)</option>
+                <option value="1080">1080p Full HD</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Frame Rate</label>
+              <select id="selFps">
+                <option value="30" selected>30 FPS (Recommended)</option>
+                <option value="60">60 FPS (Ultra Smooth)</option>
+              </select>
+            </div>
+          </div>
+          <div class="row-inline mt-6">
+            <button id="btnExportVideo" class="btn primary full">🎬 Export Video File</button>
+            <button id="btnStopExport" class="btn danger" disabled>Stop</button>
+          </div>
+        </div>
+
+        <div class="box">
+          <label>Bulk PNG Images Export (Offline .ZIP)</label>
+          <div class="field mt-6">
+            <label>Image Layout</label>
+            <select id="selPngMode">
+              <option value="slide">Full 16:9 YouTube Slides (1920×1080)</option>
+              <option value="card">Single Portrait Cards (900×1200 for VN/VITA)</option>
+            </select>
+          </div>
+          <button id="btnExportZip" class="btn success full mt-6">📦 Download PNGs as ZIP</button>
+        </div>
+
+        <div class="box">
+          <label>Instant Snapshot / Thumbnail PNG</label>
+          <p class="hint">Slider ko best moment par rok kar 1080p PNG save karein.</p>
+          <button id="btnSnap" class="btn full mt-6">📸 Save Current Frame (1920×1080 PNG)</button>
+        </div>
+
+        <div id="exportProgressWrap" class="progress-wrap hidden">
+          <div class="progress-track">
+            <div id="exportProgressFill" class="progress-fill"></div>
+          </div>
+          <p id="exportProgressText" class="progress-text">Preparing...</p>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Format 9: Geological Cross-Section Studio</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #f4f7fb;
+      --panel: #ffffff;
+      --surface-2: #f1f5f9;
+      --card: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --success: #059669;
+      --danger: #dc2626;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+    }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+    }
+    .shell { display: grid; grid-template-columns: 1fr 390px; height: 100vh; }
+
+    /* Left Preview Stage */
+    .stage { display: flex; flex-direction: column; padding: 16px 20px; gap: 12px; min-width: 0; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+    .brand h1 { font-size: 16.5px; font-weight: 800; letter-spacing: -0.2px; }
+    .brand span {
+      font-size: 11px; background: #dbeafe; color: #1d4ed8;
+      padding: 3px 8px; border-radius: 999px; margin-left: 6px; font-weight: 700;
+    }
+    .badge {
+      font-size: 12px; color: var(--muted); background: var(--panel);
+      border: 1px solid var(--border); padding: 5px 13px; border-radius: 999px; font-weight: 600;
+    }
+
+    .canvas-box {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      background: #e9eef5; border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px; min-height: 0; overflow: hidden;
+    }
+    canvas {
+      max-width: 100%; max-height: 100%; aspect-ratio: 16 / 9;
+      border-radius: 10px; background: #ffffff;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.10);
+    }
+
+    .transport {
+      display: flex; align-items: center; gap: 10px; background: var(--panel);
+      border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px;
+      box-shadow: var(--shadow);
+    }
+    #slider { flex: 1; accent-color: var(--accent); cursor: pointer; }
+    .time { font-family: ui-monospace, monospace; font-size: 12px; color: var(--muted); min-width: 96px; text-align: right; font-weight: 600; }
+
+    /* Right Sidebar */
+    .sidebar {
+      background: var(--panel); border-left: 1px solid var(--border);
+      display: flex; flex-direction: column; height: 100vh;
+    }
+    .tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      border-bottom: 1px solid var(--border); background: var(--card);
+    }
+    .tab-btn {
+      background: transparent; color: var(--muted); border: none; padding: 13px 6px;
+      font-size: 13px; font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent;
+      transition: 0.15s;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); background: var(--panel); }
+
+    .panel { display: none; flex: 1; overflow-y: auto; padding: 16px; flex-direction: column; gap: 13px; }
+    .panel.active { display: flex; }
+
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label, .box > label { font-size: 12px; font-weight: 700; color: #334155; }
+    input[type="text"], select, textarea {
+      width: 100%; background: #ffffff; color: var(--text); border: 1px solid var(--border-strong);
+      border-radius: 8px; padding: 8px 10px; font-size: 12.5px; font-family: inherit;
+    }
+    textarea { font-family: ui-monospace, Consolas, monospace; font-size: 11px; resize: vertical; line-height: 1.45; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+
+    .box { background: var(--card); border: 1px solid var(--border); border-radius: 11px; padding: 12px; }
+    .hint { font-size: 11.5px; color: var(--muted); margin-top: 4px; line-height: 1.45; }
+    .hint code { background: #e2e8f0; padding: 1px 5px; border-radius: 4px; color: #1e293b; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    .inline { display: flex; gap: 8px; align-items: center; }
+    .mt { margin-top: 8px; }
+
+    .toggles {
+      display: flex; flex-direction: column; gap: 9px;
+      background: var(--card); border: 1px solid var(--border); padding: 12px; border-radius: 11px;
+    }
+    .chk { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #334155; cursor: pointer; }
+    .chk input { width: 15px; height: 15px; accent-color: var(--accent); }
+
+    .btn {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border-strong);
+      border-radius: 8px; padding: 8px 12px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; text-align: center; transition: 0.15s;
+    }
+    .btn:hover:not(:disabled) { background: #e2e8f0; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .btn.primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn.success { background: var(--success); border-color: var(--success); color: #ffffff; }
+    .btn.success:hover:not(:disabled) { background: #047857; }
+    .btn.danger { background: #fef2f2; border-color: #fecaca; color: var(--danger); }
+    .btn.danger:hover:not(:disabled) { background: #fee2e2; }
+    .btn.sm { padding: 6px 8px; font-size: 11.5px; }
+    .btn.full { width: 100%; }
+
+    .prog-box { background: var(--card); border: 1px solid var(--border); border-radius: 11px; padding: 12px; }
+    .prog-box.hidden { display: none; }
+    .track { height: 8px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+    .fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.15s; }
+    .prog-txt { font-size: 11.5px; color: var(--muted); margin-top: 7px; font-weight: 600; }
+
+    @media (max-width: 960px) {
+      body { height: auto; overflow: auto; }
+      .shell { grid-template-columns: 1fr; height: auto; }
+      .sidebar { height: auto; border-left: none; border-top: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <main class="stage">
+      <div class="topbar">
+        <div class="brand">
+          <span class="dot"></span>
+          <h1>Geological Cross-Section Studio <span>FORMAT 9 • CLEAN</span></h1>
+        </div>
+        <div id="statusBadge" class="badge">Ready</div>
+      </div>
+      <div class="canvas-box">
+        <canvas id="stageCanvas" width="1280" height="720"></canvas>
+      </div>
+      <div class="transport">
+        <button id="btnPlay" class="btn primary">▶ Play</button>
+        <button id="btnReset" class="btn">⏮ Reset</button>
+        <input id="slider" type="range" min="0" max="1000" value="0" />
+        <span id="timeLabel" class="time">00:00 / 00:00</span>
+      </div>
+    </main>
+
+    <aside class="sidebar">
+      <nav class="tabs">
+        <button class="tab-btn active" data-tab="design">Design</button>
+        <button class="tab-btn" data-tab="data">Layers Data</button>
+        <button class="tab-btn" data-tab="export">Export</button>
+      </nav>
+
+      <!-- DESIGN TAB -->
+      <section id="tab-design" class="panel active">
+        <div class="field">
+          <label>Main Title</label>
+          <input id="inpTitle" type="text" />
+        </div>
+        <div class="field">
+          <label>Subtitle</label>
+          <input id="inpSubtitle" type="text" />
+        </div>
+        <div class="field">
+          <label>Source Credit</label>
+          <input id="inpSource" type="text" />
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label>Eye-Friendly Theme</label>
+            <select id="selTheme">
+              <option value="editorial" selected>Clean White & Soft Blue</option>
+              <option value="sage">Soft Sage Green</option>
+              <option value="sky">Calm Sky & Mist Blue</option>
+              <option value="paper">Warm Cream Paper</option>
+              <option value="slate">Soft Matte Dark</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Time Per Layer: <strong id="valPace">3.2s</strong></label>
+            <input id="inpPace" type="range" min="1.6" max="6.0" step="0.2" value="3.2" />
+          </div>
+        </div>
+
+        <div class="toggles">
+          <label class="chk"><input id="chkIntro" type="checkbox" checked /><span>3-Sec Clean Title Intro</span></label>
+          <label class="chk"><input id="chkSfx" type="checkbox" checked /><span>Soft Audio SFX (Gentle Step + Chime)</span></label>
+        </div>
+      </section>
+
+      <!-- LAYERS DATA TAB -->
+      <section id="tab-data" class="panel">
+        <div class="box">
+          <label>Quick Geological Presets (Outer → Inner Core)</label>
+          <div class="inline mt">
+            <select id="selPreset">
+              <option value="earth">Earth Interior Layers (Crust to Inner Core)</option>
+              <option value="mars">Mars Internal Structure</option>
+              <option value="moon">The Moon Internal Layers</option>
+            </select>
+            <button id="btnPreset" class="btn">Load</button>
+          </div>
+        </div>
+
+        <div class="box">
+          <label>Excel / Google Sheets Paste</label>
+          <p class="hint">Order: outer-most layer first to inner-most core last.<br/>Columns: <code>name, depth, temp, color, fact</code></p>
+          <textarea id="txtCsv" rows="3" placeholder="Crust&#9;0–70 km&#9;~20–400°C&#9;#5b9bd5&#9;Thin outer rocky shell where continents and oceans sit."></textarea>
+          <button id="btnCsv" class="btn full mt">Load Sheet Layers</button>
+        </div>
+
+        <div class="box">
+          <label>Layers JSON Editor</label>
+          <textarea id="txtJson" rows="9" spellcheck="false"></textarea>
+          <div class="row3 mt">
+            <button id="btnApplyJson" class="btn primary sm">Apply JSON</button>
+            <button id="btnSaveJson" class="btn sm">Save .json</button>
+            <label class="btn sm" style="display:flex;align-items:center;justify-content:center;">
+              Open .json
+              <input id="inpJsonFile" type="file" accept=".json" hidden />
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- EXPORT TAB -->
+      <section id="tab-export" class="panel">
+        <div class="box">
+          <label>Direct Video Export (No OBS Needed)</label>
+          <div class="row2 mt">
+            <div class="field">
+              <label>Resolution</label>
+              <select id="selRes">
+                <option value="720" selected>720p (Fast / Safe)</option>
+                <option value="1080">1080p Full HD</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>FPS</label>
+              <select id="selFps">
+                <option value="30" selected>30 FPS</option>
+                <option value="60">60 FPS</option>
+              </select>
+            </div>
+          </div>
+          <div class="inline mt">
+            <button id="btnExportVid" class="btn primary full">🎬 Export Video</button>
+            <button id="btnStop" class="btn danger" disabled>Stop</button>
+          </div>
+        </div>
+
+        <div class="box">
+          <label>Instant Snapshot / Thumbnail PNG</label>
+          <button id="btnSnap" class="btn success full mt">📸 Save Current Frame (1920×1080 PNG)</button>
+        </div>
+
+        <div id="progBox" class="prog-box hidden">
+          <div class="track"><div id="progFill" class="fill"></div></div>
+          <p id="progTxt" class="prog-txt">Ready...</p>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <script>
+    const THEMES = {
+      editorial: {
+        bg1: "#f8fafc", bg2: "#eef3f9", dot: "rgba(15, 23, 42, 0.06)",
+        cardBg: "#ffffff", cardBorder: "#dbe3ee", chipBg: "#f1f5f9", trackBg: "#dbe3ee",
+        accent: "#2563eb", accentText: "#ffffff",
+        text: "#0f172a", muted: "#475569", shadow: "rgba(15, 23, 42, 0.08)", shadowFocus: "rgba(37, 99, 235, 0.16)"
+      },
+      sage: {
+        bg1: "#f4faf6", bg2: "#e8f3ec", dot: "rgba(21, 128, 61, 0.065)",
+        cardBg: "#ffffff", cardBorder: "#d2e5d9", chipBg: "#eef7f1", trackBg: "#cfe3d7",
+        accent: "#15803d", accentText: "#ffffff",
+        text: "#0f2419", muted: "#476656", shadow: "rgba(15, 36, 25, 0.08)", shadowFocus: "rgba(21, 128, 61, 0.16)"
+      },
+      sky: {
+        bg1: "#f3f8fd", bg2: "#e5eff9", dot: "rgba(2, 132, 199, 0.065)",
+        cardBg: "#ffffff", cardBorder: "#d0e1f2", chipBg: "#edf5fc", trackBg: "#cce0f2",
+        accent: "#0284c7", accentText: "#ffffff",
+        text: "#0c1f33", muted: "#47627d", shadow: "rgba(12, 31, 51, 0.08)", shadowFocus: "rgba(2, 132, 199, 0.16)"
+      },
+      paper: {
+        bg1: "#faf7f0", bg2: "#f0e8da", dot: "rgba(120, 82, 42, 0.065)",
+        cardBg: "#fffdf9", cardBorder: "#e2d6c3", chipBg: "#f5efe4", trackBg: "#dfd2be",
+        accent: "#9a6324", accentText: "#ffffff",
+        text: "#292017", muted: "#685847", shadow: "rgba(41, 32, 23, 0.08)", shadowFocus: "rgba(154, 99, 36, 0.16)"
+      },
+      slate: {
+        bg1: "#181d26", bg2: "#202734", dot: "rgba(255, 255, 255, 0.05)",
+        cardBg: "#252e3d", cardBorder: "#364359", chipBg: "#1e2532", trackBg: "#364359",
+        accent: "#60a5fa", accentText: "#0f172a",
+        text: "#edf2f7", muted: "#9aa8bc", shadow: "rgba(0, 0, 0, 0.28)", shadowFocus: "rgba(0, 0, 0, 0.45)"
+      }
+    };
+
+    function buildEarthPreset() {
+      return {
+        title: "Earth's Geological Cross-Section",
+        subtitle: "From Outer Crust to Solid Inner Core (Outer → Inner)",
+        source: "Source: Geophysical & Seismological Models",
+        theme: "editorial",
+        layers: [
+          { name: "Crust", depth: "0–70 km", temp: "~20–400°C", color: "#4e89ae", fact: "Thin, brittle outer rock layer divided into continental and oceanic plates." },
+          { name: "Upper Mantle", depth: "70–660 km", temp: "~500–1,300°C", color: "#c97a4b", fact: "Includes the rigid lithosphere and ductile asthenosphere driving plate motion." },
+          { name: "Lower Mantle", depth: "660–2,890 km", temp: "~1,300–3,700°C", color: "#b4532a", fact: "Dense silicate rock under immense pressure, convecting slowly over millions of years." },
+          { name: "Outer Core", depth: "2,890–5,150 km", temp: "~4,000–5,000°C", color: "#e09f3e", fact: "Liquid iron-nickel alloy whose convecting flow generates Earth's magnetic field." },
+          { name: "Inner Core", depth: "5,150–6,371 km", temp: "~5,200–6,000°C", color: "#eab308", fact: "Solid iron-nickel sphere kept crystalline by extreme central pressure." }
+        ]
+      };
+    }
+
+    function buildMarsPreset() {
+      return {
+        title: "Mars Internal Structure",
+        subtitle: "Cutaway Cross-Section of the Red Planet",
+        source: "Source: NASA InSight Seismic Data",
+        theme: "paper",
+        layers: [
+          { name: "Crust", depth: "0–50 km", temp: "~ -60°C (Surface)", color: "#c2593f", fact: "Iron-oxide rich outer shell; thicker than Earth's crust on average." },
+          { name: "Mantle", depth: "50–1,830 km", temp: "~1,200–1,600°C", color: "#9a4a32", fact: "Silicate mantle shaped by ancient volcanic provinces like Tharsis." },
+          { name: "Liquid Core", depth: "1,830–3,389 km", temp: "~1,700–2,000°C", color: "#d97706", fact: "Larger and lighter-element-rich core compared to Earth's proportional core." }
+        ]
+      };
+    }
+
+    function buildMoonPreset() {
+      return {
+        title: "The Moon's Internal Layers",
+        subtitle: "From Lunar Regolith Crust to Deep Core",
+        source: "Source: Lunar Geoscience Models",
+        theme: "slate",
+        layers: [
+          { name: "Crust", depth: "0–50 km", temp: "Varied (-170°C to +120°C)", color: "#94a3b8", fact: "Cratered anorthositic crust thicker on the lunar far side." },
+          { name: "Mantle", depth: "50–1,380 km", temp: "~1,000–1,400°C", color: "#64748b", fact: "Source of ancient basaltic lava flows that formed the lunar maria." },
+          { name: "Outer & Inner Core", depth: "1,380–1,737 km", temp: "~1,400–1,600°C", color: "#eab308", fact: "Relatively small iron-rich core with a partially molten outer layer." }
+        ]
+      };
+    }
+
+    const VW = 1920, VH = 1080;
+    const INTRO_SEC = 3.0, END_HOLD = 2.4;
+
+    const state = {
+      data: buildEarthPreset(),
+      theme: "editorial",
+      pace: 3.2,
+      intro: true,
+      sfx: true,
+      playing: false,
+      exporting: false,
+      cancel: false,
+      elapsed: 0,
+      totalDur: 20,
+      lastWall: 0,
+      lastLayerSfx: -1,
+      audioCtx: null,
+      audioDest: null
+    };
+
+    const $ = id => document.getElementById(id);
+    const canvas = $("stageCanvas");
+    const ctx = canvas.getContext("2d");
+
+    function ensureAudio(forExport = false) {
+      if (!state.sfx) return;
+      if (!state.audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) state.audioCtx = new AC();
+      }
+      if (state.audioCtx && state.audioCtx.state === "suspended") state.audioCtx.resume();
+      if (forExport && state.audioCtx) state.audioDest = state.audioCtx.createMediaStreamDestination();
+    }
+
+    function playLayerSfx(idx, total) {
+      if (!state.sfx || !state.audioCtx) return;
+      const ac = state.audioCtx, now = ac.currentTime;
+      const out = state.exporting && state.audioDest ? state.audioDest : ac.destination;
+      const isCore = idx === total - 1;
+      const notes = isCore ? [392.0, 493.88, 587.33, 783.99] : [280 + idx * 35];
+      notes.forEach((f, i) => {
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = "sine"; o.frequency.setValueAtTime(f, now + i * 0.05);
+        g.gain.setValueAtTime(0.0001, now + i * 0.05);
+        g.gain.exponentialRampToValueAtTime(isCore ? 0.055 : 0.038, now + i * 0.05 + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.05 + (isCore ? 0.48 : 0.11));
+        o.connect(g); g.connect(out);
+        if (state.exporting && state.audioDest) g.connect(ac.destination);
+        o.start(now + i * 0.05); o.stop(now + i * 0.05 + (isCore ? 0.52 : 0.13));
+      });
+    }
+
+    function recalcDur() {
+      const n = (state.data.layers || []).length;
+      const intro = state.intro ? INTRO_SEC : 0;
+      state.totalDur = intro + Math.max(1, n) * state.pace + END_HOLD;
+      $("statusBadge").textContent = `${n} Layers • ${fmtTime(state.totalDur)}`;
+    }
+
+    function fmtTime(s) {
+      const n = Math.max(0, Math.floor(s));
+      return `${String(Math.floor(n / 60)).padStart(2, "0")}:${String(n % 60).padStart(2, "0")}`;
+    }
+
+    function syncUI() {
+      $("inpTitle").value = state.data.title || "";
+      $("inpSubtitle").value = state.data.subtitle || "";
+      $("inpSource").value = state.data.source || "";
+      if (THEMES[state.data.theme]) { state.theme = state.data.theme; $("selTheme").value = state.theme; }
+      $("txtJson").value = JSON.stringify(state.data, null, 2);
+      recalcDur();
+      resetPlayback();
+    }
+
+    function rrect(c, x, y, w, h, r) {
+      const rr = Math.min(r, w / 2, h / 2);
+      c.beginPath();
+      c.moveTo(x + rr, y);
+      c.arcTo(x + w, y, x + w, y + h, rr);
+      c.arcTo(x + w, y + h, x, y + h, rr);
+      c.arcTo(x, y + h, x, y, rr);
+      c.arcTo(x, y, x + w, y, rr);
+      c.closePath();
+    }
+
+    function drawWrapped(c, text, x, y, maxW, lineH, maxLines = 4, align = "left") {
+      c.textAlign = align;
+      const words = String(text || "").split(/\s+/);
+      const lines = [];
+      let cur = "";
+      for (const w of words) {
+        const test = cur ? `${cur} ${w}` : w;
+        if (c.measureText(test).width > maxW && cur) {
+          lines.push(cur); cur = w;
+          if (lines.length === maxLines - 1) break;
+        } else cur = test;
+      }
+      if (cur) lines.push(cur);
+      lines.slice(0, maxLines).forEach((ln, i) => {
+        let out = ln;
+        if (i === maxLines - 1 && c.measureText(out).width > maxW) {
+          while (out.length > 3 && c.measureText(out + "...").width > maxW) out = out.slice(0, -1);
+          out += "...";
+        }
+        c.fillText(out, x, y + i * lineH);
+      });
+    }
+
+    function drawBackground(c, theme) {
+      const bg = c.createLinearGradient(0, 0, 0, VH);
+      bg.addColorStop(0, theme.bg1); bg.addColorStop(1, theme.bg2);
+      c.fillStyle = bg; c.fillRect(0, 0, VW, VH);
+
+      const step = 48;
+      c.fillStyle = theme.dot;
+      for (let x = 24; x < VW; x += step) {
+        for (let y = 24; y < VH; y += step) {
+          c.beginPath(); c.arc(x, y, 1.7, 0, Math.PI * 2); c.fill();
+        }
+      }
+    }
+
+    // Draws concentric cutaway cross-section on left side (x=540, y=560)
+    function drawCrossSection(c, layers, activeIdx, theme) {
+      const n = layers.length;
+      if (!n) return;
+      const cx = 530, cy = 565;
+      const maxR = 345;
+      const minR = 52;
+      // Cutaway wedge angle (-0.45 rad to +0.55 rad on the right side)
+      const wedgeStart = -0.42;
+      const wedgeEnd = 0.58;
+
+      c.save();
+      c.shadowColor = theme.shadowFocus; c.shadowBlur = 24; c.shadowOffsetY = 8;
+
+      for (let i = 0; i < n; i++) {
+        const layer = layers[i];
+        const fracOuter = i / n;
+        const fracInner = (i + 1) / n;
+        const rOuter = maxR - (maxR - minR) * fracOuter;
+        const rInner = i === n - 1 ? 14 : Math.max(24, maxR - (maxR - minR) * fracInner);
+        const col = layer.color || theme.accent;
+        const isCur = i === activeIdx;
+
+        // Draw outer arc segment (excluding right cutaway wedge)
+        c.beginPath();
+        c.arc(cx, cy, rOuter, wedgeEnd, wedgeStart + Math.PI * 2);
+        c.lineTo(cx + Math.cos(wedgeStart) * rInner, cy + Math.sin(wedgeStart) * rInner);
+        if (i < n - 1) {
+          c.arc(cx, cy, rInner, wedgeStart + Math.PI * 2, wedgeEnd, true);
+        } else {
+          c.lineTo(cx, cy);
+        }
+        c.closePath();
+
+        c.fillStyle = col;
+        c.globalAlpha = isCur ? 1.0 : 0.72;
+        c.fill();
+        c.shadowBlur = 0; c.shadowOffsetY = 0;
+
+        c.lineWidth = isCur ? 3 : 1.5;
+        c.strokeStyle = isCur ? theme.cardBg : "rgba(255,255,255,0.35)";
+        c.stroke();
+
+        // Draw cutaway cross-section wall face (shows internal thickness clearly)
+        c.beginPath();
+        c.moveTo(cx + Math.cos(wedgeStart) * rInner, cy + Math.sin(wedgeStart) * rInner);
+        c.lineTo(cx + Math.cos(wedgeStart) * rOuter, cy + Math.sin(wedgeStart) * rOuter);
+        c.arc(cx, cy, rOuter, wedgeStart, wedgeEnd);
+        c.lineTo(cx + Math.cos(wedgeEnd) * rInner, cy + Math.sin(wedgeEnd) * rInner);
+        c.arc(cx, cy, rInner, wedgeEnd, wedgeStart, true);
+        c.closePath();
+
+        c.fillStyle = col;
+        c.globalAlpha = isCur ? 0.85 : 0.55;
+        c.fill();
+        c.lineWidth = isCur ? 2.5 : 1.2;
+        c.strokeStyle = isCur ? theme.cardBg : "rgba(255,255,255,0.28)";
+        c.stroke();
+      }
+      c.globalAlpha = 1;
+      c.restore();
+    }
+
+    function drawLayerInfoCard(c, layer, idx, total, theme) {
+      const cardX = 965, cardY = 235, cardW = 865, cardH = 655;
+      const col = layer.color || theme.accent;
+
+      c.save();
+      c.shadowColor = theme.shadowFocus; c.shadowBlur = 28; c.shadowOffsetY = 10;
+      rrect(c, cardX, cardY, cardW, cardH, 24);
+      c.fillStyle = theme.cardBg; c.fill();
+      c.shadowBlur = 0; c.shadowOffsetY = 0;
+
+      // Top color bar
+      c.save();
+      rrect(c, cardX, cardY, cardW, cardH, 24); c.clip();
+      c.fillStyle = col; c.fillRect(cardX, cardY, cardW, 7);
+      c.restore();
+
+      rrect(c, cardX, cardY, cardW, cardH, 24);
+      c.lineWidth = 1.5; c.strokeStyle = theme.cardBorder; c.stroke();
+
+      const pad = 34;
+      const ix = cardX + pad, iw = cardW - pad * 2;
+
+      // Step Pill
+      const pillTxt = `LAYER ${idx + 1} OF ${total}`;
+      c.font = "800 16px system-ui, sans-serif";
+      const pw = c.measureText(pillTxt).width + 28;
+      rrect(c, ix, cardY + 34, pw, 34, 9);
+      c.fillStyle = col; c.fill();
+      c.fillStyle = "#ffffff";
+      c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillText(pillTxt, ix + pw / 2, cardY + 52);
+
+      // Layer Name
+      c.textBaseline = "alphabetic";
+      c.fillStyle = theme.text;
+      c.font = "800 44px system-ui, sans-serif";
+      drawWrapped(c, layer.name || "", ix, cardY + 124, iw, 52, 2, "left");
+
+      // Depth & Temperature Metric Chips
+      const chipY = cardY + 218, chipH = 74, gap = 16;
+      const cw = (iw - gap) / 2;
+
+      rrect(c, ix, chipY, cw, chipH, 14);
+      c.fillStyle = theme.chipBg; c.fill();
+      c.lineWidth = 1; c.strokeStyle = theme.cardBorder; c.stroke();
+
+      c.textAlign = "left";
+      c.fillStyle = theme.muted; c.font = "700 14px system-ui, sans-serif";
+      c.fillText("DEPTH RANGE", ix + 18, chipY + 26);
+      c.fillStyle = theme.text; c.font = "800 24px system-ui, sans-serif";
+      c.fillText(String(layer.depth || "—").slice(0, 26), ix + 18, chipY + 57);
+
+      const rx = ix + cw + gap;
+      rrect(c, rx, chipY, cw, chipH, 14);
+      c.fillStyle = theme.chipBg; c.fill();
+      c.lineWidth = 1; c.strokeStyle = theme.cardBorder; c.stroke();
+
+      c.fillStyle = theme.muted; c.font = "700 14px system-ui, sans-serif";
+      c.fillText("ESTIMATED TEMPERATURE", rx + 18, chipY + 26);
+      c.fillStyle = col; c.font = "800 24px system-ui, sans-serif";
+      c.fillText(String(layer.temp || "—").slice(0, 26), rx + 18, chipY + 57);
+
+      // Fact Box
+      const fy = chipY + chipH + 24, fh = cardY + cardH - fy - pad;
+      rrect(c, ix, fy, iw, fh, 16);
+      c.fillStyle = theme.chipBg; c.fill();
+
+      c.fillStyle = theme.text;
+      c.font = "500 25px system-ui, sans-serif";
+      drawWrapped(c, layer.fact || "", ix + 24, fy + 48, iw - 48, 36, 5, "left");
+
+      c.restore();
+    }
+
+    function drawIntro(c, t, theme) {
+      const f = Math.min(1, t / INTRO_SEC);
+      const alpha = f > 0.8 ? 1 - (f - 0.8) / 0.2 : 1;
+      const n = (state.data.layers || []).length;
+
+      c.save(); c.globalAlpha = alpha;
+      c.shadowColor = theme.shadowFocus; c.shadowBlur = 32; c.shadowOffsetY = 12;
+      rrect(c, VW / 2 - 340, 325, 680, 330, 26);
+      c.fillStyle = theme.cardBg; c.fill();
+      c.shadowBlur = 0; c.shadowOffsetY = 0;
+
+      c.save();
+      rrect(c, VW / 2 - 340, 325, 680, 330, 26); c.clip();
+      c.fillStyle = theme.accent; c.fillRect(VW / 2 - 340, 325, 680, 6);
+      c.restore();
+      rrect(c, VW / 2 - 340, 325, 680, 330, 26);
+      c.lineWidth = 1.5; c.strokeStyle = theme.cardBorder; c.stroke();
+
+      c.textAlign = "center";
+      c.fillStyle = theme.accent; c.font = "800 66px system-ui, sans-serif";
+      c.fillText(`${n} LAYERS`, VW / 2, 456);
+
+      c.fillStyle = theme.text; c.font = "800 28px system-ui, sans-serif";
+      c.fillText("GEOLOGICAL CROSS-SECTION", VW / 2, 526);
+
+      c.fillStyle = theme.muted; c.font = "600 20px system-ui, sans-serif";
+      c.fillText(state.data.title || "", VW / 2, 574);
+
+      rrect(c, VW / 2 - 200, 616, 400, 8, 4);
+      c.fillStyle = theme.trackBg; c.fill();
+      rrect(c, VW / 2 - 200, 616, 400 * f, 8, 4);
+      c.fillStyle = theme.accent; c.fill();
+      c.restore();
+    }
+
+    function render(targetCtx, w, h, t, doSfx = false) {
+      targetCtx.setTransform(w / VW, 0, 0, h / VH, 0, 0);
+      const theme = THEMES[state.theme] || THEMES.editorial;
+      drawBackground(targetCtx, theme);
+
+      targetCtx.textAlign = "center"; targetCtx.textBaseline = "alphabetic";
+      targetCtx.fillStyle = theme.text; targetCtx.font = "800 44px system-ui, sans-serif";
+      targetCtx.fillText(state.data.title || "", VW / 2, 64);
+
+      targetCtx.fillStyle = theme.muted; targetCtx.font = "500 22px system-ui, sans-serif";
+      targetCtx.fillText(state.data.subtitle || "", VW / 2, 102);
+
+      const layers = state.data.layers || [];
+      const intro = state.intro ? INTRO_SEC : 0;
+
+      if (state.intro && t < intro) {
+        drawIntro(targetCtx, t, theme);
+      } else if (layers.length) {
+        const activeT = Math.max(0, t - intro);
+        const idx = Math.min(layers.length - 1, Math.floor(activeT / state.pace));
+
+        if (doSfx && state.lastLayerSfx !== idx) {
+          state.lastLayerSfx = idx;
+          playLayerSfx(idx, layers.length);
+        }
+
+        drawCrossSection(targetCtx, layers, idx, theme);
+        drawLayerInfoCard(targetCtx, layers[idx], idx, layers.length, theme);
+      }
+
+      if (state.data.source) {
+        targetCtx.textAlign = "right"; targetCtx.fillStyle = theme.muted;
+        targetCtx.font = "500 17px system-ui, sans-serif";
+        targetCtx.fillText(state.data.source, VW - 28, VH - 18);
+      }
+      const p = Math.min(1, Math.max(0, t / (state.totalDur || 1)));
+      targetCtx.fillStyle = theme.trackBg;
+      targetCtx.fillRect(0, VH - 6, VW, 6);
+      targetCtx.fillStyle = theme.accent;
+      targetCtx.fillRect(0, VH - 6, VW * p, 6);
+    }
+
+    function updateBar() {
+      $("slider").value = Math.round((state.elapsed / (state.totalDur || 1)) * 1000);
+      $("timeLabel").textContent = `${fmtTime(state.elapsed)} / ${fmtTime(state.totalDur)}`;
+    }
+
+    function resetPlayback() {
+      state.playing = false; state.elapsed = 0; state.lastLayerSfx = -1;
+      $("btnPlay").textContent = "▶ Play";
+      updateBar();
+      render(ctx, canvas.width, canvas.height, 0, false);
+    }
+
+    function loop(now) {
+      if (!state.playing) return;
+      const dt = Math.min(0.05, Math.max(0.001, (now - state.lastWall) / 1000));
+      state.lastWall = now; state.elapsed += dt;
+      if (state.elapsed >= state.totalDur) {
+        state.elapsed = state.totalDur;
+        render(ctx, canvas.width, canvas.height, state.elapsed, false);
+        updateBar(); state.playing = false; $("btnPlay").textContent = "▶ Play";
+        return;
+      }
+      render(ctx, canvas.width, canvas.height, state.elapsed, true);
+      updateBar();
+      requestAnimationFrame(loop);
+    }
+
+    function downloadBlob(blob, name) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+
+    async function exportVideo() {
+      if (state.exporting || !(state.data.layers || []).length) return;
+      state.playing = false; state.exporting = true; state.cancel = false; state.lastLayerSfx = -1;
+
+      const res = Number($("selRes").value), fps = Number($("selFps").value);
+      const outW = res === 1080 ? 1920 : 1280, outH = res === 1080 ? 1080 : 720;
+      canvas.width = outW; canvas.height = outH;
+
+      $("progBox").classList.remove("hidden");
+      $("progFill").style.width = "0%";
+      $("progTxt").textContent = `Recording ${outW}×${outH} @ ${fps}fps... Tab khula rakhein.`;
+      $("btnExportVid").disabled = true; $("btnStop").disabled = false;
+
+      ensureAudio(true);
+      const vStream = canvas.captureStream(fps);
+      const tracks = [...vStream.getVideoTracks()];
+      if (state.sfx && state.audioDest) tracks.push(...state.audioDest.stream.getAudioTracks());
+      const stream = new MediaStream(tracks);
+
+      const mimes = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm"];
+      const mimeType = mimes.find(m => MediaRecorder.isTypeSupported(m)) || "";
+      const chunks = [];
+      const rec = new MediaRecorder(stream, {
+        mimeType: mimeType || undefined,
+        videoBitsPerSecond: res === 1080 ? 8_000_000 : 4_500_000
+      });
+      rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+      const done = new Promise(r => rec.onstop = r);
+
+      rec.start(250);
+      const t0 = performance.now();
+
+      await new Promise(resolve => {
+        function step(now) {
+          if (state.cancel) return resolve();
+          const t = (now - t0) / 1000;
+          const pct = Math.min(100, Math.round((t / state.totalDur) * 100));
+          $("progFill").style.width = pct + "%";
+          $("progTxt").textContent = `Exporting Video: ${pct}% (${fmtTime(t)} / ${fmtTime(state.totalDur)})`;
+          render(ctx, outW, outH, Math.min(t, state.totalDur), true);
+          state.elapsed = Math.min(t, state.totalDur);
+          updateBar();
+          if (t >= state.totalDur) return resolve();
+          requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      });
+
+      if (rec.state !== "inactive") rec.stop();
+      await done;
+
+      if (!state.cancel && chunks.length) {
+        const ext = mimeType.includes("mp4") ? "mp4" : "webm";
+        const blob = new Blob(chunks, { type: mimeType || "video/webm" });
+        downloadBlob(blob, `geology_layers_${res}p.${ext}`);
+        $("progTxt").textContent = `Saved! geology_layers_${res}p.${ext} (${(blob.size / 1048576).toFixed(1)} MB)`;
+      } else {
+        $("progTxt").textContent = "Export cancelled.";
+      }
+
+      canvas.width = 1280; canvas.height = 720;
+      state.exporting = false;
+      $("btnExportVid").disabled = false; $("btnStop").disabled = true;
+      render(ctx, canvas.width, canvas.height, state.elapsed, false);
+    }
+
+    function saveSnapshot() {
+      const off = document.createElement("canvas");
+      off.width = 1920; off.height = 1080;
+      render(off.getContext("2d"), 1920, 1080, state.elapsed, false);
+      off.toBlob(blob => downloadBlob(blob, `geology_frame_${Math.round(state.elapsed)}s.png`), "image/png");
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(x => x.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(x => x.classList.remove("active"));
+      b.classList.add("active"); $("tab-" + b.dataset.tab).classList.add("active");
+    }));
+
+    $("btnPlay").addEventListener("click", () => {
+      if (state.exporting) return;
+      if (state.playing) { state.playing = false; $("btnPlay").textContent = "▶ Play"; }
+      else {
+        ensureAudio(false);
+        if (state.elapsed >= state.totalDur - 0.05) { state.elapsed = 0; state.lastLayerSfx = -1; }
+        state.playing = true; state.lastWall = performance.now();
+        $("btnPlay").textContent = "⏸ Pause";
+        requestAnimationFrame(loop);
+      }
+    });
+    $("btnReset").addEventListener("click", () => { if (!state.exporting) resetPlayback(); });
+    $("slider").addEventListener("input", e => {
+      if (state.exporting) return;
+      state.elapsed = (Number(e.target.value) / 1000) * state.totalDur;
+      updateBar();
+      render(ctx, canvas.width, canvas.height, state.elapsed, false);
+    });
+
+    const redraw = () => {
+      state.data.title = $("inpTitle").value;
+      state.data.subtitle = $("inpSubtitle").value;
+      state.data.source = $("inpSource").value;
+      state.theme = $("selTheme").value;
+      state.data.theme = state.theme;
+      $("txtJson").value = JSON.stringify(state.data, null, 2);
+      if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
+    };
+    ["inpTitle", "inpSubtitle", "inpSource", "selTheme"].forEach(id => {
+      $(id).addEventListener("input", redraw); $(id).addEventListener("change", redraw);
+    });
+
+    $("inpPace").addEventListener("input", e => {
+      state.pace = Number(e.target.value);
+      $("valPace").textContent = state.pace.toFixed(1) + "s";
+      recalcDur(); updateBar();
+    });
+    $("chkIntro").addEventListener("change", e => { state.intro = e.target.checked; recalcDur(); resetPlayback(); });
+    $("chkSfx").addEventListener("change", e => { state.sfx = e.target.checked; });
+
+    $("btnPreset").addEventListener("click", () => {
+      const p = $("selPreset").value;
+      if (p === "mars") state.data = buildMarsPreset();
+      else if (p === "moon") state.data = buildMoonPreset();
+      else state.data = buildEarthPreset();
+      syncUI();
+    });
+
+    $("btnCsv").addEventListener("click", () => {
+      const rows = $("txtCsv").value.trim().split(/\r?\n/).filter(Boolean);
+      const layers = [];
+      for (const line of rows) {
+        const c = line.split(line.includes("\t") ? "\t" : ",").map(s => s.trim().replace(/^"|"$/g, ""));
+        if (!c[0]) continue;
+        layers.push({
+          name: c[0], depth: c[1] || "", temp: c[2] || "",
+          color: c[3] || "#2563eb", fact: c[4] || ""
+        });
+      }
+      if (!layers.length) return alert("Valid rows nahi mile!");
+      state.data.layers = layers;
+      syncUI(); alert(layers.length + " layers loaded!");
+    });
+
+    $("btnApplyJson").addEventListener("click", () => {
+      try {
+        const obj = JSON.parse($("txtJson").value);
+        if (!Array.isArray(obj.layers)) throw new Error("'layers' array missing");
+        state.data = obj; syncUI();
+      } catch (err) { alert("JSON Error: " + err.message); }
+    });
+    $("btnSaveJson").addEventListener("click", () => downloadBlob(new Blob([JSON.stringify(state.data, null, 2)], { type: "application/json" }), "geological_layers.json"));
+    $("inpJsonFile").addEventListener("change", async e => {
+      const f = e.target.files?.[0]; if (!f) return;
+      try { state.data = JSON.parse(await f.text()); syncUI(); } catch (err) { alert("JSON Error: " + err.message); }
+    });
+
+    $("btnExportVid").addEventListener("click", exportVideo);
+    $("btnStop").addEventListener("click", () => { state.cancel = true; });
+    $("btnSnap").addEventListener("click", saveSnapshot);
+
+    syncUI();
+  </script>
+</body>
+</html>

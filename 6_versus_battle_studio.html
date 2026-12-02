@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Format 6: Minimalist Versus / Head-to-Head Studio</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #f4f7fb;
+      --panel: #ffffff;
+      --surface-2: #f1f5f9;
+      --card: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --success: #059669;
+      --danger: #dc2626;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+    }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+    }
+    .shell { display: grid; grid-template-columns: 1fr 385px; height: 100vh; }
+
+    /* Left Preview Stage */
+    .stage { display: flex; flex-direction: column; padding: 16px 20px; gap: 12px; min-width: 0; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+    .brand h1 { font-size: 16.5px; font-weight: 800; letter-spacing: -0.2px; }
+    .brand span {
+      font-size: 11px; background: #dbeafe; color: #1d4ed8;
+      padding: 3px 8px; border-radius: 999px; margin-left: 6px; font-weight: 700;
+    }
+    .badge {
+      font-size: 12px; color: var(--muted); background: var(--panel);
+      border: 1px solid var(--border); padding: 5px 13px; border-radius: 999px; font-weight: 600;
+    }
+
+    .canvas-box {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      background: #e9eef5; border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px; min-height: 0; overflow: hidden;
+    }
+    canvas {
+      max-width: 100%; max-height: 100%; aspect-ratio: 16 / 9;
+      border-radius: 10px; background: #ffffff;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.10);
+    }
+
+    .transport {
+      display: flex; align-items: center; gap: 10px; background: var(--panel);
+      border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px;
+      box-shadow: var(--shadow);
+    }
+    #slider { flex: 1; accent-color: var(--accent); cursor: pointer; }
+    .time { font-family: ui-monospace, monospace; font-size: 12px; color: var(--muted); min-width: 96px; text-align: right; font-weight: 600; }
+
+    /* Right Minimalist Sidebar */
+    .sidebar {
+      background: var(--panel); border-left: 1px solid var(--border);
+      display: flex; flex-direction: column; height: 100vh;
+    }
+    .tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      border-bottom: 1px solid var(--border); background: var(--card);
+    }
+    .tab-btn {
+      background: transparent; color: var(--muted); border: none; padding: 13px 6px;
+      font-size: 13px; font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent;
+      transition: 0.15s;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); background: var(--panel); }
+
+    .panel { display: none; flex: 1; overflow-y: auto; padding: 16px; flex-direction: column; gap: 13px; }
+    .panel.active { display: flex; }
+
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label, .box > label { font-size: 12px; font-weight: 700; color: #334155; }
+    input[type="text"], select, textarea {
+      width: 100%; background: #ffffff; color: var(--text); border: 1px solid var(--border-strong);
+      border-radius: 8px; padding: 8px 10px; font-size: 12.5px; font-family: inherit;
+      transition: border-color 0.15s;
+    }
+    textarea { font-family: ui-monospace, Consolas, monospace; font-size: 11px; resize: vertical; line-height: 1.45; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+    input[type="file"] { font-size: 11px; color: var(--muted); margin-top: 5px; width: 100%; }
+
+    .box { background: var(--card); border: 1px solid var(--border); border-radius: 11px; padding: 12px; }
+    .hint { font-size: 11.5px; color: var(--muted); margin-top: 4px; line-height: 1.45; }
+    .hint code { background: #e2e8f0; padding: 1px 5px; border-radius: 4px; color: #1e293b; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    .inline { display: flex; gap: 8px; align-items: center; }
+    .mt { margin-top: 8px; }
+    .stat { font-size: 11px; color: var(--success); font-weight: 600; }
+
+    .toggles {
+      display: flex; flex-direction: column; gap: 9px;
+      background: var(--card); border: 1px solid var(--border); padding: 12px; border-radius: 11px;
+    }
+    .chk { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #334155; cursor: pointer; }
+    .chk input { width: 15px; height: 15px; accent-color: var(--accent); }
+
+    .btn {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border-strong);
+      border-radius: 8px; padding: 8px 12px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; text-align: center; transition: 0.15s;
+    }
+    .btn:hover:not(:disabled) { background: #e2e8f0; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .btn.primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn.success { background: var(--success); border-color: var(--success); color: #ffffff; }
+    .btn.success:hover:not(:disabled) { background: #047857; }
+    .btn.danger { background: #fef2f2; border-color: #fecaca; color: var(--danger); }
+    .btn.danger:hover:not(:disabled) { background: #fee2e2; }
+    .btn.sm { padding: 6px 8px; font-size: 11.5px; }
+    .btn.full { width: 100%; }
+
+    .prog-box { background: var(--card); border: 1px solid var(--border); border-radius: 11px; padding: 12px; }
+    .prog-box.hidden { display: none; }
+    .track { height: 8px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+    .fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.15s; }
+    .prog-txt { font-size: 11.5px; color: var(--muted); margin-top: 7px; font-weight: 600; }
+
+    @media (max-width: 960px) {
+      body { height: auto; overflow: auto; }
+      .shell { grid-template-columns: 1fr; height: auto; }
+      .sidebar { height: auto; border-left: none; border-top: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <main class="stage">
+      <div class="topbar">
+        <div class="brand">
+          <span class="dot"></span>
+          <h1>Versus Battle Studio <span>FORMAT 6 • CLEAN</span></h1>
+        </div>
+        <div id="statusBadge" class="badge">Ready</div>
+      </div>
+      <div class="canvas-box">
+        <canvas id="stageCanvas" width="1280" height="720"></canvas>
+      </div>
+      <div class="transport">
+        <button id="btnPlay" class="btn primary">▶ Play Battle</button>
+        <button id="btnReset" class="btn">⏮ Reset</button>
+        <input id="slider" type="range" min="0" max="1000" value="0" />
+        <span id="timeLabel" class="time">00:00 / 00:00</span>
+      </div>
+    </main>
+
+    <aside class="sidebar">
+      <nav class="tabs">
+        <button class="tab-btn active" data-tab="design">Design</button>
+        <button class="tab-btn" data-tab="data">Match & Photos</button>
+        <button class="tab-btn" data-tab="export">Export</button>
+      </nav>
+
+      <!-- DESIGN TAB -->
+      <section id="tab-design" class="panel active">
+        <div class="field">
+          <label>Battle Title</label>
+          <input id="inpTitle" type="text" />
+        </div>
+        <div class="field">
+          <label>Subtitle</label>
+          <input id="inpSubtitle" type="text" />
+        </div>
+        <div class="field">
+          <label>Source Credit</label>
+          <input id="inpSource" type="text" />
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label>Eye-Friendly Theme</label>
+            <select id="selTheme">
+              <option value="editorial" selected>Clean Blue vs Sage Green</option>
+              <option value="ocean">Calm Sky vs Warm Coral</option>
+              <option value="sage">Forest Green vs Slate Blue</option>
+              <option value="paper">Warm Cream Paper (Ochre vs Teal)</option>
+              <option value="slate">Soft Matte Dark (No Neon)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Battle Layout Mode</label>
+            <select id="selMode">
+              <option value="spotlight" selected>Round-by-Round Spotlight</option>
+              <option value="board">Full Tale-of-the-Tape Board</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Duration Per Round: <strong id="valRoundSec">3.2 sec</strong></label>
+          <input id="inpRoundSec" type="range" min="1.8" max="5.5" step="0.2" value="3.2" />
+        </div>
+
+        <div class="toggles">
+          <label class="chk"><input id="chkScore" type="checkbox" checked /><span>Show Live Scoreboard (Auto Points)</span></label>
+          <label class="chk"><input id="chkIntro" type="checkbox" checked /><span>3-Sec Clean VS Face-Off Intro</span></label>
+          <label class="chk"><input id="chkFinale" type="checkbox" checked /><span>Clean Winner Finale Card</span></label>
+          <label class="chk"><input id="chkSfx" type="checkbox" checked /><span>Soft Audio SFX (Gentle Tick + Chime)</span></label>
+        </div>
+      </section>
+
+      <!-- MATCH & PHOTOS TAB -->
+      <section id="tab-data" class="panel">
+        <div class="box">
+          <label>Quick Ready-Made Battle Presets</label>
+          <div class="inline mt">
+            <select id="selPreset">
+              <option value="movies">Avatar vs Avengers: Endgame</option>
+              <option value="countries">India vs China (2026 Comparison)</option>
+              <option value="titans">Godzilla vs Kong (Stats Battle)</option>
+            </select>
+            <button id="btnPreset" class="btn">Load</button>
+          </div>
+        </div>
+
+        <div class="box">
+          <label>1. Contender Photos (Left & Right)</label>
+          <div class="row2 mt">
+            <div class="field">
+              <label>Left Photo / Flag</label>
+              <input id="inpLeftImg" type="file" accept="image/*" />
+              <span id="leftImgStatus" class="stat">Default emblem</span>
+            </div>
+            <div class="field">
+              <label>Right Photo / Flag</label>
+              <input id="inpRightImg" type="file" accept="image/*" />
+              <span id="rightImgStatus" class="stat">Default emblem</span>
+            </div>
+          </div>
+          <button id="btnClearImgs" class="btn sm danger full mt">Reset Both Photos</button>
+        </div>
+
+        <div class="box">
+          <label>2. Excel / Google Sheets Stats Paste</label>
+          <p class="hint">Columns: <code>Stat Name, LeftNum, LeftText, RightNum, RightText, LowerWins(yes/no), Note</code></p>
+          <textarea id="txtCsv" rows="3" placeholder="Box Office&#9;2.92&#9;$2.92B&#9;2.94&#9;$2.94B&#9;no&#9;Endgame reclaimed #1 after re-releases."></textarea>
+          <button id="btnCsv" class="btn full mt">Load Stats Rows</button>
+        </div>
+
+        <div class="box">
+          <label>3. Battle JSON Editor</label>
+          <textarea id="txtJson" rows="7" spellcheck="false"></textarea>
+          <div class="row3 mt">
+            <button id="btnApplyJson" class="btn primary sm">Apply JSON</button>
+            <button id="btnSaveJson" class="btn sm">Save .json</button>
+            <label class="btn sm" style="display:flex;align-items:center;justify-content:center;">
+              Open .json
+              <input id="inpJsonFile" type="file" accept=".json" hidden />
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- EXPORT TAB -->
+      <section id="tab-export" class="panel">
+        <div class="box">
+          <label>Direct Video Export (No OBS Needed)</label>
+          <div class="row2 mt">
+            <div class="field">
+              <label>Resolution</label>
+              <select id="selRes">
+                <option value="720" selected>720p (Fast / Safe)</option>
+                <option value="1080">1080p Full HD</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>FPS</label>
+              <select id="selFps">
+                <option value="30" selected>30 FPS</option>
+                <option value="60">60 FPS</option>
+              </select>
+            </div>
+          </div>
+          <div class="inline mt">
+            <button id="btnExportVid" class="btn primary full">🎬 Export Battle Video</button>
+            <button id="btnStop" class="btn danger" disabled>Stop</button>
+          </div>
+        </div>
+
+        <div class="box">
+          <label>Instant Thumbnail / Frame PNG</label>
+          <p class="hint">Slider ko VS Intro ya Winner Reveal par rok kar 1080p YouTube Thumbnail PNG save karein.</p>
+          <button id="btnSnap" class="btn success full mt">📸 Save Current Frame (1920×1080 PNG)</button>
+        </div>
+
+        <div id="progBox" class="prog-box hidden">
+          <div class="track"><div id="progFill" class="fill"></div></div>
+          <p id="progTxt" class="prog-txt">Ready...</p>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <script>
+    // Soft, Minimalist, Zero-Neon Themes for Comfortable Long Viewing
+    const THEMES = {
+      editorial: {
+        bg1: "#f8fafc", bg2: "#eef3f9", dot: "rgba(15, 23, 42, 0.055)",
+        left1: "#2563eb", left2: "#3b82f6", leftSoft: "#eff6ff",
+        right1: "#059669", right2: "#10b981", rightSoft: "#ecfdf5",
+        gold: "#b47412", goldSoft: "#fef9ec",
+        cardBg: "#ffffff", cardBorder: "#dbe3ee", trackBg: "#e8eef6", panelIdle: "#f8fafc",
+        text: "#0f172a", muted: "#475569", badgeText: "#ffffff",
+        shadow: "rgba(15, 23, 42, 0.08)", shadowFocus: "rgba(15, 23, 42, 0.14)", light: true
+      },
+      ocean: {
+        bg1: "#f4f8fc", bg2: "#e8f0f9", dot: "rgba(2, 132, 199, 0.06)",
+        left1: "#0284c7", left2: "#38bdf8", leftSoft: "#f0f9ff",
+        right1: "#c2593f", right2: "#df785b", rightSoft: "#fdf4f2",
+        gold: "#b47412", goldSoft: "#fef9ec",
+        cardBg: "#ffffff", cardBorder: "#d2e2f2", trackBg: "#e3edf7", panelIdle: "#f7fafd",
+        text: "#0c1f33", muted: "#47627d", badgeText: "#ffffff",
+        shadow: "rgba(12, 31, 51, 0.08)", shadowFocus: "rgba(12, 31, 51, 0.14)", light: true
+      },
+      sage: {
+        bg1: "#f4faf6", bg2: "#e8f3ec", dot: "rgba(21, 128, 61, 0.06)",
+        left1: "#15803d", left2: "#22c55e", leftSoft: "#f0fdf4",
+        right1: "#334e68", right2: "#486581", rightSoft: "#f1f5f9",
+        gold: "#9a6324", goldSoft: "#faf5eb",
+        cardBg: "#ffffff", cardBorder: "#d2e5d9", trackBg: "#e4f0e8", panelIdle: "#f7fbf8",
+        text: "#0f2419", muted: "#476656", badgeText: "#ffffff",
+        shadow: "rgba(15, 36, 25, 0.08)", shadowFocus: "rgba(15, 36, 25, 0.14)", light: true
+      },
+      paper: {
+        bg1: "#faf7f0", bg2: "#f0e8da", dot: "rgba(120, 82, 42, 0.06)",
+        left1: "#9a6324", left2: "#c58b43", leftSoft: "#faf3e8",
+        right1: "#0f766e", right2: "#14b8a6", rightSoft: "#eefaf8",
+        gold: "#9a6324", goldSoft: "#f7efe0",
+        cardBg: "#fffdf9", cardBorder: "#e2d6c3", trackBg: "#efe6d8", panelIdle: "#faf6ee",
+        text: "#292017", muted: "#685847", badgeText: "#ffffff",
+        shadow: "rgba(41, 32, 23, 0.08)", shadowFocus: "rgba(41, 32, 23, 0.14)", light: true
+      },
+      slate: {
+        bg1: "#181d26", bg2: "#202734", dot: "rgba(255, 255, 255, 0.045)",
+        left1: "#60a5fa", left2: "#3b82f6", leftSoft: "rgba(96, 165, 250, 0.13)",
+        right1: "#34d399", right2: "#10b981", rightSoft: "rgba(52, 211, 153, 0.13)",
+        gold: "#eab308", goldSoft: "rgba(234, 179, 8, 0.14)",
+        cardBg: "#252e3d", cardBorder: "#364359", trackBg: "#1d2431", panelIdle: "#1f2735",
+        text: "#edf2f7", muted: "#9aa8bc", badgeText: "#0f172a",
+        shadow: "rgba(0, 0, 0, 0.25)", shadowFocus: "rgba(0, 0, 0, 0.40)", light: false
+      }
+    };
+
+    function buildMoviesPreset() {
+      return {
+        title: "AVATAR vs AVENGERS: ENDGAME",
+        subtitle: "Ultimate Box Office Titans — Head-to-Head Comparison",
+        source: "Source: Box Office Mojo / IMDb / Academy Awards",
+        theme: "editorial",
+        left: { name: "Avatar", subtext: "2009 • James Cameron" },
+        right: { name: "Avengers: Endgame", subtext: "2019 • Russo Brothers" },
+        stats: [
+          { label: "Worldwide Box Office", leftVal: 2.924, leftDisplay: "$2.924 B", rightVal: 2.943, rightDisplay: "$2.943 B", note: "Endgame edged ahead globally after theatrical re-releases." },
+          { label: "Opening Weekend (Global)", leftVal: 241, leftDisplay: "$241 M", rightVal: 1223, rightDisplay: "$1.22 B", note: "Endgame shattered every opening-weekend record in cinema history." },
+          { label: "Production Budget", leftVal: 237, leftDisplay: "$237 M", rightVal: 356, rightDisplay: "$356 M", lowerWins: true, note: "Lower budget wins: Avatar delivered a higher return per dollar spent." },
+          { label: "IMDb User Rating", leftVal: 7.9, leftDisplay: "7.9 / 10", rightVal: 8.4, rightDisplay: "8.4 / 10", note: "Endgame holds one of the highest audience ratings for a blockbuster." },
+          { label: "Academy Awards (Oscars)", leftVal: 3, leftDisplay: "3 Wins", rightVal: 0, rightDisplay: "0 Wins", note: "Avatar won Cinematography, Visual Effects, and Art Direction." },
+          { label: "Theatrical Runtime", leftVal: 162, leftDisplay: "162 min", rightVal: 181, rightDisplay: "181 min", note: "Endgame packed a 3-hour climax wrapping up 22 MCU movies." },
+          { label: "Box Office Legs (Multiplier)", leftVal: 12.1, leftDisplay: "12.1×", rightVal: 2.4, rightDisplay: "2.4×", note: "Avatar stayed at #1 for weeks through unprecedented word-of-mouth." }
+        ]
+      };
+    }
+
+    function buildCountriesPreset() {
+      return {
+        title: "INDIA vs CHINA",
+        subtitle: "2026 Asian Giants — Key Metrics Head-to-Head",
+        source: "Source: UN / IMF / World Bank Estimates",
+        theme: "ocean",
+        left: { name: "India", subtext: "South Asia • Republic" },
+        right: { name: "China", subtext: "East Asia • PRC" },
+        stats: [
+          { label: "Total Population (2026)", leftVal: 1478, leftDisplay: "1.48 B", rightVal: 1412, rightDisplay: "1.41 B", note: "India leads globally with a younger, still-expanding population." },
+          { label: "Nominal GDP (Trillion USD)", leftVal: 4.3, leftDisplay: "$4.3 T", rightVal: 19.5, rightDisplay: "$19.5 T", note: "China remains the world's second-largest economy by nominal GDP." },
+          { label: "GDP Annual Growth Rate", leftVal: 6.7, leftDisplay: "6.7%", rightVal: 4.5, rightDisplay: "4.5%", note: "India is the fastest-growing major economy among G20 nations." },
+          { label: "Total Land Area", leftVal: 3.29, leftDisplay: "3.29M km²", rightVal: 9.60, rightDisplay: "9.60M km²", note: "China spans nearly three times India's geographical area." },
+          { label: "Median Age (Younger Wins)", leftVal: 28.8, leftDisplay: "28.8 yrs", rightVal: 40.2, rightDisplay: "40.2 yrs", lowerWins: true, note: "India's younger workforce powers a long-term demographic dividend." },
+          { label: "Internet Users", leftVal: 900, leftDisplay: "900 M+", rightVal: 1110, rightDisplay: "1.11 B", note: "Both nations represent the two largest digital markets on Earth." }
+        ]
+      };
+    }
+
+    function buildTitansPreset() {
+      return {
+        title: "GODZILLA vs KONG",
+        subtitle: "MonsterVerse Apex Titans — Power & Combat Breakdown",
+        source: "Source: Monarch Official Titan Profiles",
+        theme: "sage",
+        left: { name: "Godzilla", subtext: "King of the Monsters" },
+        right: { name: "Kong", subtext: "King of Hollow Earth" },
+        stats: [
+          { label: "Height (Meters)", leftVal: 120, leftDisplay: "120 m", rightVal: 103, rightDisplay: "103 m", note: "Godzilla towers above Kong with a massive armored frame." },
+          { label: "Weight (Metric Tons)", leftVal: 99634, leftDisplay: "99,634 t", rightVal: 90000, rightDisplay: "90,000 t", note: "Godzilla's sheer mass makes direct collisions devastating." },
+          { label: "Ranged Energy Power", leftVal: 100, leftDisplay: "100 / 100", rightVal: 35, rightDisplay: "35 / 100", note: "Atomic Breath can drill straight into the Hollow Earth." },
+          { label: "Agility & Speed", leftVal: 68, leftDisplay: "68 / 100", rightVal: 95, rightDisplay: "95 / 100", note: "Kong leaps across skyscrapers and dodges beam attacks rapidly." },
+          { label: "Battle Intelligence & Tools", leftVal: 80, leftDisplay: "80 / 100", rightVal: 98, rightDisplay: "98 / 100", note: "Kong wields the dorsal-plate Battle Axe and BEAST Glove." },
+          { label: "Durability & Armor", leftVal: 99, leftDisplay: "99 / 100", rightVal: 84, rightDisplay: "84 / 100", note: "Godzilla survived nuclear detonations and an orbital drop." }
+        ]
+      };
+    }
+
+    const VW = 1920, VH = 1080;
+    const INTRO_SEC = 3.0;
+    const FINALE_SEC = 4.0;
+
+    const state = {
+      data: buildMoviesPreset(),
+      leftImg: null,
+      rightImg: null,
+      theme: "editorial",
+      mode: "spotlight",
+      roundSec: 3.2,
+      showScore: true,
+      intro: true,
+      finale: true,
+      sfx: true,
+      playing: false,
+      exporting: false,
+      cancel: false,
+      elapsed: 0,
+      totalDur: 28,
+      lastWall: 0,
+      lastSfxKey: "",
+      audioCtx: null,
+      audioDest: null
+    };
+
+    const $ = id => document.getElementById(id);
+    const canvas = $("stageCanvas");
+    const ctx = canvas.getContext("2d");
+
+    // --- Soft Audio SFX ---
+    function ensureAudio(forExport = false) {
+      if (!state.sfx) return;
+      if (!state.audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) state.audioCtx = new AC();
+      }
+      if (state.audioCtx && state.audioCtx.state === "suspended") state.audioCtx.resume();
+      if (forExport && state.audioCtx) state.audioDest = state.audioCtx.createMediaStreamDestination();
+    }
+
+    function playBattleSfx(type) {
+      if (!state.sfx || !state.audioCtx) return;
+      const ac = state.audioCtx, now = ac.currentTime;
+      const out = state.exporting && state.audioDest ? state.audioDest : ac.destination;
+
+      const emit = (freq, start, dur, vol = 0.045, slideTo = null) => {
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = "sine";
+        o.frequency.setValueAtTime(freq, now + start);
+        if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, now + start + dur);
+        g.gain.setValueAtTime(0.0001, now + start);
+        g.gain.exponentialRampToValueAtTime(vol, now + start + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + start + dur);
+        o.connect(g); g.connect(out);
+        if (state.exporting && state.audioDest) g.connect(ac.destination);
+        o.start(now + start); o.stop(now + start + dur + 0.04);
+      };
+
+      if (type === "round") {
+        emit(250, 0, 0.075, 0.036, 420);
+      } else if (type === "point") {
+        emit(493.88, 0, 0.14, 0.05);
+        emit(659.25, 0.055, 0.22, 0.05);
+      } else if (type === "victory") {
+        [392.0, 493.88, 587.33, 783.99].forEach((f, i) => emit(f, i * 0.065, 0.52, 0.055));
+      }
+    }
+
+    // --- Winner Calculation ---
+    function getStatWinner(stat) {
+      if (stat.winner === "left" || stat.winner === "right" || stat.winner === "tie") return stat.winner;
+      const l = Number(stat.leftVal) || 0;
+      const r = Number(stat.rightVal) || 0;
+      if (l === r) return "tie";
+      if (stat.lowerWins) return l < r ? "left" : "right";
+      return l > r ? "left" : "right";
+    }
+
+    function computeScoresUpTo(completedCount) {
+      let left = 0, right = 0, ties = 0;
+      const stats = state.data.stats || [];
+      for (let i = 0; i < Math.min(completedCount, stats.length); i++) {
+        const w = getStatWinner(stats[i]);
+        if (w === "left") left++;
+        else if (w === "right") right++;
+        else ties++;
+      }
+      return { left, right, ties };
+    }
+
+    function recalcDuration() {
+      const n = (state.data.stats || []).length;
+      const intro = state.intro ? INTRO_SEC : 0;
+      const fin = state.finale ? FINALE_SEC : 2.0;
+      state.totalDur = intro + Math.max(1, n) * state.roundSec + fin;
+      const sc = computeScoresUpTo(n);
+      $("statusBadge").textContent = `${n} Rounds • Final ${sc.left}–${sc.right} • ${fmtTime(state.totalDur)}`;
+    }
+
+    function fmtTime(s) {
+      const n = Math.max(0, Math.floor(s));
+      return `${String(Math.floor(n / 60)).padStart(2, "0")}:${String(n % 60).padStart(2, "0")}`;
+    }
+
+    function syncUI() {
+      $("inpTitle").value = state.data.title || "";
+      $("inpSubtitle").value = state.data.subtitle || "";
+      $("inpSource").value = state.data.source || "";
+      if (THEMES[state.data.theme]) { state.theme = state.data.theme; $("selTheme").value = state.theme; }
+      $("txtJson").value = JSON.stringify(state.data, null, 2);
+      recalcDuration();
+      resetPlayback();
+    }
+
+    // --- Drawing Helpers ---
+    function easeOutCubic(x) { const c = Math.max(0, Math.min(1, x)); return 1 - Math.pow(1 - c, 3); }
+    function easeOutBack(x) {
+      const c = Math.max(0, Math.min(1, x));
+      const c1 = 1.70158, c3 = c1 + 1;
+      return 1 + c3 * Math.pow(c - 1, 3) + c1 * Math.pow(c - 1, 2);
+    }
+
+    function rrect(c, x, y, w, h, r) {
+      const rr = Math.min(r, w / 2, h / 2);
+      c.beginPath();
+      c.moveTo(x + rr, y);
+      c.arcTo(x + w, y, x + w, y + h, rr);
+      c.arcTo(x + w, y + h, x, y + h, rr);
+      c.arcTo(x, y + h, x, y, rr);
+      c.arcTo(x, y, x + w, y, rr);
+      c.closePath();
+    }
+
+    function drawAvatar(c, img, name, cx, cy, r, col1, col2, theme, elevated = false) {
+      c.save();
+      if (elevated) {
+        c.shadowColor = theme.shadowFocus;
+        c.shadowBlur = 24;
+        c.shadowOffsetY = 8;
+      }
+      c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2);
+      const grad = c.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+      grad.addColorStop(0, col1); grad.addColorStop(1, col2);
+      c.fillStyle = grad; c.fill();
+      c.shadowBlur = 0; c.shadowOffsetY = 0;
+
+      if (img) {
+        c.save();
+        c.beginPath(); c.arc(cx, cy, r - 4, 0, Math.PI * 2); c.clip();
+        const ir = img.width / img.height;
+        let dw = (r - 4) * 2, dh = (r - 4) * 2;
+        if (ir > 1) dw = dh * ir; else dh = dw / ir;
+        c.drawImage(img, cx - dw / 2, cy - dh / 2, dw, dh);
+        c.restore();
+      } else {
+        c.fillStyle = "#ffffff";
+        c.font = `800 ${Math.round(r * 0.68)}px system-ui, sans-serif`;
+        c.textAlign = "center"; c.textBaseline = "middle";
+        c.fillText(String(name || "?").slice(0, 2).toUpperCase(), cx, cy + 2);
+      }
+
+      c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2);
+      c.lineWidth = elevated ? 4 : 3;
+      c.strokeStyle = col1; c.stroke();
+      c.restore();
+    }
+
+    function drawBackground(c, t, theme) {
+      const bg = c.createLinearGradient(0, 0, 0, VH);
+      bg.addColorStop(0, theme.bg1); bg.addColorStop(1, theme.bg2);
+      c.fillStyle = bg; c.fillRect(0, 0, VW, VH);
+
+      // Subtle Calm Minimalist Dots (Zero Neon)
+      const step = 52;
+      const off = (t * 14) % step;
+      c.fillStyle = theme.dot;
+      for (let x = off; x < VW; x += step) {
+        for (let y = 26; y < VH; y += step) {
+          c.beginPath();
+          c.arc(x, y, 1.6, 0, Math.PI * 2);
+          c.fill();
+        }
+      }
+    }
+
+    function drawMatchupHeader(c, scores, theme) {
+      const topY = 122;
+      // Clean Editorial Title
+      c.textAlign = "center"; c.textBaseline = "alphabetic";
+      c.fillStyle = theme.text;
+      c.font = "800 39px system-ui, sans-serif";
+      c.fillText(state.data.title || "HEAD-TO-HEAD COMPARISON", VW / 2, 54);
+
+      c.fillStyle = theme.muted;
+      c.font = "500 20px system-ui, sans-serif";
+      c.fillText(state.data.subtitle || "", VW / 2, 88);
+
+      // Left Contender Card
+      c.save();
+      c.shadowColor = theme.shadow; c.shadowBlur = 14; c.shadowOffsetY = 4;
+      rrect(c, 70, topY, 680, 112, 20);
+      c.fillStyle = theme.cardBg; c.fill();
+      c.shadowBlur = 0; c.shadowOffsetY = 0;
+
+      // Left color accent bar
+      c.save();
+      rrect(c, 70, topY, 680, 112, 20); c.clip();
+      c.fillStyle = theme.left1; c.fillRect(70, topY, 6, 112);
+      c.restore();
+
+      rrect(c, 70, topY, 680, 112, 20);
+      c.lineWidth = 1.5; c.strokeStyle = theme.cardBorder; c.stroke();
+      drawAvatar(c, state.leftImg, state.data.left?.name, 140, topY + 56, 42, theme.left1, theme.left2, theme, false);
+
+      c.textAlign = "left";
+      c.fillStyle = theme.text; c.font = "800 30px system-ui, sans-serif";
+      c.fillText(String(state.data.left?.name || "Left").slice(0, 22), 204, topY + 52);
+      c.fillStyle = theme.muted; c.font = "500 18px system-ui, sans-serif";
+      c.fillText(String(state.data.left?.subtext || "").slice(0, 34), 204, topY + 82);
+
+      // Right Contender Card
+      c.shadowColor = theme.shadow; c.shadowBlur = 14; c.shadowOffsetY = 4;
+      rrect(c, VW - 750, topY, 680, 112, 20);
+      c.fillStyle = theme.cardBg; c.fill();
+      c.shadowBlur = 0; c.shadowOffsetY = 0;
+
+      // Right color accent bar
+      c.save();
+      rrect(c, VW - 750, topY, 680, 112, 20); c.clip();
+      c.fillStyle = theme.right1; c.fillRect(VW - 76, topY, 6, 112);
+      c.restore();
+
+      rrect(c, VW - 750, topY, 680, 112, 20);
+      c.lineWidth = 1.5; c.strokeStyle = theme.cardBorder; c.stroke();
+      drawAvatar(c, state.rightImg, state.data.right?.name, VW - 140, topY + 56, 42, theme.right1, theme.right2, theme, false);
+
+      c.textAlign = "right";
+      c.fillStyle = theme.text; c.font = "800 30px system-ui, sans-serif";
+      c.fillText(String(state.data.right?.name || "Right").slice(0, 22), VW - 204, topY + 52);
+      c.fillStyle = theme.muted; c.font = "500 18px system-ui, sans-serif";
+      c.fillText(String(state.data.right?.subtext || "").slice(0, 34), VW - 204, topY + 82);
+
+      // Center Clean Live Scoreboard
+      c.shadowColor = theme.shadow; c.shadowBlur = 14; c.shadowOffsetY = 4;
+      rrect(c, VW / 2 - 185, topY + 6, 370, 100, 20);
+      c.fillStyle = theme.cardBg; c.fill();
+      c.shadowBlur = 0; c.shadowOffsetY = 0;
+      c.lineWidth = 1.5; c.strokeStyle = theme.cardBorder; c.stroke();
+
+      if (state.showScore) {
+        c.textAlign = "center"; c.textBaseline = "middle";
+        c.fillStyle = theme.left1; c.font = "800 54px system-ui, sans-serif";
+        c.fillText(String(scores.left), VW / 2 - 108, topY + 58);
+
+        c.fillStyle = theme.right1; c.font = "800 54px system-ui, sans-serif";
+        c.fillText(String(scores.right), VW / 2 + 108, topY + 58);
+      }
+
+      // Clean VS Circle Badge
+      c.beginPath(); c.arc(VW / 2, topY + 56, 34, 0, Math.PI * 2);
+      c.fillStyle = theme.panelIdle; c.fill();
+      c.lineWidth = 2; c.strokeStyle = theme.cardBorder; c.stroke();
+      c.fillStyle = theme.muted; c.font = "800 22px system-ui, sans-serif";
+      c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillText("VS", VW / 2, topY + 57);
+      c.restore();
+    }
+
+    function drawIntroScreen(c, t, theme) {
+      const f = Math.min(1, t / INTRO_SEC);
+      const slide = easeOutCubic(Math.min(1, f * 2.2));
+      const vsScale = easeOutBack(Math.min(1, Math.max(0, (f - 0.15) * 2.4)));
+      const fade = f > 0.85 ? 1 - (f - 0.85) / 0.15 : 1;
+
+      c.save(); c.globalAlpha = fade;
+
+      // Clean Title Header
+      c.textAlign = "center"; c.textBaseline = "alphabetic";
+      c.fillStyle = theme.text; c.font = "800 46px system-ui, sans-serif";
+      c.fillText(state.data.title || "HEAD-TO-HEAD COMPARISON", VW / 2, 108);
+      c.fillStyle = theme.muted; c.font = "500 23px system-ui, sans-serif";
+      c.fillText(`${(state.data.stats || []).length} Rounds • Direct Stat Breakdown`, VW / 2, 148);
+
+      // Left Card Slide-In
+      const lx = 500 - (1 - slide) * 200;
+      c.shadowColor = theme.shadowFocus; c.shadowBlur = 26; c.shadowOffsetY = 10;
+      rrect(c, lx - 270, 250, 540, 530, 28);
+      c.fillStyle = theme.cardBg; c.fill();
+      c.shadowBlur = 0; c.shadowOffsetY = 0;
+
+      c.save();
+      rrect(c, lx - 270, 250, 540, 530, 28); c.clip();
+      c.fillStyle = theme.left1; c.fillRect(lx - 270, 250, 540, 7);
+      c.restore();
+      rrect(c, lx - 270, 250, 540, 530, 28);
+      c.lineWidth = 1.5; c.strokeStyle = theme.cardBorder; c.stroke();
+
+      drawAvatar(c, state.leftImg, state.data.left?.name, lx, 445, 132, theme.left1, theme.left2, theme, true);
+      c.fillStyle = theme.text; c.font = "800 42px system-ui, sans-serif";
+      c.fillText(String(state.data.left?.name || "Left").slice(0, 18), lx, 650);
+      c.fillStyle = theme.left1; c.font = "600 22px system-ui, sans-serif";
+      c.fillText(String(state.data.left?.subtext || ""), lx, 694);
+
+      // Right Card Slide-In
+      const rx = (VW - 500) + (1 - slide) * 200;
+      c.shadowColor = theme.shadowFocus; c.shadowBlur = 26; c.shadowOffsetY = 10;
+      rrect(c, rx - 270, 250, 540, 530, 28);
+      c.fillStyle = theme.cardBg; c.fill();
+      c.shadowBlur = 0; c.shadowOffsetY = 0;
+
+      c.save();
+      rrect(c, rx - 270, 250, 540, 530, 28); c.clip();
+      c.fillStyle = theme.right1; c.fillRect(rx - 270, 250, 540, 7);
+      c.restore();
+      rrect(c, rx - 270, 250, 540, 530, 28);
+      c.lineWidth = 1.5; c.strokeStyle = theme.cardBorder; c.stroke();
+
+      drawAvatar(c, state.rightImg, state.data.right?.name, rx, 445, 132, theme.right1, theme.right2, theme, true);
+      c.fillStyle = theme.text; c.font = "800 42px system-ui, sans-serif";
+      c.fillText(String(state.data.right?.name || "Right").slice(0, 18), rx, 650);
+      c.fillStyle = theme.right1; c.font = "600 22px system-ui, sans-serif";
+      c.fillText(String(state.data.right?.subtext || ""), rx, 694);
+
+      // Center Clean VS Emblem
+      c.save();
+      c.translate(VW / 2, 515);
+      c.scale(vsScale, vsScale);
+      c.shadowColor = theme.shadowFocus; c.shadowBlur = 24; c.shadowOffsetY = 8;
+      c.beginPath(); c.arc(0, 0, 72, 0, Math.PI * 2);
+      c.fillStyle = theme.cardBg; c.fill();
+      c.shadowBlur = 0; c.shadowOffsetY = 0;
+      c.lineWidth = 3; c.strokeStyle = theme.cardBorder; c.stroke();
+      c.fillStyle = theme.text; c.font = "900 48px system-ui, sans-serif";
+      c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillText("VS", 0, 3);
+      c.restore();
+
+      // Clean Progress Bar
+      rrect(c, VW / 2 - 200, 848, 400, 8, 4);
+      c.fillStyle = theme.trackBg; c.fill();
+      rrect(c, VW / 2 - 200, 848, 400 * f, 8, 4);
+      c.fillStyle = theme.left1; c.fill();
+
+      c.restore();
+    }
+
+    function drawSpotlightRound(c, stat, idx, total, localFrac, theme, doSfx) {
+      const winner = getStatWinner(stat);
+      const fillP = easeOutCubic(Math.min(1, localFrac / 0.52));
+      const revealWinner = localFrac >= 0.55;
+      const winPop = revealWinner ? easeOutBack(Math.min(1, (localFrac - 0.55) / 0.22)) : 0;
+
+      if (doSfx) {
+        const kStart = `r_${idx}_start`;
+        const kWin = `r_${idx}_win`;
+        if (localFrac < 0.15 && state.lastSfxKey !== kStart) {
+          state.lastSfxKey = kStart; playBattleSfx("round");
+        } else if (revealWinner && state.lastSfxKey !== kWin) {
+          state.lastSfxKey = kWin; playBattleSfx("point");
+        }
+      }
+
+      // Clean Round Pill
+      const pillW = 360;
+      rrect(c, VW / 2 - pillW / 2, 278, pillW, 42, 21);
+      c.fillStyle = theme.cardBg; c.fill();
+      c.lineWidth = 1.5; c.strokeStyle = theme.cardBorder; c.stroke();
+
+      c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillStyle = theme.muted; c.font = "700 18px system-ui, sans-serif";
+      c.fillText(`ROUND ${idx + 1} OF ${total}${stat.lowerWins ? "  •  LOWER WINS" : ""}`, VW / 2, 300);
+
+      // Stat Title
+      c.textBaseline = "alphabetic";
+      c.fillStyle = theme.text; c.font = "800 50px system-ui, sans-serif";
+      c.fillText(String(stat.label || "Stat").slice(0, 42), VW / 2, 390);
+
+      // Main Soft Elevated Comparison Card
+      const boxY = 436, boxH = 360;
+      c.save();
+      c.shadowColor = theme.shadow; c.shadowBlur = 22; c.shadowOffsetY = 6;
+      rrect(c, 95, boxY, VW - 190, boxH, 26);
+      c.fillStyle = theme.cardBg; c.fill();
+      c.shadowBlur = 0; c.shadowOffsetY = 0;
+      c.lineWidth = 1.5; c.strokeStyle = theme.cardBorder; c.stroke();
+      c.restore();
+
+      const halfW = (VW - 250) / 2;
+      const leftX = 120, rightX = VW / 2 + 12;
+
+      // Left Inner Panel
+      rrect(c, leftX, boxY + 24, halfW - 12, boxH - 48, 20);
+      c.fillStyle = (revealWinner && winner === "left") ? theme.leftSoft : theme.panelIdle;
+      c.fill();
+      c.lineWidth = (revealWinner && winner === "left") ? 2.5 : 1;
+      c.strokeStyle = (revealWinner && winner === "left") ? theme.left1 : theme.cardBorder;
+      c.stroke();
+
+      // Right Inner Panel
+      rrect(c, rightX, boxY + 24, halfW - 12, boxH - 48, 20);
+      c.fillStyle = (revealWinner && winner === "right") ? theme.rightSoft : theme.panelIdle;
+      c.fill();
+      c.lineWidth = (revealWinner && winner === "right") ? 2.5 : 1;
+      c.strokeStyle = (revealWinner && winner === "right") ? theme.right1 : theme.cardBorder;
+      c.stroke();
+
+      // Opposing Clean Matte Bars
+      const lv = Math.max(0, Number(stat.leftVal) || 0);
+      const rv = Math.max(0, Number(stat.rightVal) || 0);
+      const maxV = Math.max(lv, rv, 1);
+      const maxBarW = halfW - 92;
+      const lBarW = Math.max(22, (lv / maxV) * maxBarW * fillP);
+      const rBarW = Math.max(22, (rv / maxV) * maxBarW * fillP);
+      const barY = boxY + 214, barH = 50;
+
+      // Left Bar
+      const leftSpine = leftX + halfW - 38;
+      rrect(c, leftSpine - maxBarW, barY, maxBarW, barH, 13);
+      c.fillStyle = theme.trackBg; c.fill();
+
+      const lg = c.createLinearGradient(leftSpine - lBarW, 0, leftSpine, 0);
+      lg.addColorStop(0, theme.left2); lg.addColorStop(1, theme.left1);
+      rrect(c, leftSpine - lBarW, barY, lBarW, barH, 13);
+      c.fillStyle = lg; c.fill();
+
+      // Right Bar
+      const rightSpine = rightX + 26;
+      rrect(c, rightSpine, barY, maxBarW, barH, 13);
+      c.fillStyle = theme.trackBg; c.fill();
+
+      const rg = c.createLinearGradient(rightSpine, 0, rightSpine + rBarW, 0);
+      rg.addColorStop(0, theme.right1); rg.addColorStop(1, theme.right2);
+      rrect(c, rightSpine, barY, rBarW, barH, 13);
+      c.fillStyle = rg; c.fill();
+
+      // Animated Value Numbers
+      const fmtAnim = (v, disp) => {
+        if (fillP >= 0.99 || !v) return disp || String(v);
+        const cur = v * fillP;
+        return cur >= 100 ? Math.round(cur).toLocaleString() : cur.toFixed(2);
+      };
+
+      c.textAlign = "center";
+      c.fillStyle = theme.left1; c.font = "800 66px system-ui, sans-serif";
+      c.fillText(fmtAnim(lv, stat.leftDisplay), leftX + (halfW - 12) / 2, boxY + 152);
+
+      c.fillStyle = theme.right1; c.font = "800 66px system-ui, sans-serif";
+      c.fillText(fmtAnim(rv, stat.rightDisplay), rightX + (halfW - 12) / 2, boxY + 152);
+
+      // Clean +1 POINT Pill Badge
+      if (revealWinner) {
+        c.save();
+        const badgeTxt = winner === "tie" ? "DRAW • 0 PTS" : "WINNER  +1 PT";
+        const bx = winner === "left" ? leftX + (halfW - 12) / 2 : winner === "right" ? rightX + (halfW - 12) / 2 : VW / 2;
+        const by = boxY + 62;
+        c.translate(bx, by);
+        c.scale(winPop, winPop);
+
+        const bw = 228, bh = 42;
+        rrect(c, -bw / 2, -bh / 2, bw, bh, 11);
+        c.fillStyle = winner === "left" ? theme.left1 : winner === "right" ? theme.right1 : theme.gold;
+        c.fill();
+        c.fillStyle = theme.badgeText; c.font = "800 18.5px system-ui, sans-serif";
+        c.textAlign = "center"; c.textBaseline = "middle";
+        c.fillText(badgeTxt, 0, 1);
+        c.restore();
+      }
+
+      // Bottom Editorial Verdict Bar
+      const noteW = 1520, noteH = 74, nx = (VW - noteW) / 2, ny = 838;
+      c.save();
+      c.shadowColor = theme.shadow; c.shadowBlur = 14; c.shadowOffsetY = 4;
+      rrect(c, nx, ny, noteW, noteH, 16);
+      c.fillStyle = theme.cardBg; c.fill();
+      c.shadowBlur = 0; c.shadowOffsetY = 0;
+
+      // Subtle left accent strip on note bar
+      c.save();
+      rrect(c, nx, ny, noteW, noteH, 16); c.clip();
+      c.fillStyle = revealWinner ? (winner === "left" ? theme.left1 : winner === "right" ? theme.right1 : theme.gold) : theme.cardBorder;
+      c.fillRect(nx, ny, 6, noteH);
+      c.restore();
+
+      rrect(c, nx, ny, noteW, noteH, 16);
+      c.lineWidth = 1.5; c.strokeStyle = theme.cardBorder; c.stroke();
+
+      c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillStyle = theme.text; c.font = "500 23px system-ui, sans-serif";
+      c.fillText(String(stat.note || `${state.data.left?.name} vs ${state.data.right?.name}`).slice(0, 95), VW / 2, ny + noteH / 2 + 1);
+      c.restore();
+    }
+
+    function drawBoardMode(c, stats, activeIdx, localFrac, theme, doSfx) {
+      const boardX = 90, boardY = 266, boardW = VW - 180, boardH = 720;
+      const rows = Math.max(1, stats.length);
+      const rowH = Math.min(104, boardH / rows);
+      const totalH = rowH * rows;
+      const startY = boardY + (boardH - totalH) / 2;
+
+      if (doSfx && activeIdx < stats.length) {
+        const kWin = `b_${activeIdx}_win`;
+        const kStart = `b_${activeIdx}_start`;
+        if (localFrac < 0.15 && state.lastSfxKey !== kStart) {
+          state.lastSfxKey = kStart; playBattleSfx("round");
+        } else if (localFrac >= 0.58 && state.lastSfxKey !== kWin) {
+          state.lastSfxKey = kWin; playBattleSfx("point");
+        }
+      }
+
+      const centerBoxW = 360;
+      const halfBarMax = (boardW - centerBoxW - 260) / 2;
+
+      for (let i = 0; i <= Math.min(activeIdx, stats.length - 1); i++) {
+        const st = stats[i];
+        const isCur = i === activeIdx;
+        const fillP = isCur ? easeOutCubic(Math.min(1, localFrac / 0.55)) : 1;
+        const showWin = !isCur || localFrac >= 0.58;
+        const winner = getStatWinner(st);
+
+        const y = startY + i * rowH;
+        const pad = 7;
+        const h = rowH - pad * 2;
+
+        // Clean Soft Card Row
+        c.save();
+        if (isCur) {
+          c.shadowColor = theme.shadowFocus; c.shadowBlur = 16; c.shadowOffsetY = 4;
+        }
+        rrect(c, boardX, y + pad, boardW, h, 14);
+        c.fillStyle = theme.cardBg; c.fill();
+        c.shadowBlur = 0; c.shadowOffsetY = 0;
+        c.lineWidth = isCur ? 2 : 1.2;
+        c.strokeStyle = isCur ? theme.left1 : theme.cardBorder; c.stroke();
+        c.restore();
+
+        // Center Stat Label
+        c.textAlign = "center"; c.textBaseline = "middle";
+        c.fillStyle = theme.text; c.font = `700 ${h > 70 ? 21 : 18.5}px system-ui, sans-serif`;
+        c.fillText(String(st.label || "").slice(0, 26), VW / 2, y + rowH / 2 + (st.lowerWins ? -8 : 1));
+        if (st.lowerWins) {
+          c.fillStyle = theme.gold; c.font = "700 12.5px system-ui, sans-serif";
+          c.fillText("LOWER WINS", VW / 2, y + rowH / 2 + 16);
+        }
+
+        const lv = Math.max(0, Number(st.leftVal) || 0);
+        const rv = Math.max(0, Number(st.rightVal) || 0);
+        const maxV = Math.max(lv, rv, 1);
+        const lw = Math.max(16, (lv / maxV) * halfBarMax * fillP);
+        const rw = Math.max(16, (rv / maxV) * halfBarMax * fillP);
+
+        const barH = Math.min(32, h * 0.45);
+        const barY = y + rowH / 2 - barH / 2;
+        const leftSpine = VW / 2 - centerBoxW / 2;
+        const rightSpine = VW / 2 + centerBoxW / 2;
+
+        // Left Bar
+        rrect(c, leftSpine - halfBarMax, barY, halfBarMax, barH, 9);
+        c.fillStyle = theme.trackBg; c.fill();
+        rrect(c, leftSpine - lw, barY, lw, barH, 9);
+        c.fillStyle = theme.left1; c.fill();
+
+        // Right Bar
+        rrect(c, rightSpine, barY, halfBarMax, barH, 9);
+        c.fillStyle = theme.trackBg; c.fill();
+        rrect(c, rightSpine, barY, rw, barH, 9);
+        c.fillStyle = theme.right1; c.fill();
+
+        // Value Texts
+        c.font = `800 ${h > 70 ? 23 : 20}px system-ui, sans-serif`;
+        c.textAlign = "right";
+        c.fillStyle = (showWin && winner === "left") ? theme.left1 : theme.text;
+        c.fillText(`${showWin && winner === "left" ? "★ " : ""}${st.leftDisplay || lv}`, leftSpine - halfBarMax - 14, y + rowH / 2 + 1);
+
+        c.textAlign = "left";
+        c.fillStyle = (showWin && winner === "right") ? theme.right1 : theme.text;
+        c.fillText(`${st.rightDisplay || rv}${showWin && winner === "right" ? " ★" : ""}`, rightSpine + halfBarMax + 14, y + rowH / 2 + 1);
+      }
+    }
+
+    function drawFinaleScreen(c, finFrac, scores, theme, doSfx) {
+      if (doSfx && state.lastSfxKey !== "finale") {
+        state.lastSfxKey = "finale";
+        playBattleSfx("victory");
+      }
+
+      const pop = easeOutBack(Math.min(1, finFrac * 2.8));
+      const isLeft = scores.left > scores.right;
+      const isRight = scores.right > scores.left;
+      const isDraw = scores.left === scores.right;
+
+      const winName = isLeft ? state.data.left?.name : isRight ? state.data.right?.name : "IT'S A DRAW!";
+      const winSub = isLeft ? state.data.left?.subtext : isRight ? state.data.right?.subtext : "Deadlocked Across Every Round";
+      const winImg = isLeft ? state.leftImg : isRight ? state.rightImg : null;
+      const col1 = isLeft ? theme.left1 : isRight ? theme.right1 : theme.gold;
+      const col2 = isLeft ? theme.left2 : isRight ? theme.right2 : theme.gold;
+
+      c.save();
+      const cw = 940, ch = 620;
+      c.translate(VW / 2, 590);
+      c.scale(0.88 + 0.12 * pop, 0.88 + 0.12 * pop);
+
+      c.shadowColor = theme.shadowFocus; c.shadowBlur = 34; c.shadowOffsetY = 12;
+      rrect(c, -cw / 2, -ch / 2, cw, ch, 30);
+      c.fillStyle = theme.cardBg; c.fill();
+      c.shadowBlur = 0; c.shadowOffsetY = 0;
+
+      // Top Clean Accent Strip
+      c.save();
+      rrect(c, -cw / 2, -ch / 2, cw, ch, 30); c.clip();
+      c.fillStyle = col1; c.fillRect(-cw / 2, -ch / 2, cw, 8);
+      c.restore();
+
+      rrect(c, -cw / 2, -ch / 2, cw, ch, 30);
+      c.lineWidth = 2; c.strokeStyle = col1; c.stroke();
+
+      // Winner Label Pill
+      rrect(c, -170, -ch / 2 + 30, 340, 44, 22);
+      c.fillStyle = theme.goldSoft; c.fill();
+      c.lineWidth = 1.5; c.strokeStyle = theme.gold; c.stroke();
+      c.fillStyle = theme.gold; c.font = "800 20px system-ui, sans-serif";
+      c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillText(isDraw ? "FINAL RESULT" : "👑 OVERALL WINNER", 0, -ch / 2 + 53);
+
+      // Winner Avatar
+      if (!isDraw) {
+        drawAvatar(c, winImg, winName, 0, -54, 122, col1, col2, theme, true);
+      } else {
+        drawAvatar(c, state.leftImg, state.data.left?.name, -108, -54, 98, theme.left1, theme.left2, theme, true);
+        drawAvatar(c, state.rightImg, state.data.right?.name, 108, -54, 98, theme.right1, theme.right2, theme, true);
+      }
+
+      c.textBaseline = "alphabetic";
+      c.fillStyle = theme.text; c.font = "800 54px system-ui, sans-serif";
+      c.fillText(String(winName || "").slice(0, 24), 0, 142);
+
+      c.fillStyle = theme.muted; c.font = "500 23px system-ui, sans-serif";
+      c.fillText(String(winSub || ""), 0, 182);
+
+      // Clean Final Score Chip
+      rrect(c, -260, 208, 520, 72, 16);
+      c.fillStyle = theme.panelIdle; c.fill();
+      c.lineWidth = 1.5; c.strokeStyle = theme.cardBorder; c.stroke();
+
+      c.textAlign = "center"; c.textBaseline = "middle";
+      c.font = "800 38px system-ui, sans-serif";
+      c.fillStyle = theme.left1; c.fillText(`${scores.left}`, -105, 246);
+      c.fillStyle = theme.muted; c.fillText("—", 0, 244);
+      c.fillStyle = theme.right1; c.fillText(`${scores.right}`, 105, 246);
+
+      c.restore();
+    }
+
+    function render(targetCtx, w, h, t, doSfx = false) {
+      targetCtx.setTransform(w / VW, 0, 0, h / VH, 0, 0);
+      const theme = THEMES[state.theme] || THEMES.editorial;
+      drawBackground(targetCtx, t, theme);
+
+      const stats = state.data.stats || [];
+      const intro = state.intro ? INTRO_SEC : 0;
+      const roundsEnd = intro + stats.length * state.roundSec;
+
+      if (state.intro && t < intro) {
+        drawIntroScreen(targetCtx, t, theme);
+      } else if (state.finale && t >= roundsEnd) {
+        const finalScores = computeScoresUpTo(stats.length);
+        drawMatchupHeader(targetCtx, finalScores, theme);
+        const finFrac = Math.min(1, (t - roundsEnd) / FINALE_SEC);
+        drawFinaleScreen(targetCtx, finFrac, finalScores, theme, doSfx);
+      } else if (stats.length) {
+        const roundT = Math.max(0, t - intro);
+        const idx = Math.min(stats.length - 1, Math.floor(roundT / state.roundSec));
+        const localFrac = Math.min(1, (roundT - idx * state.roundSec) / state.roundSec);
+
+        const completed = idx + (localFrac >= 0.55 ? 1 : 0);
+        const scores = computeScoresUpTo(completed);
+        drawMatchupHeader(targetCtx, scores, theme);
+
+        if (state.mode === "board") {
+          drawBoardMode(targetCtx, stats, idx, localFrac, theme, doSfx);
+        } else {
+          drawSpotlightRound(targetCtx, stats[idx], idx, stats.length, localFrac, theme, doSfx);
+        }
+      }
+
+      // Source Credit & Bottom Progress Line
+      if (state.data.source) {
+        targetCtx.textAlign = "right"; targetCtx.textBaseline = "alphabetic";
+        targetCtx.fillStyle = theme.muted; targetCtx.font = "500 17px system-ui, sans-serif";
+        targetCtx.fillText(state.data.source, VW - 28, VH - 18);
+      }
+      const p = Math.min(1, Math.max(0, t / (state.totalDur || 1)));
+      targetCtx.fillStyle = theme.trackBg;
+      targetCtx.fillRect(0, VH - 6, VW, 6);
+      const pg = targetCtx.createLinearGradient(0, 0, VW, 0);
+      pg.addColorStop(0, theme.left1); pg.addColorStop(1, theme.right1);
+      targetCtx.fillStyle = pg;
+      targetCtx.fillRect(0, VH - 6, VW * p, 6);
+    }
+
+    // --- Playback ---
+    function updateBar() {
+      $("slider").value = Math.round((state.elapsed / (state.totalDur || 1)) * 1000);
+      $("timeLabel").textContent = `${fmtTime(state.elapsed)} / ${fmtTime(state.totalDur)}`;
+    }
+
+    function resetPlayback() {
+      state.playing = false;
+      state.elapsed = 0;
+      state.lastSfxKey = "";
+      $("btnPlay").textContent = "▶ Play Battle";
+      updateBar();
+      render(ctx, canvas.width, canvas.height, 0, false);
+    }
+
+    function loop(now) {
+      if (!state.playing) return;
+      const dt = Math.min(0.05, Math.max(0.001, (now - state.lastWall) / 1000));
+      state.lastWall = now;
+      state.elapsed += dt;
+      if (state.elapsed >= state.totalDur) {
+        state.elapsed = state.totalDur;
+        render(ctx, canvas.width, canvas.height, state.elapsed, false);
+        updateBar();
+        state.playing = false;
+        $("btnPlay").textContent = "▶ Play Battle";
+        return;
+      }
+      render(ctx, canvas.width, canvas.height, state.elapsed, true);
+      updateBar();
+      requestAnimationFrame(loop);
+    }
+
+    // --- Direct Video & PNG Export ---
+    function downloadBlob(blob, name) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+
+    async function exportVideo() {
+      if (state.exporting || !(state.data.stats || []).length) return;
+      state.playing = false; state.exporting = true; state.cancel = false; state.lastSfxKey = "";
+
+      const res = Number($("selRes").value), fps = Number($("selFps").value);
+      const outW = res === 1080 ? 1920 : 1280, outH = res === 1080 ? 1080 : 720;
+      canvas.width = outW; canvas.height = outH;
+
+      $("progBox").classList.remove("hidden");
+      $("progFill").style.width = "0%";
+      $("progTxt").textContent = `Recording Battle ${outW}×${outH} @ ${fps}fps... Tab khula rakhein.`;
+      $("btnExportVid").disabled = true; $("btnStop").disabled = false;
+
+      ensureAudio(true);
+      const vStream = canvas.captureStream(fps);
+      const tracks = [...vStream.getVideoTracks()];
+      if (state.sfx && state.audioDest) tracks.push(...state.audioDest.stream.getAudioTracks());
+      const stream = new MediaStream(tracks);
+
+      const mimes = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm"];
+      const mimeType = mimes.find(m => MediaRecorder.isTypeSupported(m)) || "";
+      const chunks = [];
+      const rec = new MediaRecorder(stream, {
+        mimeType: mimeType || undefined,
+        videoBitsPerSecond: res === 1080 ? 8_000_000 : 4_500_000
+      });
+      rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+      const done = new Promise(r => rec.onstop = r);
+
+      rec.start(250);
+      const t0 = performance.now();
+
+      await new Promise(resolve => {
+        function step(now) {
+          if (state.cancel) return resolve();
+          const t = (now - t0) / 1000;
+          const pct = Math.min(100, Math.round((t / state.totalDur) * 100));
+          $("progFill").style.width = pct + "%";
+          $("progTxt").textContent = `Exporting Battle: ${pct}% (${fmtTime(t)} / ${fmtTime(state.totalDur)})`;
+          render(ctx, outW, outH, Math.min(t, state.totalDur), true);
+          state.elapsed = Math.min(t, state.totalDur);
+          updateBar();
+          if (t >= state.totalDur) return resolve();
+          requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      });
+
+      if (rec.state !== "inactive") rec.stop();
+      await done;
+
+      if (!state.cancel && chunks.length) {
+        const ext = mimeType.includes("mp4") ? "mp4" : "webm";
+        const blob = new Blob(chunks, { type: mimeType || "video/webm" });
+        const slug = `${state.data.left?.name || "left"}_vs_${state.data.right?.name || "right"}`.replace(/[^a-z0-9]+/gi, "_").toLowerCase();
+        downloadBlob(blob, `${slug}_${res}p.${ext}`);
+        $("progTxt").textContent = `Saved! ${slug}_${res}p.${ext} (${(blob.size / 1048576).toFixed(1)} MB)`;
+      } else {
+        $("progTxt").textContent = "Export cancelled.";
+      }
+
+      canvas.width = 1280; canvas.height = 720;
+      state.exporting = false;
+      $("btnExportVid").disabled = false; $("btnStop").disabled = true;
+      render(ctx, canvas.width, canvas.height, state.elapsed, false);
+    }
+
+    function saveSnapshot() {
+      const off = document.createElement("canvas");
+      off.width = 1920; off.height = 1080;
+      render(off.getContext("2d"), 1920, 1080, state.elapsed, false);
+      off.toBlob(blob => downloadBlob(blob, `versus_frame_${Math.round(state.elapsed)}s.png`), "image/png");
+    }
+
+    // --- Event Listeners ---
+    document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(x => x.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(x => x.classList.remove("active"));
+      b.classList.add("active"); $("tab-" + b.dataset.tab).classList.add("active");
+    }));
+
+    $("btnPlay").addEventListener("click", () => {
+      if (state.exporting) return;
+      if (state.playing) { state.playing = false; $("btnPlay").textContent = "▶ Play Battle"; }
+      else {
+        ensureAudio(false);
+        if (state.elapsed >= state.totalDur - 0.05) { state.elapsed = 0; state.lastSfxKey = ""; }
+        state.playing = true; state.lastWall = performance.now();
+        $("btnPlay").textContent = "⏸ Pause";
+        requestAnimationFrame(loop);
+      }
+    });
+    $("btnReset").addEventListener("click", () => { if (!state.exporting) resetPlayback(); });
+    $("slider").addEventListener("input", e => {
+      if (state.exporting) return;
+      state.elapsed = (Number(e.target.value) / 1000) * state.totalDur;
+      updateBar();
+      render(ctx, canvas.width, canvas.height, state.elapsed, false);
+    });
+
+    const liveRedraw = () => {
+      state.data.title = $("inpTitle").value;
+      state.data.subtitle = $("inpSubtitle").value;
+      state.data.source = $("inpSource").value;
+      state.theme = $("selTheme").value;
+      state.data.theme = state.theme;
+      state.mode = $("selMode").value;
+      $("txtJson").value = JSON.stringify(state.data, null, 2);
+      if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
+    };
+    ["inpTitle", "inpSubtitle", "inpSource", "selTheme", "selMode"].forEach(id => {
+      $(id).addEventListener("input", liveRedraw); $(id).addEventListener("change", liveRedraw);
+    });
+
+    $("inpRoundSec").addEventListener("input", e => {
+      state.roundSec = Number(e.target.value);
+      $("valRoundSec").textContent = state.roundSec.toFixed(1) + " sec";
+      recalcDuration(); updateBar();
+    });
+    $("chkScore").addEventListener("change", e => { state.showScore = e.target.checked; if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false); });
+    $("chkIntro").addEventListener("change", e => { state.intro = e.target.checked; recalcDuration(); resetPlayback(); });
+    $("chkFinale").addEventListener("change", e => { state.finale = e.target.checked; recalcDuration(); updateBar(); });
+    $("chkSfx").addEventListener("change", e => { state.sfx = e.target.checked; });
+
+    $("btnPreset").addEventListener("click", () => {
+      const p = $("selPreset").value;
+      if (p === "countries") state.data = buildCountriesPreset();
+      else if (p === "titans") state.data = buildTitansPreset();
+      else state.data = buildMoviesPreset();
+      syncUI();
+    });
+
+    const loadSinglePhoto = (inputEl, side, statusEl) => {
+      inputEl.addEventListener("change", e => {
+        const file = e.target.files?.[0]; if (!file) return;
+        const img = new Image();
+        img.onload = () => {
+          if (side === "left") state.leftImg = img; else state.rightImg = img;
+          statusEl.textContent = file.name.slice(0, 20);
+          if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
+        };
+        img.src = URL.createObjectURL(file);
+      });
+    };
+    loadSinglePhoto($("inpLeftImg"), "left", $("leftImgStatus"));
+    loadSinglePhoto($("inpRightImg"), "right", $("rightImgStatus"));
+
+    $("btnClearImgs").addEventListener("click", () => {
+      state.leftImg = null; state.rightImg = null;
+      $("inpLeftImg").value = ""; $("inpRightImg").value = "";
+      $("leftImgStatus").textContent = "Default emblem";
+      $("rightImgStatus").textContent = "Default emblem";
+      if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
+    });
+
+    $("btnCsv").addEventListener("click", () => {
+      const lines = $("txtCsv").value.trim().split(/\r?\n/).filter(Boolean);
+      const stats = [];
+      for (const line of lines) {
+        const c = line.split(line.includes("\t") ? "\t" : ",").map(s => s.trim().replace(/^"|"$/g, ""));
+        if (!c[0] || c[0].toLowerCase().startsWith("stat")) continue;
+        const lv = Number(String(c[1] || "0").replace(/[^0-9.-]/g, "")) || 0;
+        const rv = Number(String(c[3] || "0").replace(/[^0-9.-]/g, "")) || 0;
+        const low = /^(yes|true|1|lower)$/i.test(c[5] || "");
+        stats.push({
+          label: c[0], leftVal: lv, leftDisplay: c[2] || String(lv),
+          rightVal: rv, rightDisplay: c[4] || String(rv),
+          lowerWins: low, note: c[6] || ""
+        });
+      }
+      if (!stats.length) return alert("Valid rows nahi mile! Format check karein.");
+      state.data.stats = stats;
+      syncUI(); alert(stats.length + " battle rounds loaded!");
+    });
+
+    $("btnApplyJson").addEventListener("click", () => {
+      try {
+        const obj = JSON.parse($("txtJson").value);
+        if (!Array.isArray(obj.stats)) throw new Error("'stats' array missing");
+        state.data = obj; syncUI();
+      } catch (err) { alert("JSON Error: " + err.message); }
+    });
+    $("btnSaveJson").addEventListener("click", () => downloadBlob(new Blob([JSON.stringify(state.data, null, 2)], { type: "application/json" }), "versus_battle_data.json"));
+    $("inpJsonFile").addEventListener("change", async e => {
+      const f = e.target.files?.[0]; if (!f) return;
+      try { state.data = JSON.parse(await f.text()); syncUI(); } catch (err) { alert("JSON Error: " + err.message); }
+    });
+
+    $("btnExportVid").addEventListener("click", exportVideo);
+    $("btnStop").addEventListener("click", () => { state.cancel = true; });
+    $("btnSnap").addEventListener("click", saveSnapshot);
+
+    syncUI();
+  </script>
+</body>
+</html>

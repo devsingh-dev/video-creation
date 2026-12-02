@@ -1,0 +1,1607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Format 5 PRO: Cinematic Blurred-Backdrop Timeline Studio</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #f4f7fb;
+      --panel: #ffffff;
+      --surface-2: #f1f5f9;
+      --card: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --success: #059669;
+      --danger: #dc2626;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+    }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+    }
+    .shell { display: grid; grid-template-columns: 1fr 395px; height: 100vh; }
+
+    /* Left Preview Stage */
+    .stage { display: flex; flex-direction: column; padding: 16px 20px; gap: 12px; min-width: 0; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+    .brand h1 { font-size: 16.5px; font-weight: 800; letter-spacing: -0.2px; }
+    .brand span {
+      font-size: 11px; background: #dbeafe; color: #1d4ed8;
+      padding: 3px 8px; border-radius: 999px; margin-left: 6px; font-weight: 700;
+    }
+    .badge {
+      font-size: 12px; color: var(--muted); background: var(--panel);
+      border: 1px solid var(--border); padding: 5px 13px; border-radius: 999px; font-weight: 600;
+    }
+
+    .canvas-box {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      background: #e9eef5; border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px; min-height: 0; overflow: hidden;
+    }
+    canvas {
+      max-width: 100%; max-height: 100%; aspect-ratio: 16 / 9;
+      border-radius: 10px; background: #ffffff;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.10);
+    }
+
+    .transport {
+      display: flex; align-items: center; gap: 10px; background: var(--panel);
+      border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px;
+      box-shadow: var(--shadow);
+    }
+    #slider { flex: 1; accent-color: var(--accent); cursor: pointer; }
+    .time { font-family: ui-monospace, monospace; font-size: 12px; color: var(--muted); min-width: 96px; text-align: right; font-weight: 600; }
+
+    /* Right Sidebar */
+    .sidebar {
+      background: var(--panel); border-left: 1px solid var(--border);
+      display: flex; flex-direction: column; height: 100vh;
+    }
+    .tabs {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      border-bottom: 1px solid var(--border); background: var(--card);
+    }
+    .tab-btn {
+      background: transparent; color: var(--muted); border: none; padding: 13px 4px;
+      font-size: 12.5px; font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent;
+      transition: 0.15s;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); background: var(--panel); }
+
+    .panel { display: none; flex: 1; overflow-y: auto; padding: 15px; flex-direction: column; gap: 12px; }
+    .panel.active { display: flex; }
+
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label, .box > label { font-size: 12px; font-weight: 700; color: #334155; }
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%; background: #ffffff; color: var(--text); border: 1px solid var(--border-strong);
+      border-radius: 8px; padding: 8px 10px; font-size: 12.5px; font-family: inherit;
+    }
+    textarea { font-family: ui-monospace, Consolas, monospace; font-size: 11px; resize: vertical; line-height: 1.45; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+    input[type="file"] { font-size: 11.5px; color: var(--muted); margin-top: 6px; width: 100%; }
+
+    .box { background: var(--card); border: 1px solid var(--border); border-radius: 11px; padding: 12px; }
+    .hint { font-size: 11.5px; color: var(--muted); margin-top: 4px; line-height: 1.45; }
+    .hint code { background: #e2e8f0; padding: 1px 5px; border-radius: 4px; color: #1e293b; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    .inline { display: flex; gap: 8px; align-items: center; }
+    .batch-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+    .mt { margin-top: 8px; }
+    .stat { font-size: 11.5px; color: var(--success); font-weight: 600; flex: 1; }
+
+    .toggles {
+      display: flex; flex-direction: column; gap: 9px;
+      background: var(--card); border: 1px solid var(--border); padding: 12px; border-radius: 11px;
+    }
+    .chk { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #334155; cursor: pointer; }
+    .chk input { width: 15px; height: 15px; accent-color: var(--accent); }
+
+    .btn {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border-strong);
+      border-radius: 8px; padding: 8px 12px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; text-align: center; transition: 0.15s;
+    }
+    .btn:hover:not(:disabled) { background: #e2e8f0; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .btn.primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn.success { background: var(--success); border-color: var(--success); color: #ffffff; }
+    .btn.success:hover:not(:disabled) { background: #047857; }
+    .btn.danger { background: #fef2f2; border-color: #fecaca; color: var(--danger); }
+    .btn.danger:hover:not(:disabled) { background: #fee2e2; }
+    .btn.sm { padding: 6px 8px; font-size: 11.5px; }
+    .btn.full { width: 100%; }
+
+    /* Per-Card Photo Manager List */
+    .photo-list {
+      display: flex; flex-direction: column; gap: 8px;
+      max-height: 410px; overflow-y: auto; padding-right: 2px;
+    }
+    .photo-item {
+      display: grid; grid-template-columns: 56px 1fr auto; gap: 10px; align-items: center;
+      background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 7px 9px;
+      cursor: pointer; transition: border-color 0.15s;
+    }
+    .photo-item:hover { border-color: var(--accent); }
+    .photo-thumb {
+      width: 56px; height: 42px; border-radius: 7px; background: var(--surface-2);
+      border: 1px solid var(--border); object-fit: cover; display: grid; place-items: center;
+      font-size: 11px; font-weight: 700; color: var(--muted); overflow: hidden;
+    }
+    .photo-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .photo-meta { min-width: 0; }
+    .photo-meta strong { display: block; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .photo-meta span { font-size: 11px; color: var(--muted); }
+    .photo-actions { display: flex; gap: 4px; align-items: center; }
+
+    .prog-box { background: var(--card); border: 1px solid var(--border); border-radius: 11px; padding: 12px; }
+    .prog-box.hidden { display: none; }
+    .track { height: 8px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+    .fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.15s; }
+    .prog-txt { font-size: 11.5px; color: var(--muted); margin-top: 7px; font-weight: 600; }
+
+    @media (max-width: 980px) {
+      body { height: auto; overflow: auto; }
+      .shell { grid-template-columns: 1fr; height: auto; }
+      .sidebar { height: auto; border-left: none; border-top: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <main class="stage">
+      <div class="topbar">
+        <div class="brand">
+          <span class="dot"></span>
+          <h1>Timeline Backdrop Studio <span>FORMAT 5 • PRO</span></h1>
+        </div>
+        <div id="statusBadge" class="badge">Ready</div>
+      </div>
+      <div class="canvas-box">
+        <canvas id="stageCanvas" width="1280" height="720"></canvas>
+      </div>
+      <div class="transport">
+        <button id="btnPlay" class="btn primary">▶ Play Timeline</button>
+        <button id="btnReset" class="btn">⏮ Reset</button>
+        <input id="slider" type="range" min="0" max="1000" value="0" />
+        <span id="timeLabel" class="time">00:00 / 00:00</span>
+      </div>
+    </main>
+
+    <aside class="sidebar">
+      <nav class="tabs">
+        <button class="tab-btn active" data-tab="design">Design</button>
+        <button class="tab-btn" data-tab="photos">Photos</button>
+        <button class="tab-btn" data-tab="data">Data</button>
+        <button class="tab-btn" data-tab="export">Export</button>
+      </nav>
+
+      <!-- TAB 1: DESIGN -->
+      <section id="tab-design" class="panel active">
+        <div class="field">
+          <label>Timeline Title</label>
+          <input id="inpTitle" type="text" />
+        </div>
+        <div class="field">
+          <label>Subtitle</label>
+          <input id="inpSubtitle" type="text" />
+        </div>
+        <div class="field">
+          <label>Source Credit</label>
+          <input id="inpSource" type="text" />
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label>Eye-Friendly Theme</label>
+            <select id="selTheme">
+              <option value="editorial" selected>Clean White & Soft Blue</option>
+              <option value="sage">Soft Sage Green</option>
+              <option value="sky">Calm Sky & Mist Blue</option>
+              <option value="paper">Warm Cream Paper</option>
+              <option value="slate">Soft Matte Dark</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Card Style</label>
+            <select id="selLayout">
+              <option value="hero" selected>Large Hero Photo (Best)</option>
+              <option value="alt">Alternating Up & Down</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Blurred Backdrop Controls -->
+        <div class="box">
+          <label>Blurred Background Photo Settings</label>
+          <label class="chk mt"><input id="chkBlurBg" type="checkbox" checked /><span>Show Active Card's Photo Blurred in Background</span></label>
+          <label class="chk mt"><input id="chkKenBurns" type="checkbox" checked /><span>Subtle Slow Zoom on Blurred Backdrop</span></label>
+          <div class="field mt">
+            <label>Blur Strength: <strong id="valBlur">20 px</strong></label>
+            <input id="inpBlur" type="range" min="4" max="40" step="2" value="20" />
+          </div>
+          <div class="field mt">
+            <label>Soft Readability Tint (Eye Comfort): <strong id="valVeil">58%</strong></label>
+            <input id="inpVeil" type="range" min="20" max="85" step="2" value="58" />
+          </div>
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label>Camera Motion</label>
+            <select id="selMotion">
+              <option value="dwell" selected>Smooth Pause to Read</option>
+              <option value="glide">Continuous Glide</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Time/Card: <strong id="valPace">3.4s</strong></label>
+            <input id="inpPace" type="range" min="1.6" max="6.0" step="0.2" value="3.4" />
+          </div>
+        </div>
+
+        <div class="toggles">
+          <label class="chk"><input id="chkBeam" type="checkbox" checked /><span>Smooth Progress Line & Active Ring</span></label>
+          <label class="chk"><input id="chkWatermark" type="checkbox" checked /><span>Soft Year Watermark</span></label>
+          <label class="chk"><input id="chkIntro" type="checkbox" checked /><span>3-Sec Clean Intro Screen</span></label>
+          <label class="chk"><input id="chkSfx" type="checkbox" checked /><span>Soft Audio SFX (Gentle Tick + Chime)</span></label>
+        </div>
+      </section>
+
+      <!-- TAB 2: PER-CARD & BULK PHOTOS -->
+      <section id="tab-photos" class="panel">
+        <div class="box">
+          <label>Option A: Bulk Upload (1 Click Mein Sab Photos)</label>
+          <p class="hint">Files ka naam <code>1.jpg</code>, <code>2.jpg</code>... ya year <code>1969.jpg</code> rakh kar ek saath select karein.</p>
+          <input id="inpBulkImages" type="file" accept="image/*" multiple />
+          <div class="inline mt">
+            <span id="imgStatus" class="stat">0 photos attached</span>
+            <button id="btnClearAllImg" class="btn sm danger">Clear All</button>
+          </div>
+        </div>
+
+        <div class="box" style="flex:1; display:flex; flex-direction:column;">
+          <label>Option B: Har Card Mein Alag Image Daalein</label>
+          <p class="hint" style="margin-bottom:10px;">Kisi bhi card par click karke us par jump karein aur <strong>+ Photo</strong> se uski image chunein — background automatically blur ho jayega.</p>
+          <div id="photoList" class="photo-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: DATA -->
+      <section id="tab-data" class="panel">
+        <div class="box">
+          <label>Ready-Made Presets</label>
+          <div class="inline mt">
+            <select id="selPreset">
+              <option value="inventions">Greatest Human Inventions (3500 BCE–2026)</option>
+              <option value="ai">Evolution of AI (1950–2026)</option>
+              <option value="space">History of Space Exploration (1957–2026)</option>
+            </select>
+            <button id="btnPreset" class="btn">Load</button>
+          </div>
+        </div>
+
+        <div class="box">
+          <label>Excel / Google Sheets Paste</label>
+          <p class="hint">Columns: <code>year, name, era, stat, image, fact</code></p>
+          <textarea id="txtCsv" rows="3" placeholder="1969&#9;Apollo 11&#9;Space Age&#9;Moon Landing&#9;1969.jpg&#9;First humans walked on the Moon."></textarea>
+          <button id="btnCsv" class="btn full mt">Load Sheet Milestones</button>
+        </div>
+
+        <div class="box">
+          <label>Timeline JSON Editor</label>
+          <textarea id="txtJson" rows="9" spellcheck="false"></textarea>
+          <div class="row3 mt">
+            <button id="btnApplyJson" class="btn primary sm">Apply JSON</button>
+            <button id="btnSaveJson" class="btn sm">Save .json</button>
+            <label class="btn sm" style="display:flex;align-items:center;justify-content:center;">
+              Open .json
+              <input id="inpJsonFile" type="file" accept=".json" hidden />
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: EXPORT -->
+      <section id="tab-export" class="panel">
+        <div class="box">
+          <label>Batch Export Range (100 Events Safe)</label>
+          <p class="hint">Lambi timeline ko 25-25 ke parts mein smooth export karein.</p>
+          <div class="row2 mt">
+            <div class="field"><label>From Event #</label><input id="inpFrom" type="number" min="1" value="1" /></div>
+            <div class="field"><label>To Event #</label><input id="inpTo" type="number" min="1" value="12" /></div>
+          </div>
+          <div class="batch-grid mt">
+            <button class="btn sm batch-btn" data-all="1">All</button>
+            <button class="btn sm batch-btn" data-f="1" data-t="25">1-25</button>
+            <button class="btn sm batch-btn" data-f="26" data-t="50">26-50</button>
+            <button class="btn sm batch-btn" data-f="51" data-t="75">51-75</button>
+            <button class="btn sm batch-btn" data-f="76" data-t="100">76-100</button>
+          </div>
+        </div>
+
+        <div class="box">
+          <label>Direct Video Export (No OBS Needed)</label>
+          <div class="row2 mt">
+            <div class="field">
+              <label>Resolution</label>
+              <select id="selRes">
+                <option value="720" selected>720p (Fast / Safe)</option>
+                <option value="1080">1080p Full HD</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>FPS</label>
+              <select id="selFps">
+                <option value="30" selected>30 FPS</option>
+                <option value="60">60 FPS</option>
+              </select>
+            </div>
+          </div>
+          <div class="inline mt">
+            <button id="btnExportVid" class="btn primary full">🎬 Export Timeline Video</button>
+            <button id="btnStop" class="btn danger" disabled>Stop</button>
+          </div>
+        </div>
+
+        <div class="box">
+          <label>Instant Snapshot / Thumbnail PNG</label>
+          <p class="hint">Slider ko best blurred-backdrop frame par set karke 1080p PNG save karein.</p>
+          <button id="btnSnap" class="btn success full mt">📸 Save Current Frame (1920×1080 PNG)</button>
+        </div>
+
+        <div id="progBox" class="prog-box hidden">
+          <div class="track"><div id="progFill" class="fill"></div></div>
+          <p id="progTxt" class="prog-txt">Ready...</p>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <script>
+    // Soft, Minimalist, Zero-Neon Themes + Frosted Glass Readability Veils
+    const THEMES = {
+      editorial: {
+        bg1: "#f8fafc", bg2: "#eaf0f7", veilRgb: "248, 250, 252",
+        pattern: "rgba(15, 23, 42, 0.055)",
+        cardBg: "rgba(255, 255, 255, 0.96)", cardBorder: "#dbe3ee", descBg: "#f1f5f9",
+        thumbBg1: "#eff6ff", thumbBg2: "#dbeafe",
+        accent: "#2563eb", accent2: "#3b82f6", majorCol: "#0f766e",
+        activeBadgeText: "#ffffff", track: "rgba(15, 23, 42, 0.22)",
+        text: "#0f172a", muted: "#475569", watermark: "rgba(15, 23, 42, 0.06)",
+        shadow: "rgba(15, 23, 42, 0.14)", shadowFocus: "rgba(15, 23, 42, 0.22)", light: true
+      },
+      sage: {
+        bg1: "#f4faf6", bg2: "#e6f2ea", veilRgb: "244, 250, 246",
+        pattern: "rgba(21, 128, 61, 0.06)",
+        cardBg: "rgba(255, 255, 255, 0.96)", cardBorder: "#d2e5d9", descBg: "#eef7f1",
+        thumbBg1: "#ecfdf5", thumbBg2: "#d1fae5",
+        accent: "#15803d", accent2: "#0d9488", majorCol: "#0f766e",
+        activeBadgeText: "#ffffff", track: "rgba(21, 128, 61, 0.25)",
+        text: "#0f2419", muted: "#476656", watermark: "rgba(21, 128, 61, 0.06)",
+        shadow: "rgba(15, 36, 25, 0.13)", shadowFocus: "rgba(15, 36, 25, 0.22)", light: true
+      },
+      sky: {
+        bg1: "#f3f8fd", bg2: "#e4eef9", veilRgb: "243, 248, 253",
+        pattern: "rgba(2, 132, 199, 0.06)",
+        cardBg: "rgba(255, 255, 255, 0.96)", cardBorder: "#d0e1f2", descBg: "#edf5fc",
+        thumbBg1: "#e0f2fe", thumbBg2: "#bae6fd",
+        accent: "#0284c7", accent2: "#2563eb", majorCol: "#0369a1",
+        activeBadgeText: "#ffffff", track: "rgba(2, 132, 199, 0.25)",
+        text: "#0c1f33", muted: "#47627d", watermark: "rgba(2, 132, 199, 0.06)",
+        shadow: "rgba(12, 31, 51, 0.13)", shadowFocus: "rgba(12, 31, 51, 0.22)", light: true
+      },
+      paper: {
+        bg1: "#faf7f0", bg2: "#efe6d6", veilRgb: "250, 247, 240",
+        pattern: "rgba(120, 82, 42, 0.06)",
+        cardBg: "rgba(255, 253, 249, 0.96)", cardBorder: "#e2d6c3", descBg: "#f5efe4",
+        thumbBg1: "#f7efe0", thumbBg2: "#ebdcc3",
+        accent: "#9a6324", accent2: "#b47b38", majorCol: "#1e6049",
+        activeBadgeText: "#ffffff", track: "rgba(120, 82, 42, 0.26)",
+        text: "#292017", muted: "#685847", watermark: "rgba(120, 82, 42, 0.06)",
+        shadow: "rgba(41, 32, 23, 0.14)", shadowFocus: "rgba(41, 32, 23, 0.24)", light: true
+      },
+      slate: {
+        bg1: "#181d26", bg2: "#202734", veilRgb: "18, 23, 33",
+        pattern: "rgba(255, 255, 255, 0.045)",
+        cardBg: "rgba(37, 46, 61, 0.94)", cardBorder: "#3b4961", descBg: "rgba(24, 30, 42, 0.86)",
+        thumbBg1: "#2c3749", thumbBg2: "#212937",
+        accent: "#60a5fa", accent2: "#34d399", majorCol: "#34d399",
+        activeBadgeText: "#0f172a", track: "rgba(255, 255, 255, 0.22)",
+        text: "#edf2f7", muted: "#b0bdd0", watermark: "rgba(255, 255, 255, 0.055)",
+        shadow: "rgba(0, 0, 0, 0.35)", shadowFocus: "rgba(0, 0, 0, 0.55)", light: false
+      }
+    };
+
+    function buildInventionsPreset() {
+      return {
+        title: "Greatest Inventions That Changed Humanity",
+        subtitle: "5,500 Years of Human Breakthroughs (3500 BCE – 2026)",
+        source: "Source: Historical Archives & Science Milestones",
+        theme: "editorial",
+        items: [
+          { year: "3500 BCE", name: "The Wheel", era: "Bronze Age", stat: "Mesopotamia", image: "1.jpg", fact: "Started as a potter's wheel before transforming transport, trade, and early machinery." },
+          { year: "3200 BCE", name: "Writing Systems", era: "Ancient Era", stat: "Cuneiform & Hieroglyphs", image: "2.jpg", fact: "Allowed civilizations to record laws, trade, astronomy, and stories across generations." },
+          { year: "105 CE", name: "Papermaking", era: "Classical Era", stat: "Han Dynasty", image: "3.jpg", fact: "Cai Lun refined lightweight paper from plant fibers, replacing heavy clay and costly parchment." },
+          { year: "1440", name: "Printing Press", era: "Renaissance", stat: "Johannes Gutenberg", image: "4.jpg", fact: "Movable metal type made books affordable and triggered a massive global literacy explosion.", major: true },
+          { year: "1769", name: "Steam Engine", era: "Industrial Era", stat: "James Watt", image: "5.jpg", fact: "Powered factories, locomotives, and steamships, launching the Industrial Revolution." },
+          { year: "1879", name: "Electric Light Bulb", era: "Electric Age", stat: "Practical Grid Power", image: "6.jpg", fact: "Long-lasting incandescent lamps and power stations turned night into productive hours." },
+          { year: "1903", name: "Powered Flight", era: "Aviation Era", stat: "12 Seconds • Kitty Hawk", image: "7.jpg", fact: "The Wright brothers achieved controlled, powered airplane flight, shrinking the globe." },
+          { year: "1928", name: "Penicillin", era: "Medical Revolution", stat: "First Antibiotic", image: "8.jpg", fact: "Alexander Fleming's discovery saved hundreds of millions of lives from bacterial infections.", major: true },
+          { year: "1947", name: "The Transistor", era: "Silicon Age", stat: "Bell Labs", image: "9.jpg", fact: "Replaced bulky vacuum tubes and became the microscopic building block of every computer." },
+          { year: "1969", name: "ARPANET / Internet", era: "Digital Age", stat: "First Host Message", image: "10.jpg", fact: "Connected distant research computers, laying the foundation for today's global web." },
+          { year: "2007", name: "Modern Smartphone", era: "Mobile Era", stat: "Pocket Supercomputer", image: "11.jpg", fact: "Combined touch computing, internet, cameras, and GPS inside billions of pockets." },
+          { year: "2026", name: "Agentic AI Era", era: "Intelligence Age", stat: "Multimodal Reasoning", image: "12.jpg", fact: "AI systems collaborate across science, coding, medicine, and creative work worldwide.", major: true }
+        ]
+      };
+    }
+
+    function buildAiPreset() {
+      return {
+        title: "Evolution of Artificial Intelligence (1950–2026)",
+        subtitle: "From the Turing Test to Autonomous Reasoning Models",
+        source: "Source: Computing History & AI Research",
+        theme: "sky",
+        items: [
+          { year: "1950", name: "The Turing Test", era: "Foundations", stat: "Alan Turing", image: "1.jpg", fact: "Published 'Computing Machinery and Intelligence', asking if machines can think." },
+          { year: "1956", name: "Dartmouth Workshop", era: "Birth of AI", stat: "Term 'AI' Coined", image: "2.jpg", fact: "John McCarthy and pioneers formally launched Artificial Intelligence as a research field." },
+          { year: "1966", name: "ELIZA Chatbot", era: "Early NLP", stat: "MIT AI Lab", image: "3.jpg", fact: "First program to mimic human conversation using pattern-matching scripts." },
+          { year: "1997", name: "Deep Blue Wins", era: "Symbolic AI", stat: "Beat World Champion", image: "4.jpg", fact: "IBM's chess supercomputer defeated Garry Kasparov in a six-game tournament match.", major: true },
+          { year: "2012", name: "AlexNet Breakthrough", era: "Deep Learning", stat: "GPU Neural Nets", image: "5.jpg", fact: "Crushed the ImageNet challenge using GPUs, igniting the modern deep learning boom." },
+          { year: "2016", name: "AlphaGo Victory", era: "Reinforcement Learning", stat: "4–1 vs Lee Sedol", image: "6.jpg", fact: "Mastered Go—a board game with more positions than atoms in the observable universe.", major: true },
+          { year: "2017", name: "Transformer Paper", era: "Architecture Shift", stat: "Attention Is All You Need", image: "7.jpg", fact: "Introduced self-attention, unlocking scalable language models and multimodal AI." },
+          { year: "2020", name: "AlphaFold 2", era: "AI for Science", stat: "Protein Folding Solved", image: "8.jpg", fact: "Predicted 3D structures of proteins at atomic accuracy, transforming biology." },
+          { year: "2022", name: "Generative AI Wave", era: "Mainstream AI", stat: "100M Users in 2 Months", image: "9.jpg", fact: "Conversational LLMs and diffusion image generators entered everyday global life.", major: true },
+          { year: "2024", name: "Native Multimodal AI", era: "Real-Time Models", stat: "Text + Vision + Audio", image: "10.jpg", fact: "Models gained real-time voice, live camera reasoning, and long-context memory." },
+          { year: "2026", name: "Autonomous AI Agents", era: "Agentic Era", stat: "Multi-Step Tool Use", image: "11.jpg", fact: "AI plans, verifies code, runs workflows, and accelerates scientific discovery daily.", major: true }
+        ]
+      };
+    }
+
+    function buildSpacePreset() {
+      return {
+        title: "History of Space Exploration (1957–2026)",
+        subtitle: "Humanity's Journey From First Satellite to Deep Space",
+        source: "Source: NASA / ISRO / ESA Archives",
+        theme: "slate",
+        items: [
+          { year: "1957", name: "Sputnik 1", era: "Space Age Begins", stat: "First Artificial Satellite", image: "1.jpg", fact: "Beamed radio pulses from orbit for 21 days, kicking off the global Space Race." },
+          { year: "1961", name: "Yuri Gagarin", era: "Human Spaceflight", stat: "108 Minutes in Orbit", image: "2.jpg", fact: "Aboard Vostok 1, Gagarin became the first human to journey into outer space." },
+          { year: "1969", name: "Apollo 11", era: "Lunar Milestone", stat: "Sea of Tranquility", image: "3.jpg", fact: "Neil Armstrong and Buzz Aldrin made humanity's first footsteps on another world.", major: true },
+          { year: "1977", name: "Voyager 1 & 2", era: "Outer Planets", stat: "Interstellar Space", image: "4.jpg", fact: "Toured the gas giants and became the farthest human-made objects from Earth." },
+          { year: "1990", name: "Hubble Telescope", era: "Cosmic Vision", stat: "1.5M+ Observations", image: "5.jpg", fact: "Revealed deep galaxies, black holes, and pinned down the expansion rate of the universe." },
+          { year: "1998", name: "International Space Station", era: "Orbital Lab", stat: "25+ Years Continuous", image: "6.jpg", fact: "Global partnership keeping humans living and researching continuously in low Earth orbit." },
+          { year: "2014", name: "ISRO Mangalyaan", era: "Mars Orbit", stat: "First Attempt Success", image: "7.jpg", fact: "India became the first Asian nation to reach Mars orbit and the first to succeed on debut.", major: true },
+          { year: "2015", name: "Reusable Orbital Rocket", era: "Commercial Space", stat: "Vertical Booster Landing", image: "8.jpg", fact: "First orbital-class rocket stage returned upright, slashing space launch costs." },
+          { year: "2022", name: "James Webb Telescope", era: "Infrared Deep Space", stat: "1.5 Million km Away", image: "9.jpg", fact: "Peered back to the earliest galaxies formed just a few hundred million years after the Big Bang." },
+          { year: "2023", name: "Chandrayaan-3", era: "Lunar South Pole", stat: "Historic Soft Landing", image: "10.jpg", fact: "India achieved the first-ever soft landing near the unexplored lunar south polar region.", major: true },
+          { year: "2026", name: "Artemis & Deep Space Era", era: "Return to Moon", stat: "Next Lunar Missions", image: "11.jpg", fact: "Crewed lunar flybys, global moon landers, and heavy-lift rockets open a new cosmic chapter." }
+        ]
+      };
+    }
+
+    const VW = 1920, VH = 1080;
+    const INTRO_SEC = 3.0, END_HOLD = 2.6;
+
+    const state = {
+      data: buildInventionsPreset(),
+      activeItems: [],
+      // Direct per-item photos (WeakMap/Map by item object) + filename bulk map
+      itemDirectImgs: new Map(), // item object -> { img, url }
+      bulkImgs: new Map(),       // filename/year/index -> { img, url }
+      blurCache: new WeakMap(),  // HTMLImageElement -> { radius, canvas }
+
+      theme: "editorial",
+      layout: "hero",
+      blurPx: 20,
+      veilPct: 58,
+      blurBg: true,
+      kenBurns: true,
+      motion: "dwell",
+      pace: 3.4,
+      beam: true,
+      watermark: true,
+      intro: true,
+      sfx: true,
+
+      playing: false,
+      exporting: false,
+      cancel: false,
+      elapsed: 0,
+      totalDur: 30,
+      lastWall: 0,
+      lastIdxSfx: -1,
+      audioCtx: null,
+      audioDest: null
+    };
+
+    const $ = id => document.getElementById(id);
+    const canvas = $("stageCanvas");
+    const ctx = canvas.getContext("2d");
+
+    // --- Fast Pre-Blurred Backdrop Generator (Zero Lag on Low-End Laptops) ---
+    function getBlurredBackdropCanvas(img) {
+      if (!img) return null;
+      const radius = state.blurPx;
+      const cached = state.blurCache.get(img);
+      if (cached && cached.radius === radius) return cached.canvas;
+
+      // Render onto a small 480x270 canvas with blur, then hardware-upscale to 1920x1080
+      const bw = 480, bh = 270;
+      const off = document.createElement("canvas");
+      off.width = bw;
+      off.height = bh;
+      const octx = off.getContext("2d");
+
+      // Expand bleed slightly so blurred edges never show dark/transparent borders
+      const pad = Math.ceil(radius * 0.9) + 12;
+      const targetW = bw + pad * 2;
+      const targetH = bh + pad * 2;
+      const ir = img.width / img.height;
+      const br = targetW / targetH;
+      let dw = targetW, dh = targetH;
+      if (ir > br) dw = targetH * ir;
+      else dh = targetW / ir;
+
+      octx.save();
+      octx.filter = `blur(${Math.max(1, Math.round(radius * 0.45))}px)`;
+      octx.drawImage(img, (bw - dw) / 2, (bh - dh) / 2, dw, dh);
+      octx.restore();
+
+      state.blurCache.set(img, { radius, canvas: off });
+      return off;
+    }
+
+    // --- Image Resolution ---
+    function getImgEntry(item, globalIdx) {
+      if (!item) return null;
+      if (state.itemDirectImgs.has(item)) return state.itemDirectImgs.get(item);
+
+      const keys = [
+        (item.image || "").trim().toLowerCase(),
+        (item.image || "").trim().toLowerCase().replace(/\.[^.]+$/, ""),
+        String(item.year || "").trim().toLowerCase(),
+        String(globalIdx + 1)
+      ];
+      for (const k of keys) {
+        if (k && state.bulkImgs.has(k)) return state.bulkImgs.get(k);
+      }
+      return null;
+    }
+
+    function getImg(item, globalIdx) {
+      return getImgEntry(item, globalIdx)?.img || null;
+    }
+
+    function countAttachedPhotos() {
+      let c = 0;
+      (state.data.items || []).forEach((it, idx) => {
+        if (getImg(it, idx)) c++;
+      });
+      return c;
+    }
+
+    function updatePhotoStatusAndList() {
+      const total = (state.data.items || []).length;
+      const matched = countAttachedPhotos();
+      $("imgStatus").textContent = `${matched} / ${total} cards have photos`;
+
+      const listEl = $("photoList");
+      listEl.innerHTML = "";
+
+      (state.data.items || []).forEach((item, gIdx) => {
+        const entry = getImgEntry(item, gIdx);
+        const row = document.createElement("div");
+        row.className = "photo-item";
+
+        const thumb = document.createElement("div");
+        thumb.className = "photo-thumb";
+        if (entry?.url) {
+          const im = document.createElement("img");
+          im.src = entry.url;
+          thumb.appendChild(im);
+        } else {
+          thumb.textContent = `#${gIdx + 1}`;
+        }
+
+        const meta = document.createElement("div");
+        meta.className = "photo-meta";
+        meta.innerHTML = `<strong>${item.year} • ${escapeHtml(item.name || "Event")}</strong><span>${entry ? "Photo active (blur ready)" : "No photo yet"}</span>`;
+
+        const actions = document.createElement("div");
+        actions.className = "photo-actions";
+
+        const lbl = document.createElement("label");
+        lbl.className = "btn sm primary";
+        lbl.textContent = entry ? "Change" : "+ Photo";
+        const fileInp = document.createElement("input");
+        fileInp.type = "file";
+        fileInp.accept = "image/*";
+        fileInp.hidden = true;
+        fileInp.addEventListener("change", async (ev) => {
+          ev.stopPropagation();
+          const f = ev.target.files?.[0];
+          if (!f) return;
+          const loaded = await loadImageFile(f);
+          if (loaded) {
+            state.itemDirectImgs.set(item, loaded);
+            updatePhotoStatusAndList();
+            jumpToGlobalIndex(gIdx);
+          }
+        });
+        lbl.appendChild(fileInp);
+        lbl.addEventListener("click", (e) => e.stopPropagation());
+        actions.appendChild(lbl);
+
+        if (state.itemDirectImgs.has(item)) {
+          const del = document.createElement("button");
+          del.className = "btn sm danger";
+          del.textContent = "✕";
+          del.title = "Remove photo";
+          del.addEventListener("click", (e) => {
+            e.stopPropagation();
+            state.itemDirectImgs.delete(item);
+            updatePhotoStatusAndList();
+            if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
+          });
+          actions.appendChild(del);
+        }
+
+        row.appendChild(thumb);
+        row.appendChild(meta);
+        row.appendChild(actions);
+
+        // Clicking the card row jumps the preview directly to that milestone!
+        row.addEventListener("click", () => jumpToGlobalIndex(gIdx));
+        listEl.appendChild(row);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function loadImageFile(file) {
+      return new Promise((resolve) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => resolve({ img, url });
+        img.onerror = () => resolve(null);
+        img.src = url;
+      });
+    }
+
+    function jumpToGlobalIndex(gIdx) {
+      if (state.exporting) return;
+      const item = state.data.items[gIdx];
+      const activeIdx = state.activeItems.indexOf(item);
+      if (activeIdx === -1) return;
+      state.playing = false;
+      $("btnPlay").textContent = "▶ Play Timeline";
+      const intro = state.intro ? INTRO_SEC : 0;
+      const targetT = intro + (activeIdx === 0 ? state.pace * 0.25 : state.pace * 0.52 + activeIdx * state.pace - state.pace * 0.25);
+      state.elapsed = Math.min(state.totalDur, Math.max(intro + 0.05, targetT));
+      updateBar();
+      render(ctx, canvas.width, canvas.height, state.elapsed, false);
+    }
+
+    // --- Soft Audio SFX ---
+    function ensureAudio(forExport = false) {
+      if (!state.sfx) return;
+      if (!state.audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) state.audioCtx = new AC();
+      }
+      if (state.audioCtx && state.audioCtx.state === "suspended") state.audioCtx.resume();
+      if (forExport && state.audioCtx) state.audioDest = state.audioCtx.createMediaStreamDestination();
+    }
+
+    function playMilestoneSfx(isMajor) {
+      if (!state.sfx || !state.audioCtx) return;
+      const ac = state.audioCtx, now = ac.currentTime;
+      const out = state.exporting && state.audioDest ? state.audioDest : ac.destination;
+      if (isMajor) {
+        [392.0, 493.88, 587.33].forEach((f, i) => {
+          const o = ac.createOscillator(), g = ac.createGain();
+          o.type = "sine"; o.frequency.setValueAtTime(f, now + i * 0.055);
+          g.gain.setValueAtTime(0.0001, now + i * 0.055);
+          g.gain.exponentialRampToValueAtTime(0.055, now + i * 0.055 + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.055 + 0.5);
+          o.connect(g); g.connect(out);
+          if (state.exporting && state.audioDest) g.connect(ac.destination);
+          o.start(now + i * 0.055); o.stop(now + i * 0.055 + 0.55);
+        });
+      } else {
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = "sine";
+        o.frequency.setValueAtTime(310, now);
+        o.frequency.exponentialRampToValueAtTime(520, now + 0.055);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.exponentialRampToValueAtTime(0.036, now + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
+        o.connect(g); g.connect(out);
+        if (state.exporting && state.audioDest) g.connect(ac.destination);
+        o.start(now); o.stop(now + 0.1);
+      }
+    }
+
+    // --- Timeline Math ---
+    function getPitch() { return state.layout === "hero" ? 640 : 536; }
+
+    function recalcDuration() {
+      const n = state.activeItems.length;
+      const intro = state.intro ? INTRO_SEC : 0;
+      state.totalDur = intro + Math.max(1, n) * state.pace + END_HOLD;
+      const y1 = state.activeItems[0]?.year || "";
+      const y2 = state.activeItems[n - 1]?.year || "";
+      $("statusBadge").textContent = `${n}/${state.data.items.length} Events (${y1} → ${y2}) • ${fmtTime(state.totalDur)}`;
+    }
+
+    function smoothstep(x) {
+      const c = Math.max(0, Math.min(1, x));
+      return c * c * (3 - 2 * c);
+    }
+
+    function sampleProgress(t) {
+      const n = state.activeItems.length;
+      if (n <= 1) return { floatIdx: 0, focusIdx: 0 };
+      const intro = state.intro ? INTRO_SEC : 0;
+      const activeT = Math.max(0, t - intro);
+
+      if (state.motion === "glide") {
+        const floatIdx = Math.min(n - 1, activeT / state.pace);
+        return { floatIdx, focusIdx: Math.round(floatIdx) };
+      }
+
+      const firstDwell = state.pace * 0.52;
+      if (activeT <= firstDwell) return { floatIdx: 0, focusIdx: 0 };
+
+      const shifted = activeT - firstDwell;
+      const seg = Math.floor(shifted / state.pace);
+      if (seg >= n - 1) return { floatIdx: n - 1, focusIdx: n - 1 };
+
+      const local = (shifted - seg * state.pace) / state.pace;
+      const travelFrac = 0.44;
+      let sub;
+      if (local < travelFrac) {
+        sub = smoothstep(local / travelFrac) * 0.94;
+      } else {
+        const d = (local - travelFrac) / (1 - travelFrac);
+        sub = 0.94 + d * 0.06;
+      }
+      const floatIdx = Math.min(n - 1, seg + sub);
+      return { floatIdx, focusIdx: Math.round(floatIdx) };
+    }
+
+    function fmtTime(s) {
+      const n = Math.max(0, Math.floor(s));
+      return `${String(Math.floor(n / 60)).padStart(2, "0")}:${String(n % 60).padStart(2, "0")}`;
+    }
+
+    function syncUI() {
+      $("inpTitle").value = state.data.title || "";
+      $("inpSubtitle").value = state.data.subtitle || "";
+      $("inpSource").value = state.data.source || "";
+      if (THEMES[state.data.theme]) { state.theme = state.data.theme; $("selTheme").value = state.theme; }
+      $("txtJson").value = JSON.stringify(state.data, null, 2);
+      const count = (state.data.items || []).length;
+      $("inpFrom").value = 1;
+      $("inpTo").value = Math.max(1, count);
+      applyRange();
+      updatePhotoStatusAndList();
+    }
+
+    function applyRange() {
+      const items = state.data.items || [];
+      const a = Math.max(1, Number($("inpFrom").value) || 1);
+      const b = Math.max(1, Number($("inpTo").value) || items.length);
+      const lo = Math.min(a, b) - 1;
+      const hi = Math.min(items.length, Math.max(a, b));
+      const sliced = items.slice(lo, hi);
+      state.activeItems = sliced.length ? sliced : [...items];
+      recalcDuration();
+      resetPlayback();
+    }
+
+    // --- Canvas Drawing Helpers ---
+    function rrect(c, x, y, w, h, r) {
+      const rr = Math.min(r, w / 2, h / 2);
+      c.beginPath();
+      c.moveTo(x + rr, y);
+      c.arcTo(x + w, y, x + w, y + h, rr);
+      c.arcTo(x + w, y + h, x, y + h, rr);
+      c.arcTo(x, y + h, x, y, rr);
+      c.arcTo(x, y, x + w, y, rr);
+      c.closePath();
+    }
+
+    function drawCover(c, img, x, y, w, h, r) {
+      c.save(); rrect(c, x, y, w, h, r); c.clip();
+      const ir = img.width / img.height, br = w / h;
+      let dw = w, dh = h, dx = x, dy = y;
+      if (ir > br) { dw = h * ir; dx = x - (dw - w) / 2; }
+      else { dh = w / ir; dy = y - (dh - h) / 2; }
+      c.drawImage(img, dx, dy, dw, dh);
+      c.restore();
+    }
+
+    function drawWrapped(c, text, x, y, maxW, lineH, maxLines = 3, align = "left") {
+      c.textAlign = align;
+      const words = String(text || "").split(/\s+/);
+      const lines = [];
+      let cur = "";
+      for (const w of words) {
+        const test = cur ? `${cur} ${w}` : w;
+        if (c.measureText(test).width > maxW && cur) {
+          lines.push(cur); cur = w;
+          if (lines.length === maxLines - 1) break;
+        } else cur = test;
+      }
+      if (cur) lines.push(cur);
+      lines.slice(0, maxLines).forEach((ln, i) => {
+        let out = ln;
+        if (i === maxLines - 1 && c.measureText(out).width > maxW) {
+          while (out.length > 3 && c.measureText(out + "...").width > maxW) out = out.slice(0, -1);
+          out += "...";
+        }
+        c.fillText(out, x, y + i * lineH);
+      });
+    }
+
+    // --- Dynamic Crossfading Blurred Photo Backdrop ---
+    function drawDynamicBackground(c, t, camX, prog, theme) {
+      // Base calm theme gradient
+      const bg = c.createLinearGradient(0, 0, 0, VH);
+      bg.addColorStop(0, theme.bg1);
+      bg.addColorStop(1, theme.bg2);
+      c.fillStyle = bg;
+      c.fillRect(0, 0, VW, VH);
+
+      let drewPhotoBackdrop = false;
+
+      if (state.blurBg && state.activeItems.length) {
+        const n = state.activeItems.length;
+        const i0 = Math.max(0, Math.min(n - 1, Math.floor(prog.floatIdx)));
+        const i1 = Math.min(n - 1, i0 + 1);
+        const frac = smoothstep(prog.floatIdx - i0);
+
+        const item0 = state.activeItems[i0];
+        const item1 = state.activeItems[i1];
+        const g0 = state.data.items.indexOf(item0);
+        const g1 = state.data.items.indexOf(item1);
+
+        const img0 = getImg(item0, g0 >= 0 ? g0 : i0);
+        const img1 = i1 !== i0 ? getImg(item1, g1 >= 0 ? g1 : i1) : null;
+
+        const drawStretchedBlur = (img, alpha, phaseOffset) => {
+          const bCan = getBlurredBackdropCanvas(img);
+          if (!bCan || alpha <= 0.01) return;
+          const zoom = state.kenBurns ? (1.06 + 0.04 * Math.sin(t * 0.35 + phaseOffset)) : 1.04;
+          const dw = VW * zoom;
+          const dh = VH * zoom;
+          c.save();
+          c.globalAlpha = alpha;
+          c.drawImage(bCan, (VW - dw) / 2, (VH - dh) / 2, dw, dh);
+          c.restore();
+          drewPhotoBackdrop = true;
+        };
+
+        if (img0 && img1) {
+          drawStretchedBlur(img0, 1, i0 * 1.7);
+          drawStretchedBlur(img1, frac, i1 * 1.7);
+        } else if (img0) {
+          drawStretchedBlur(img0, i1 !== i0 ? (1 - frac) : 1, i0 * 1.7);
+        } else if (img1) {
+          drawStretchedBlur(img1, frac, i1 * 1.7);
+        }
+
+        // Apply Soft Frosted Readability Veil Over Blurred Photo
+        if (drewPhotoBackdrop) {
+          const v = state.veilPct / 100;
+          const veilGrad = c.createLinearGradient(0, 0, 0, VH);
+          veilGrad.addColorStop(0, `rgba(${theme.veilRgb}, ${Math.min(0.94, v + 0.14)})`);
+          veilGrad.addColorStop(0.5, `rgba(${theme.veilRgb}, ${v})`);
+          veilGrad.addColorStop(1, `rgba(${theme.veilRgb}, ${Math.min(0.94, v + 0.16)})`);
+          c.fillStyle = veilGrad;
+          c.fillRect(0, 0, VW, VH);
+        }
+      }
+
+      // If no blurred photo on this card, show ultra-subtle calm dots
+      if (!drewPhotoBackdrop) {
+        const step = 48;
+        const ox = -(((camX * 0.32) % step + step) % step);
+        c.fillStyle = theme.pattern;
+        for (let x = ox; x < VW; x += step) {
+          for (let y = 24; y < VH; y += step) {
+            c.beginPath();
+            c.arc(x, y, 1.8, 0, Math.PI * 2);
+            c.fill();
+          }
+        }
+      }
+
+      // Soft Background Year Watermark
+      const focusItem = state.activeItems[prog.focusIdx];
+      if (state.watermark && focusItem) {
+        c.save();
+        c.textAlign = "center";
+        c.textBaseline = "middle";
+        c.fillStyle = theme.watermark;
+        const yrTxt = String(focusItem.year || "");
+        c.font = `800 ${yrTxt.length > 5 ? 230 : 310}px system-ui, sans-serif`;
+        c.fillText(yrTxt, VW / 2, state.layout === "hero" ? 500 : 558);
+        c.restore();
+      }
+    }
+
+    // --- Hero Large-Photo Card (Default Pro Layout) ---
+    function drawHeroCard(c, item, activeIdx, sx, focus, reached, t, theme) {
+      const axisY = 835;
+      const stemH = 48;
+      const cardW = 550, cardH = 548;
+      const cardY = axisY - stemH - cardH;
+      const scale = 0.90 + focus * 0.14;
+      const isMajor = Boolean(item.major);
+      const col = isMajor ? theme.majorCol : theme.accent;
+      const gIdx = state.data.items.indexOf(item);
+      const img = getImg(item, gIdx >= 0 ? gIdx : activeIdx);
+
+      drawAxisNodeAndYear(c, item, sx, axisY, stemH, true, focus, reached, t, col, theme);
+
+      c.save();
+      c.translate(sx, cardY + cardH);
+      c.scale(scale, scale);
+      const x = -cardW / 2;
+      const y = -cardH;
+
+      // Soft Elevation Shadow
+      c.shadowColor = focus > 0.35 ? theme.shadowFocus : theme.shadow;
+      c.shadowBlur = focus > 0.35 ? 36 : 16;
+      c.shadowOffsetY = focus > 0.35 ? 12 : 6;
+      rrect(c, x, y, cardW, cardH, 24);
+      c.fillStyle = theme.cardBg;
+      c.fill();
+      c.shadowBlur = 0; c.shadowOffsetY = 0;
+
+      // Top Clean Accent Strip
+      c.save();
+      rrect(c, x, y, cardW, cardH, 24); c.clip();
+      c.fillStyle = focus > 0.4 ? col : theme.cardBorder;
+      c.fillRect(x, y, cardW, focus > 0.4 ? 6 : 4);
+      c.restore();
+
+      rrect(c, x, y, cardW, cardH, 24);
+      c.lineWidth = focus > 0.45 ? 2.2 : 1.5;
+      c.strokeStyle = focus > 0.45 ? col : theme.cardBorder;
+      c.stroke();
+
+      // Big Showcase Photo on Top Half
+      const pad = 18;
+      const imgW = cardW - pad * 2;
+      const imgH = 282;
+      const imgX = x + pad, imgY = y + pad + 4;
+
+      if (img) {
+        drawCover(c, img, imgX, imgY, imgW, imgH, 16);
+      } else {
+        rrect(c, imgX, imgY, imgW, imgH, 16);
+        const pg = c.createLinearGradient(imgX, imgY, imgX + imgW, imgY + imgH);
+        pg.addColorStop(0, theme.thumbBg1);
+        pg.addColorStop(1, theme.thumbBg2);
+        c.fillStyle = pg; c.fill();
+
+        c.fillStyle = col;
+        c.globalAlpha = 0.32;
+        c.font = "800 84px system-ui, sans-serif";
+        c.textAlign = "center"; c.textBaseline = "middle";
+        c.fillText(String(item.name || "?").slice(0, 2).toUpperCase(), 0, imgY + imgH / 2 - 8);
+        c.globalAlpha = 0.72;
+        c.font = "600 17px system-ui, sans-serif";
+        c.fillText("Add photo in Photos tab for live blurred backdrop", 0, imgY + imgH / 2 + 54);
+        c.globalAlpha = 1;
+        c.textBaseline = "alphabetic";
+      }
+      rrect(c, imgX, imgY, imgW, imgH, 16);
+      c.lineWidth = 1.5; c.strokeStyle = theme.cardBorder; c.stroke();
+
+      // Era + Stat Overlay Pills on Top Corners of Photo
+      const eraTxt = String(item.era || `Milestone #${activeIdx + 1}`).toUpperCase();
+      c.font = "700 13.5px system-ui, sans-serif";
+      const ew = Math.min(240, c.measureText(eraTxt).width + 24);
+      rrect(c, imgX + 12, imgY + 12, ew, 30, 8);
+      c.fillStyle = col; c.fill();
+      c.fillStyle = theme.activeBadgeText;
+      c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillText(eraTxt.slice(0, 24), imgX + 12 + ew / 2, imgY + 28);
+
+      if (item.stat) {
+        const stTxt = String(item.stat);
+        c.font = "700 13.5px system-ui, sans-serif";
+        const sw = Math.min(230, c.measureText(stTxt).width + 22);
+        rrect(c, imgX + imgW - sw - 12, imgY + 12, sw, 30, 8);
+        c.fillStyle = theme.light ? "rgba(255,255,255,0.92)" : "rgba(15,23,42,0.84)";
+        c.fill();
+        c.fillStyle = theme.text;
+        c.fillText(stTxt.slice(0, 24), imgX + imgW - 12 - sw / 2, imgY + 28);
+      }
+
+      // Title & Fact Box Below Photo
+      c.textBaseline = "alphabetic";
+      c.fillStyle = theme.text;
+      c.font = "800 30px system-ui, sans-serif";
+      drawWrapped(c, item.name || "", x + pad + 4, imgY + imgH + 44, imgW - 8, 36, 1, "left");
+
+      const factY = imgY + imgH + 62;
+      const factH = cardH - (factY - y) - pad;
+      rrect(c, x + pad, factY, imgW, factH, 14);
+      c.fillStyle = theme.descBg; c.fill();
+
+      c.fillStyle = theme.text;
+      c.font = "500 20px system-ui, sans-serif";
+      drawWrapped(c, item.fact || "", x + pad + 16, factY + 38, imgW - 32, 30, 4, "left");
+
+      c.restore();
+    }
+
+    // --- Alternating Up & Down Card Layout ---
+    function drawAltCard(c, item, activeIdx, sx, isUp, focus, reached, t, theme) {
+      const axisY = 550;
+      const stemH = 62;
+      const cardW = 472, cardH = 316;
+      const cardY = isUp ? (axisY - stemH - cardH) : (axisY + stemH);
+      const scale = 0.93 + focus * 0.09;
+      const isMajor = Boolean(item.major);
+      const col = isMajor ? theme.majorCol : theme.accent;
+      const gIdx = state.data.items.indexOf(item);
+      const img = getImg(item, gIdx >= 0 ? gIdx : activeIdx);
+
+      drawAxisNodeAndYear(c, item, sx, axisY, stemH, isUp, focus, reached, t, col, theme);
+
+      c.save();
+      const pivotY = isUp ? (cardY + cardH) : cardY;
+      c.translate(sx, pivotY);
+      c.scale(scale, scale);
+      const x = -cardW / 2;
+      const y = isUp ? -cardH : 0;
+
+      c.shadowColor = focus > 0.35 ? theme.shadowFocus : theme.shadow;
+      c.shadowBlur = focus > 0.35 ? 30 : 14;
+      c.shadowOffsetY = focus > 0.35 ? 10 : 5;
+      rrect(c, x, y, cardW, cardH, 20);
+      c.fillStyle = theme.cardBg; c.fill();
+      c.shadowBlur = 0; c.shadowOffsetY = 0;
+
+      c.save();
+      rrect(c, x, y, cardW, cardH, 20); c.clip();
+      c.fillStyle = focus > 0.4 ? col : theme.cardBorder;
+      c.fillRect(x, y, cardW, focus > 0.4 ? 5 : 3);
+      c.restore();
+
+      rrect(c, x, y, cardW, cardH, 20);
+      c.lineWidth = focus > 0.45 ? 2 : 1.5;
+      c.strokeStyle = focus > 0.45 ? col : theme.cardBorder;
+      c.stroke();
+
+      // Left Full-Height Photo Column
+      const pad = 16;
+      const imgW = 166, imgH = cardH - pad * 2 - 2;
+      if (img) {
+        drawCover(c, img, x + pad, y + pad + 2, imgW, imgH, 14);
+      } else {
+        rrect(c, x + pad, y + pad + 2, imgW, imgH, 14);
+        const pg = c.createLinearGradient(x + pad, y + pad, x + pad + imgW, y + pad + imgH);
+        pg.addColorStop(0, theme.thumbBg1); pg.addColorStop(1, theme.thumbBg2);
+        c.fillStyle = pg; c.fill();
+        c.fillStyle = col; c.globalAlpha = 0.35;
+        c.font = "800 48px system-ui, sans-serif";
+        c.textAlign = "center"; c.textBaseline = "middle";
+        c.fillText(String(item.name || "?").slice(0, 2).toUpperCase(), x + pad + imgW / 2, y + pad + imgH / 2);
+        c.globalAlpha = 1; c.textBaseline = "alphabetic";
+      }
+      rrect(c, x + pad, y + pad + 2, imgW, imgH, 14);
+      c.lineWidth = 1.5; c.strokeStyle = theme.cardBorder; c.stroke();
+
+      // Right Text Column
+      const rx = x + pad + imgW + 16;
+      const rw = cardW - (pad * 2 + imgW + 16);
+      c.textAlign = "left"; c.textBaseline = "alphabetic";
+
+      c.fillStyle = col;
+      c.font = "700 13px system-ui, sans-serif";
+      c.fillText(String(item.era || "").toUpperCase().slice(0, 26), rx, y + pad + 20);
+
+      c.fillStyle = theme.text;
+      c.font = "800 23px system-ui, sans-serif";
+      drawWrapped(c, item.name || "", rx, y + pad + 50, rw, 28, 2, "left");
+
+      if (item.stat) {
+        c.font = "600 14px system-ui, sans-serif";
+        const sw = Math.min(rw, c.measureText(item.stat).width + 18);
+        rrect(c, rx, y + pad + 90, sw, 25, 7);
+        c.fillStyle = theme.descBg; c.fill();
+        c.fillStyle = theme.muted;
+        c.fillText(String(item.stat).slice(0, 24), rx + 9, y + pad + 107);
+      }
+
+      const dy = y + pad + 126;
+      const dh = cardH - pad - (dy - y);
+      rrect(c, rx, dy, rw, dh, 12);
+      c.fillStyle = theme.descBg; c.fill();
+
+      c.fillStyle = theme.text;
+      c.font = "500 17.5px system-ui, sans-serif";
+      drawWrapped(c, item.fact || "", rx + 12, dy + 28, rw - 24, 24, 5, "left");
+
+      c.restore();
+    }
+
+    function drawAxisNodeAndYear(c, item, sx, axisY, stemH, isUp, focus, reached, t, col, theme) {
+      c.save();
+      c.strokeStyle = reached ? col : theme.track;
+      c.lineWidth = focus > 0.4 ? 3 : 2;
+      c.beginPath();
+      c.moveTo(sx, axisY);
+      c.lineTo(sx, isUp ? axisY - stemH : axisY + stemH);
+      c.stroke();
+
+      if (focus > 0.35 && state.beam) {
+        const ringR = 19 + Math.sin(t * 3.5) * 2.5 + focus * 5;
+        c.beginPath(); c.arc(sx, axisY, ringR, 0, Math.PI * 2);
+        c.fillStyle = col; c.globalAlpha = 0.18; c.fill();
+        c.globalAlpha = 1;
+      }
+      c.beginPath(); c.arc(sx, axisY, focus > 0.4 ? 11.5 : 8, 0, Math.PI * 2);
+      c.fillStyle = reached ? col : theme.cardBg;
+      c.fill();
+      c.lineWidth = 3; c.strokeStyle = reached ? theme.cardBg : theme.track; c.stroke();
+
+      // Year Pill
+      const yrText = String(item.year || "");
+      c.font = `800 ${focus > 0.45 ? 27 : 22}px system-ui, sans-serif`;
+      const yw = Math.max(106, c.measureText(yrText).width + 32);
+      const yh = 42;
+      const yy = isUp ? (axisY + 22) : (axisY - 22 - yh);
+
+      c.shadowColor = theme.shadow; c.shadowBlur = 12; c.shadowOffsetY = 3;
+      rrect(c, sx - yw / 2, yy, yw, yh, 11);
+      c.fillStyle = focus > 0.45 ? col : theme.cardBg;
+      c.fill();
+      c.shadowBlur = 0; c.shadowOffsetY = 0;
+
+      c.lineWidth = 1.5; c.strokeStyle = focus > 0.45 ? col : theme.cardBorder; c.stroke();
+      c.fillStyle = focus > 0.45 ? theme.activeBadgeText : theme.text;
+      c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillText(yrText, sx, yy + yh / 2 + 1);
+      c.restore();
+    }
+
+    function drawIntro(c, t, theme) {
+      const f = Math.min(1, t / INTRO_SEC);
+      const alpha = f > 0.8 ? 1 - (f - 0.8) / 0.2 : 1;
+      const y1 = state.activeItems[0]?.year || "";
+      const y2 = state.activeItems[state.activeItems.length - 1]?.year || "";
+
+      c.save(); c.globalAlpha = alpha;
+      c.shadowColor = theme.shadowFocus; c.shadowBlur = 32; c.shadowOffsetY = 12;
+      rrect(c, VW / 2 - 360, 325, 720, 340, 26);
+      c.fillStyle = theme.cardBg; c.fill();
+      c.shadowBlur = 0; c.shadowOffsetY = 0;
+
+      c.save();
+      rrect(c, VW / 2 - 360, 325, 720, 340, 26); c.clip();
+      c.fillStyle = theme.accent;
+      c.fillRect(VW / 2 - 360, 325, 720, 6);
+      c.restore();
+
+      rrect(c, VW / 2 - 360, 325, 720, 340, 26);
+      c.lineWidth = 1.5; c.strokeStyle = theme.cardBorder; c.stroke();
+
+      c.textAlign = "center";
+      c.fillStyle = theme.accent;
+      c.font = `800 ${y1.length + y2.length > 10 ? 60 : 76}px system-ui, sans-serif`;
+      c.fillText(`${y1}  →  ${y2}`, VW / 2, 462);
+
+      c.fillStyle = theme.text;
+      c.font = "800 28px system-ui, sans-serif";
+      c.fillText("TIMELINE OF HISTORY", VW / 2, 532);
+
+      c.fillStyle = theme.muted;
+      c.font = "600 21px system-ui, sans-serif";
+      c.fillText(`${state.activeItems.length} Key Milestones`, VW / 2, 580);
+
+      rrect(c, VW / 2 - 200, 622, 400, 8, 4);
+      c.fillStyle = theme.track; c.fill();
+      rrect(c, VW / 2 - 200, 622, 400 * f, 8, 4);
+      c.fillStyle = theme.accent; c.fill();
+      c.restore();
+    }
+
+    function render(targetCtx, w, h, t, doSfx = false) {
+      targetCtx.setTransform(w / VW, 0, 0, h / VH, 0, 0);
+      const theme = THEMES[state.theme] || THEMES.editorial;
+      const pitch = getPitch();
+      const prog = sampleProgress(t);
+      const camX = prog.floatIdx * pitch;
+      const focusItem = state.activeItems[prog.focusIdx];
+
+      // 1. Dynamic Crossfading Blurred Photo Backdrop
+      drawDynamicBackground(targetCtx, t, camX, prog, theme);
+
+      // 2. Clean Editorial Header
+      targetCtx.textAlign = "center";
+      targetCtx.textBaseline = "alphabetic";
+      targetCtx.fillStyle = theme.text;
+      targetCtx.font = "800 44px system-ui, sans-serif";
+      targetCtx.fillText(state.data.title || "History Timeline", VW / 2, 62);
+
+      targetCtx.fillStyle = theme.muted;
+      targetCtx.font = "500 22px system-ui, sans-serif";
+      targetCtx.fillText(state.data.subtitle || "", VW / 2, 98);
+
+      // 3. Intro or Timeline Track + Cards
+      if (state.intro && t < INTRO_SEC) {
+        drawIntro(targetCtx, t, theme);
+      } else if (state.activeItems.length) {
+        const axisY = state.layout === "hero" ? 835 : 550;
+
+        // Timeline Base Track
+        targetCtx.strokeStyle = theme.track;
+        targetCtx.lineWidth = 4;
+        targetCtx.beginPath();
+        targetCtx.moveTo(0, axisY);
+        targetCtx.lineTo(VW, axisY);
+        targetCtx.stroke();
+
+        // Active Progress Line
+        if (state.beam) {
+          const lineGrad = targetCtx.createLinearGradient(0, axisY, VW / 2, axisY);
+          lineGrad.addColorStop(0, theme.accent2);
+          lineGrad.addColorStop(1, theme.accent);
+          targetCtx.strokeStyle = lineGrad;
+          targetCtx.lineWidth = 5;
+          targetCtx.beginPath();
+          targetCtx.moveTo(0, axisY);
+          targetCtx.lineTo(VW / 2, axisY);
+          targetCtx.stroke();
+        }
+
+        // Ruler Ticks
+        const tickStep = 60;
+        const tickOff = -(((camX % tickStep) + tickStep) % tickStep);
+        targetCtx.strokeStyle = theme.track;
+        targetCtx.lineWidth = 1.5;
+        targetCtx.beginPath();
+        for (let x = tickOff; x < VW; x += tickStep) {
+          targetCtx.moveTo(x, axisY - 6);
+          targetCtx.lineTo(x, axisY + 6);
+        }
+        targetCtx.stroke();
+
+        const drawCard = (item, i) => {
+          const sx = VW / 2 + i * pitch - camX;
+          if (sx < -620 || sx > VW + 620) return;
+          const dist = Math.abs(sx - VW / 2);
+          const focus = Math.max(0, 1 - dist / 520);
+          const reached = i <= prog.floatIdx + 0.08;
+          if (state.layout === "hero") {
+            drawHeroCard(targetCtx, item, i, sx, focus, reached, t, theme);
+          } else {
+            drawAltCard(targetCtx, item, i, sx, i % 2 === 0, focus, reached, t, theme);
+          }
+        };
+
+        // Draw non-focused cards first, focused card on top
+        state.activeItems.forEach((item, i) => {
+          if (i !== prog.focusIdx) drawCard(item, i);
+        });
+        if (focusItem) {
+          const i = prog.focusIdx;
+          drawCard(focusItem, i);
+          const dist = Math.abs((VW / 2 + i * pitch - camX) - VW / 2);
+          if (doSfx && state.lastIdxSfx !== i && dist < 90) {
+            state.lastIdxSfx = i;
+            playMilestoneSfx(Boolean(focusItem.major) || i === state.activeItems.length - 1);
+          }
+        }
+
+        // Bottom Compact HUD Pill
+        const hudW = 600, hudH = 44, hx = (VW - hudW) / 2, hy = VH - 70;
+        targetCtx.save();
+        targetCtx.shadowColor = theme.shadow; targetCtx.shadowBlur = 12; targetCtx.shadowOffsetY = 3;
+        rrect(targetCtx, hx, hy, hudW, hudH, 22);
+        targetCtx.fillStyle = theme.cardBg; targetCtx.fill();
+        targetCtx.shadowBlur = 0; targetCtx.shadowOffsetY = 0;
+        targetCtx.lineWidth = 1.5; targetCtx.strokeStyle = theme.cardBorder; targetCtx.stroke();
+
+        targetCtx.textAlign = "center"; targetCtx.textBaseline = "middle";
+        targetCtx.fillStyle = theme.text; targetCtx.font = "600 18px system-ui, sans-serif";
+        const eraName = focusItem?.era || "Timeline";
+        targetCtx.fillText(`${focusItem?.year || ""}  •  ${eraName}  •  Event ${prog.focusIdx + 1} / ${state.activeItems.length}`, VW / 2, hy + hudH / 2 + 1);
+        targetCtx.restore();
+      }
+
+      // Source Credit & Bottom Progress Strip
+      if (state.data.source) {
+        targetCtx.textAlign = "right"; targetCtx.textBaseline = "alphabetic";
+        targetCtx.fillStyle = theme.muted; targetCtx.font = "500 17px system-ui, sans-serif";
+        targetCtx.fillText(state.data.source, VW - 28, VH - 20);
+      }
+      const p = Math.min(1, Math.max(0, t / (state.totalDur || 1)));
+      targetCtx.fillStyle = theme.track;
+      targetCtx.fillRect(0, VH - 6, VW, 6);
+      targetCtx.fillStyle = theme.accent;
+      targetCtx.fillRect(0, VH - 6, VW * p, 6);
+    }
+
+    // --- Playback ---
+    function updateBar() {
+      $("slider").value = Math.round((state.elapsed / (state.totalDur || 1)) * 1000);
+      $("timeLabel").textContent = `${fmtTime(state.elapsed)} / ${fmtTime(state.totalDur)}`;
+    }
+
+    function resetPlayback() {
+      state.playing = false;
+      state.elapsed = 0;
+      state.lastIdxSfx = -1;
+      $("btnPlay").textContent = "▶ Play Timeline";
+      updateBar();
+      render(ctx, canvas.width, canvas.height, 0, false);
+    }
+
+    function loop(now) {
+      if (!state.playing) return;
+      const dt = Math.min(0.05, Math.max(0.001, (now - state.lastWall) / 1000));
+      state.lastWall = now;
+      state.elapsed += dt;
+      if (state.elapsed >= state.totalDur) {
+        state.elapsed = state.totalDur;
+        render(ctx, canvas.width, canvas.height, state.elapsed, false);
+        updateBar();
+        state.playing = false;
+        $("btnPlay").textContent = "▶ Play Timeline";
+        return;
+      }
+      render(ctx, canvas.width, canvas.height, state.elapsed, true);
+      updateBar();
+      requestAnimationFrame(loop);
+    }
+
+    // --- Direct Video & PNG Export ---
+    function downloadBlob(blob, name) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+
+    async function exportVideo() {
+      if (state.exporting || !state.activeItems.length) return;
+      state.playing = false; state.exporting = true; state.cancel = false; state.lastIdxSfx = -1;
+
+      const res = Number($("selRes").value), fps = Number($("selFps").value);
+      const outW = res === 1080 ? 1920 : 1280, outH = res === 1080 ? 1080 : 720;
+      canvas.width = outW; canvas.height = outH;
+
+      $("progBox").classList.remove("hidden");
+      $("progFill").style.width = "0%";
+      $("progTxt").textContent = `Recording ${outW}×${outH} @ ${fps}fps... Tab khula rakhein.`;
+      $("btnExportVid").disabled = true; $("btnStop").disabled = false;
+
+      ensureAudio(true);
+      const vStream = canvas.captureStream(fps);
+      const tracks = [...vStream.getVideoTracks()];
+      if (state.sfx && state.audioDest) tracks.push(...state.audioDest.stream.getAudioTracks());
+      const stream = new MediaStream(tracks);
+
+      const mimes = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm"];
+      const mimeType = mimes.find(m => MediaRecorder.isTypeSupported(m)) || "";
+      const chunks = [];
+      const rec = new MediaRecorder(stream, {
+        mimeType: mimeType || undefined,
+        videoBitsPerSecond: res === 1080 ? 8_000_000 : 4_500_000
+      });
+      rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+      const done = new Promise(r => rec.onstop = r);
+
+      rec.start(250);
+      const t0 = performance.now();
+
+      await new Promise(resolve => {
+        function step(now) {
+          if (state.cancel) return resolve();
+          const t = (now - t0) / 1000;
+          const pct = Math.min(100, Math.round((t / state.totalDur) * 100));
+          $("progFill").style.width = pct + "%";
+          $("progTxt").textContent = `Exporting Video: ${pct}% (${fmtTime(t)} / ${fmtTime(state.totalDur)})`;
+          render(ctx, outW, outH, Math.min(t, state.totalDur), true);
+          state.elapsed = Math.min(t, state.totalDur);
+          updateBar();
+          if (t >= state.totalDur) return resolve();
+          requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      });
+
+      if (rec.state !== "inactive") rec.stop();
+      await done;
+
+      if (!state.cancel && chunks.length) {
+        const ext = mimeType.includes("mp4") ? "mp4" : "webm";
+        const blob = new Blob(chunks, { type: mimeType || "video/webm" });
+        const fNum = $("inpFrom").value, tNum = $("inpTo").value;
+        downloadBlob(blob, `timeline_pro_${fNum}_to_${tNum}_${res}p.${ext}`);
+        $("progTxt").textContent = `Saved! timeline_pro_${fNum}_to_${tNum}_${res}p.${ext} (${(blob.size / 1048576).toFixed(1)} MB)`;
+      } else {
+        $("progTxt").textContent = "Export cancelled.";
+      }
+
+      canvas.width = 1280; canvas.height = 720;
+      state.exporting = false;
+      $("btnExportVid").disabled = false; $("btnStop").disabled = true;
+      render(ctx, canvas.width, canvas.height, state.elapsed, false);
+    }
+
+    function saveSnapshot() {
+      const off = document.createElement("canvas");
+      off.width = 1920; off.height = 1080;
+      render(off.getContext("2d"), 1920, 1080, state.elapsed, false);
+      off.toBlob(blob => downloadBlob(blob, `timeline_pro_frame_${Math.round(state.elapsed)}s.png`), "image/png");
+    }
+
+    // --- Event Listeners ---
+    document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(x => x.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(x => x.classList.remove("active"));
+      b.classList.add("active"); $("tab-" + b.dataset.tab).classList.add("active");
+    }));
+
+    $("btnPlay").addEventListener("click", () => {
+      if (state.exporting) return;
+      if (state.playing) { state.playing = false; $("btnPlay").textContent = "▶ Play Timeline"; }
+      else {
+        ensureAudio(false);
+        if (state.elapsed >= state.totalDur - 0.05) { state.elapsed = 0; state.lastIdxSfx = -1; }
+        state.playing = true; state.lastWall = performance.now();
+        $("btnPlay").textContent = "⏸ Pause";
+        requestAnimationFrame(loop);
+      }
+    });
+    $("btnReset").addEventListener("click", () => { if (!state.exporting) resetPlayback(); });
+    $("slider").addEventListener("input", e => {
+      if (state.exporting) return;
+      state.elapsed = (Number(e.target.value) / 1000) * state.totalDur;
+      updateBar();
+      render(ctx, canvas.width, canvas.height, state.elapsed, false);
+    });
+
+    const liveRedraw = () => {
+      state.data.title = $("inpTitle").value;
+      state.data.subtitle = $("inpSubtitle").value;
+      state.data.source = $("inpSource").value;
+      state.theme = $("selTheme").value;
+      state.data.theme = state.theme;
+      state.layout = $("selLayout").value;
+      state.motion = $("selMotion").value;
+      $("txtJson").value = JSON.stringify(state.data, null, 2);
+      if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
+    };
+    ["inpTitle", "inpSubtitle", "inpSource", "selTheme", "selLayout", "selMotion"].forEach(id => {
+      $(id).addEventListener("input", liveRedraw); $(id).addEventListener("change", liveRedraw);
+    });
+
+    $("inpBlur").addEventListener("input", e => {
+      state.blurPx = Number(e.target.value);
+      $("valBlur").textContent = state.blurPx + " px";
+      if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
+    });
+    $("inpVeil").addEventListener("input", e => {
+      state.veilPct = Number(e.target.value);
+      $("valVeil").textContent = state.veilPct + "%";
+      if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
+    });
+    $("chkBlurBg").addEventListener("change", e => { state.blurBg = e.target.checked; if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false); });
+    $("chkKenBurns").addEventListener("change", e => { state.kenBurns = e.target.checked; if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false); });
+
+    $("inpPace").addEventListener("input", e => {
+      state.pace = Number(e.target.value);
+      $("valPace").textContent = state.pace.toFixed(1) + "s";
+      recalcDuration(); updateBar();
+    });
+    $("chkBeam").addEventListener("change", e => { state.beam = e.target.checked; if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false); });
+    $("chkWatermark").addEventListener("change", e => { state.watermark = e.target.checked; if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false); });
+    $("chkIntro").addEventListener("change", e => { state.intro = e.target.checked; recalcDuration(); resetPlayback(); });
+    $("chkSfx").addEventListener("change", e => { state.sfx = e.target.checked; });
+
+    // Bulk Photos Upload
+    $("inpBulkImages").addEventListener("change", async e => {
+      for (const f of Array.from(e.target.files || [])) {
+        const loaded = await loadImageFile(f);
+        if (loaded) {
+          const low = f.name.toLowerCase();
+          state.bulkImgs.set(low, loaded);
+          state.bulkImgs.set(low.replace(/\.[^.]+$/, ""), loaded);
+        }
+      }
+      updatePhotoStatusAndList();
+      if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
+    });
+
+    $("btnClearAllImg").addEventListener("click", () => {
+      state.bulkImgs.clear();
+      state.itemDirectImgs.clear();
+      $("inpBulkImages").value = "";
+      updatePhotoStatusAndList();
+      if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
+    });
+
+    $("btnPreset").addEventListener("click", () => {
+      const p = $("selPreset").value;
+      if (p === "ai") state.data = buildAiPreset();
+      else if (p === "space") state.data = buildSpacePreset();
+      else state.data = buildInventionsPreset();
+      syncUI();
+    });
+
+    $("btnCsv").addEventListener("click", () => {
+      const rows = $("txtCsv").value.trim().split(/\r?\n/).filter(Boolean);
+      const items = [];
+      for (const line of rows) {
+        const c = line.split(line.includes("\t") ? "\t" : ",").map(s => s.trim().replace(/^"|"$/g, ""));
+        if (!c[0] || c[0].toLowerCase() === "year") continue;
+        items.push({
+          year: c[0], name: c[1] || "Milestone", era: c[2] || "",
+          stat: c[3] || "", image: c[4] || `${items.length + 1}.jpg`, fact: c[5] || ""
+        });
+      }
+      if (!items.length) return alert("Valid rows nahi mile! Format: year, name, era, stat, image, fact");
+      state.data.items = items;
+      syncUI(); alert(items.length + " milestones loaded!");
+    });
+
+    $("btnApplyJson").addEventListener("click", () => {
+      try {
+        const obj = JSON.parse($("txtJson").value);
+        if (!Array.isArray(obj.items)) throw new Error("'items' array missing");
+        state.data = obj; syncUI();
+      } catch (err) { alert("JSON Error: " + err.message); }
+    });
+    $("btnSaveJson").addEventListener("click", () => downloadBlob(new Blob([JSON.stringify(state.data, null, 2)], { type: "application/json" }), "timeline_pro_data.json"));
+    $("inpJsonFile").addEventListener("change", async e => {
+      const f = e.target.files?.[0]; if (!f) return;
+      try { state.data = JSON.parse(await f.text()); syncUI(); } catch (err) { alert("JSON Error: " + err.message); }
+    });
+
+    $("inpFrom").addEventListener("change", applyRange);
+    $("inpTo").addEventListener("change", applyRange);
+    document.querySelectorAll(".batch-btn").forEach(b => b.addEventListener("click", () => {
+      if (b.dataset.all) {
+        $("inpFrom").value = 1; $("inpTo").value = Math.max(1, state.data.items.length);
+      } else { $("inpFrom").value = b.dataset.f; $("inpTo").value = b.dataset.t; }
+      applyRange();
+    }));
+
+    $("btnExportVid").addEventListener("click", exportVideo);
+    $("btnStop").addEventListener("click", () => { state.cancel = true; });
+    $("btnSnap").addEventListener("click", saveSnapshot);
+
+    syncUI();
+  </script>
+</body>
+</html>

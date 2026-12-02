@@ -1,0 +1,1550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Format 7: 3D Planet & Size Comparison Studio (Persistent Library)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #f4f7fb;
+      --panel: #ffffff;
+      --surface-2: #f1f5f9;
+      --card: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --success: #059669;
+      --danger: #dc2626;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+    }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+    }
+    .shell { display: grid; grid-template-columns: 1fr 390px; height: 100vh; }
+
+    /* Left Preview Stage */
+    .stage { display: flex; flex-direction: column; padding: 16px 20px; gap: 12px; min-width: 0; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+    .brand h1 { font-size: 16.5px; font-weight: 800; letter-spacing: -0.2px; }
+    .brand span {
+      font-size: 11px; background: #dbeafe; color: #1d4ed8;
+      padding: 3px 8px; border-radius: 999px; margin-left: 6px; font-weight: 700;
+    }
+    .badge {
+      font-size: 12px; color: var(--muted); background: var(--panel);
+      border: 1px solid var(--border); padding: 5px 13px; border-radius: 999px; font-weight: 600;
+    }
+
+    .canvas-box {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      background: #e9eef5; border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px; min-height: 0; overflow: hidden;
+    }
+    canvas {
+      max-width: 100%; max-height: 100%; aspect-ratio: 16 / 9;
+      border-radius: 10px; background: #121620;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+    }
+
+    .transport {
+      display: flex; align-items: center; gap: 10px; background: var(--panel);
+      border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px;
+      box-shadow: var(--shadow);
+    }
+    #slider { flex: 1; accent-color: var(--accent); cursor: pointer; }
+    .time { font-family: ui-monospace, monospace; font-size: 12px; color: var(--muted); min-width: 96px; text-align: right; font-weight: 600; }
+
+    /* Right Minimalist Sidebar */
+    .sidebar {
+      background: var(--panel); border-left: 1px solid var(--border);
+      display: flex; flex-direction: column; height: 100vh;
+    }
+    .tabs {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      border-bottom: 1px solid var(--border); background: var(--card);
+    }
+    .tab-btn {
+      background: transparent; color: var(--muted); border: none; padding: 13px 4px;
+      font-size: 12.5px; font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent;
+      transition: 0.15s;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); background: var(--panel); }
+
+    .panel { display: none; flex: 1; overflow-y: auto; padding: 15px; flex-direction: column; gap: 12px; }
+    .panel.active { display: flex; }
+
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label, .box > label { font-size: 12px; font-weight: 700; color: #334155; }
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%; background: #ffffff; color: var(--text); border: 1px solid var(--border-strong);
+      border-radius: 8px; padding: 8px 10px; font-size: 12.5px; font-family: inherit;
+    }
+    textarea { font-family: ui-monospace, Consolas, monospace; font-size: 11px; resize: vertical; line-height: 1.45; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+    input[type="file"] { font-size: 11.5px; color: var(--muted); margin-top: 6px; width: 100%; }
+
+    .box { background: var(--card); border: 1px solid var(--border); border-radius: 11px; padding: 12px; }
+    .hint { font-size: 11.5px; color: var(--muted); margin-top: 4px; line-height: 1.45; }
+    .hint code { background: #e2e8f0; padding: 1px 5px; border-radius: 4px; color: #1e293b; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    .inline { display: flex; gap: 8px; align-items: center; }
+    .batch-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+    .mt { margin-top: 8px; }
+    .stat { font-size: 11.5px; color: var(--success); font-weight: 600; flex: 1; }
+    .hidden { display: none !important; }
+
+    .toggles {
+      display: flex; flex-direction: column; gap: 9px;
+      background: var(--card); border: 1px solid var(--border); padding: 12px; border-radius: 11px;
+    }
+    .chk { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #334155; cursor: pointer; }
+    .chk input { width: 15px; height: 15px; accent-color: var(--accent); }
+
+    .btn {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border-strong);
+      border-radius: 8px; padding: 8px 12px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; text-align: center; transition: 0.15s;
+    }
+    .btn:hover:not(:disabled) { background: #e2e8f0; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .btn.primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn.success { background: var(--success); border-color: var(--success); color: #ffffff; }
+    .btn.success:hover:not(:disabled) { background: #047857; }
+    .btn.danger { background: #fef2f2; border-color: #fecaca; color: var(--danger); }
+    .btn.danger:hover:not(:disabled) { background: #fee2e2; }
+    .btn.sm { padding: 6px 8px; font-size: 11.5px; }
+    .btn.full { width: 100%; }
+
+    .lib-tags {
+      display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px;
+      max-height: 115px; overflow-y: auto;
+    }
+    .lib-chip {
+      font-size: 11px; font-weight: 600; background: #ffffff;
+      border: 1px solid var(--border); color: #334155;
+      padding: 3px 8px; border-radius: 999px;
+    }
+
+    .prog-box { background: var(--card); border: 1px solid var(--border); border-radius: 11px; padding: 12px; }
+    .prog-box.hidden { display: none; }
+    .track { height: 8px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+    .fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.15s; }
+    .prog-txt { font-size: 11.5px; color: var(--muted); margin-top: 7px; font-weight: 600; }
+
+    @media (max-width: 960px) {
+      body { height: auto; overflow: auto; }
+      .shell { grid-template-columns: 1fr; height: auto; }
+      .sidebar { height: auto; border-left: none; border-top: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <main class="stage">
+      <div class="topbar">
+        <div class="brand">
+          <span class="dot"></span>
+          <h1>3D Planet Studio <span>FORMAT 7 • SAVED LIBRARY</span></h1>
+        </div>
+        <div id="statusBadge" class="badge">Ready</div>
+      </div>
+      <div class="canvas-box">
+        <canvas id="stageCanvas" width="1280" height="720"></canvas>
+      </div>
+      <div class="transport">
+        <button id="btnPlay" class="btn primary">▶ Play</button>
+        <button id="btnReset" class="btn">⏮ Reset</button>
+        <input id="slider" type="range" min="0" max="1000" value="0" />
+        <span id="timeLabel" class="time">00:00 / 00:00</span>
+      </div>
+    </main>
+
+    <aside class="sidebar">
+      <nav class="tabs">
+        <button class="tab-btn active" data-tab="design">3D Style</button>
+        <button class="tab-btn" data-tab="library">Saved Media</button>
+        <button class="tab-btn" data-tab="data">Data</button>
+        <button class="tab-btn" data-tab="export">Export</button>
+      </nav>
+
+      <!-- TAB 1: 3D STYLE & DESIGN -->
+      <section id="tab-design" class="panel active">
+        <div class="field">
+          <label>Video Title</label>
+          <input id="inpTitle" type="text" />
+        </div>
+        <div class="field">
+          <label>Subtitle</label>
+          <input id="inpSubtitle" type="text" />
+        </div>
+        <div class="field">
+          <label>Source Credit</label>
+          <input id="inpSource" type="text" />
+        </div>
+
+        <div class="box">
+          <label>3D Sphere & Rotation Look</label>
+          <div class="row2 mt">
+            <div class="field">
+              <label>3D Shading Style</label>
+              <select id="selShade3d">
+                <option value="daynight" selected>Day-Night 3D Sphere</option>
+                <option value="soft">Soft Studio 3D Orb</option>
+                <option value="flat">Flat Cutout / Photo</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Auto-Spin Rotation</label>
+              <select id="selSpin">
+                <option value="gentle" selected>Gentle 3D Spin</option>
+                <option value="medium">Steady Spin</option>
+                <option value="off">Static (No Spin)</option>
+              </select>
+            </div>
+          </div>
+          <div class="field mt">
+            <label>3D Light & Shadow Depth: <strong id="valLight">72%</strong></label>
+            <input id="inpLight" type="range" min="20" max="95" step="2" value="72" />
+          </div>
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label>Eye-Friendly Theme</label>
+            <select id="selTheme">
+              <option value="slate" selected>Soft Matte Dark (Space)</option>
+              <option value="editorial">Clean White & Soft Blue</option>
+              <option value="sage">Soft Sage Green</option>
+              <option value="sky">Calm Sky & Mist Blue</option>
+              <option value="paper">Warm Cream Paper</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Alignment</label>
+            <select id="selAlign">
+              <option value="floor" selected>Floor Grounded</option>
+              <option value="center">Center Floating</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label>Size Scaling</label>
+            <select id="selScaleMode">
+              <option value="area" selected>Area Accurate (√Value)</option>
+              <option value="linear">True Diameter (1:1)</option>
+              <option value="balanced">Balanced</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Time/Item: <strong id="valPace">2.2s</strong></label>
+            <input id="inpPace" type="range" min="1.0" max="4.5" step="0.1" value="2.2" />
+          </div>
+        </div>
+
+        <div class="toggles">
+          <label class="chk"><input id="chkZoom" type="checkbox" checked /><span>Dynamic Camera Zoom-Out</span></label>
+          <label class="chk"><input id="chkRings" type="checkbox" checked /><span>Auto Ring Accent on Saturn-Type Items</span></label>
+          <label class="chk"><input id="chkSlowMo" type="checkbox" checked /><span>Top 5 Suspense Slow-Mo</span></label>
+          <label class="chk"><input id="chkIntro" type="checkbox" checked /><span>3-Sec Clean Intro</span></label>
+          <label class="chk"><input id="chkSfx" type="checkbox" checked /><span>Soft Audio SFX</span></label>
+        </div>
+      </section>
+
+      <!-- TAB 2: ONE-TIME PERSISTENT PHOTO & SPACE BG LIBRARY -->
+      <section id="tab-library" class="panel">
+        <div class="box">
+          <label>1. One-Time Planet / Object Photos (Saved in Browser)</label>
+          <p class="hint">Ek baar photos upload karein (naam rakhein: <code>earth.jpg</code>, <code>jupiter.png</code>, <code>sun.jpg</code> ya <code>1.jpg</code>..<code>11.jpg</code>). Agli baar naya JSON daalne par ye photos apne aap kaam karengi!</p>
+          <input id="inpBulkPhotos" type="file" accept="image/*" multiple />
+          <div class="inline mt">
+            <span id="libPhotoCount" class="stat">0 saved photos</span>
+            <button id="btnClearPhotos" class="btn sm danger">Clear Photos</button>
+          </div>
+          <div id="libTags" class="lib-tags"></div>
+        </div>
+
+        <div class="box">
+          <label>2. One-Time Space / Nebula Backdrop (Saved in Browser)</label>
+          <p class="hint">Ek baar apni space photo upload kar lein — har naye video mein use kar sakein.</p>
+          <input id="inpSpaceBg" type="file" accept="image/*" />
+          <div class="inline mt">
+            <span id="spaceBgStatus" class="stat">No space backdrop saved</span>
+            <button id="btnClearSpaceBg" class="btn sm danger">Remove</button>
+          </div>
+          <label class="chk mt"><input id="chkUseSpaceBg" type="checkbox" checked /><span>Use Saved Space Backdrop in Video</span></label>
+          <div class="field mt">
+            <label>Backdrop Blur: <strong id="valBgBlur">2 px</strong></label>
+            <input id="inpBgBlur" type="range" min="0" max="30" step="2" value="2" />
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: DATA (JSON / EXCEL) -->
+      <section id="tab-data" class="panel">
+        <div class="box">
+          <label>Quick Presets (Sirf Data Badalne Ke Liye)</label>
+          <div class="inline mt">
+            <select id="selPreset">
+              <option value="planets">Solar System (Pluto to The Sun)</option>
+              <option value="stars_blackholes">Cosmic Giants: Earth to Phoenix A*</option>
+              <option value="countries">World Countries by Area</option>
+            </select>
+            <button id="btnPreset" class="btn">Load</button>
+          </div>
+        </div>
+
+        <div class="box">
+          <label>Excel / Google Sheets Paste</label>
+          <p class="hint">Columns: <code>rank, name, subtext, value, displayValue, image, fact</code></p>
+          <textarea id="txtCsv" rows="3" placeholder="1&#9;Earth&#9;3rd Planet&#9;12742&#9;12,742 km&#9;earth.jpg&#9;Our home planet."></textarea>
+          <button id="btnCsv" class="btn full mt">Load Sheet Rows</button>
+        </div>
+
+        <div class="box">
+          <label>JSON Editor (Naya Data Paste Karke Apply Karein)</label>
+          <textarea id="txtJson" rows="8" spellcheck="false"></textarea>
+          <div class="row3 mt">
+            <button id="btnApplyJson" class="btn primary sm">Apply JSON</button>
+            <button id="btnSaveJson" class="btn sm">Save .json</button>
+            <label class="btn sm" style="display:flex;align-items:center;justify-content:center;">
+              Open .json
+              <input id="inpJsonFile" type="file" accept=".json" hidden />
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: EXPORT -->
+      <section id="tab-export" class="panel">
+        <div class="box">
+          <label>Batch Export Range (100 Items Safe)</label>
+          <div class="row2 mt">
+            <div class="field"><label>From Rank</label><input id="inpFrom" type="number" min="1" value="11" /></div>
+            <div class="field"><label>To Rank</label><input id="inpTo" type="number" min="1" value="1" /></div>
+          </div>
+          <div class="batch-grid mt">
+            <button class="btn sm batch-btn" data-all="1">All</button>
+            <button class="btn sm batch-btn" data-f="100" data-t="76">100-76</button>
+            <button class="btn sm batch-btn" data-f="75" data-t="51">75-51</button>
+            <button class="btn sm batch-btn" data-f="50" data-t="26">50-26</button>
+            <button class="btn sm batch-btn" data-f="25" data-t="1">25-1</button>
+          </div>
+        </div>
+
+        <div class="box">
+          <label>Direct Video Export (No OBS Needed)</label>
+          <div class="row2 mt">
+            <div class="field">
+              <label>Resolution</label>
+              <select id="selRes">
+                <option value="720" selected>720p (Fast / Safe)</option>
+                <option value="1080">1080p Full HD</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>FPS</label>
+              <select id="selFps">
+                <option value="30" selected>30 FPS</option>
+                <option value="60">60 FPS</option>
+              </select>
+            </div>
+          </div>
+          <div class="inline mt">
+            <button id="btnExportVid" class="btn primary full">🎬 Export 3D Video</button>
+            <button id="btnStop" class="btn danger" disabled>Stop</button>
+          </div>
+        </div>
+
+        <div class="box">
+          <label>Instant Snapshot / Thumbnail PNG</label>
+          <button id="btnSnap" class="btn success full mt">📸 Save Current Frame (1920×1080 PNG)</button>
+        </div>
+
+        <div id="progBox" class="prog-box hidden">
+          <div class="track"><div id="progFill" class="fill"></div></div>
+          <p id="progTxt" class="prog-txt">Ready...</p>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <script>
+    const THEMES = {
+      slate: {
+        bg1: "#0c1018", bg2: "#161e2e", dot: "rgba(255, 255, 255, 0.14)",
+        accent: "#60a5fa", accentLight: "#93c5fd", accentDark: "#1d4ed8", accentText: "#0f172a",
+        text: "#f8fafc", muted: "#cbd5e1", floorLine: "rgba(255, 255, 255, 0.24)", floorTint: "rgba(255, 255, 255, 0.03)",
+        cardBg: "rgba(20, 26, 38, 0.90)", cardBorder: "#364359", chipBg: "rgba(15, 20, 32, 0.85)", trackBg: "#364359",
+        shadow: "rgba(0, 0, 0, 0.42)", shadowFocus: "rgba(0, 0, 0, 0.62)", light: false
+      },
+      editorial: {
+        bg1: "#f8fafc", bg2: "#eef3f9", dot: "rgba(15, 23, 42, 0.08)",
+        accent: "#2563eb", accentLight: "#60a5fa", accentDark: "#1e40af", accentText: "#ffffff",
+        text: "#0f172a", muted: "#475569", floorLine: "#cbd5e1", floorTint: "rgba(15, 23, 42, 0.03)",
+        cardBg: "rgba(255, 255, 255, 0.96)", cardBorder: "#dbe3ee", chipBg: "#f1f5f9", trackBg: "#dbe3ee",
+        shadow: "rgba(15, 23, 42, 0.12)", shadowFocus: "rgba(37, 99, 235, 0.18)", light: true
+      },
+      sage: {
+        bg1: "#f4faf6", bg2: "#e8f3ec", dot: "rgba(21, 128, 61, 0.085)",
+        accent: "#15803d", accentLight: "#4ade80", accentDark: "#166534", accentText: "#ffffff",
+        text: "#0f2419", muted: "#476656", floorLine: "#c4ddcf", floorTint: "rgba(21, 128, 61, 0.035)",
+        cardBg: "rgba(255, 255, 255, 0.96)", cardBorder: "#d2e5d9", chipBg: "#eef7f1", trackBg: "#cfe3d7",
+        shadow: "rgba(15, 36, 25, 0.11)", shadowFocus: "rgba(21, 128, 61, 0.18)", light: true
+      },
+      sky: {
+        bg1: "#f3f8fd", bg2: "#e5eff9", dot: "rgba(2, 132, 199, 0.085)",
+        accent: "#0284c7", accentLight: "#38bdf8", accentDark: "#075985", accentText: "#ffffff",
+        text: "#0c1f33", muted: "#47627d", floorLine: "#c2d8ee", floorTint: "rgba(2, 132, 199, 0.035)",
+        cardBg: "rgba(255, 255, 255, 0.96)", cardBorder: "#d0e1f2", chipBg: "#edf5fc", trackBg: "#cce0f2",
+        shadow: "rgba(12, 31, 51, 0.11)", shadowFocus: "rgba(2, 132, 199, 0.18)", light: true
+      },
+      paper: {
+        bg1: "#faf7f0", bg2: "#f0e8da", dot: "rgba(120, 82, 42, 0.085)",
+        accent: "#9a6324", accentLight: "#c58b43", accentDark: "#6e4416", accentText: "#ffffff",
+        text: "#292017", muted: "#685847", floorLine: "#d8cab5", floorTint: "rgba(120, 82, 42, 0.035)",
+        cardBg: "rgba(255, 253, 249, 0.96)", cardBorder: "#e2d6c3", chipBg: "#f5efe4", trackBg: "#dfd2be",
+        shadow: "rgba(41, 32, 23, 0.11)", shadowFocus: "rgba(154, 99, 36, 0.18)", light: true
+      }
+    };
+
+    const SOFT_ORBS = [
+      ["#60a5fa", "#2563eb", "#1d4ed8"], ["#34d399", "#059669", "#047857"],
+      ["#38bdf8", "#0284c7", "#0369a1"], ["#2dd4bf", "#0d9488", "#0f766e"],
+      ["#818cf8", "#4f46e5", "#4338ca"], ["#94a3b8", "#475569", "#334155"],
+      ["#4ade80", "#16a34a", "#15803d"], ["#a78bfa", "#7c3aed", "#6d28d9"],
+      ["#7dd3fc", "#0369a1", "#0c4a6e"], ["#fbbf24", "#b45309", "#92400e"]
+    ];
+
+    function buildPlanetsPreset() {
+      return {
+        title: "Solar System Size Comparison",
+        subtitle: "Equatorial Diameter (Kilometers) — Pluto to The Sun",
+        source: "Source: NASA Planetary Fact Sheet",
+        theme: "slate",
+        prefix: "",
+        unit: "km",
+        items: [
+          { rank: 11, name: "Pluto", subtext: "Dwarf Planet", value: 2376, displayValue: "2,376 km", image: "pluto.jpg", fact: "Smaller than Earth's Moon, orbiting in the icy Kuiper Belt." },
+          { rank: 10, name: "The Moon", subtext: "Earth's Satellite", value: 3474, displayValue: "3,474 km", image: "moon.jpg", fact: "About 27% the diameter of Earth, driving ocean tides." },
+          { rank: 9, name: "Mercury", subtext: "1st Planet", value: 4879, displayValue: "4,879 km", image: "mercury.jpg", fact: "Smallest major planet and closest to the Sun." },
+          { rank: 8, name: "Mars", subtext: "4th Planet • Red Planet", value: 6779, displayValue: "6,779 km", image: "mars.jpg", fact: "Home to Olympus Mons, the tallest volcano in the Solar System." },
+          { rank: 7, name: "Venus", subtext: "2nd Planet", value: 12104, displayValue: "12,104 km", image: "venus.jpg", fact: "Shrouded in thick clouds with extreme surface pressure." },
+          { rank: 6, name: "Earth", subtext: "3rd Planet • Home", value: 12742, displayValue: "12,742 km", image: "earth.jpg", fact: "Largest rocky planet and only known world with liquid oceans." },
+          { rank: 5, name: "Neptune", subtext: "8th Planet • Ice Giant", value: 49244, displayValue: "49,244 km", image: "neptune.jpg", fact: "Supersonic winds here blow faster than 2,100 km/h." },
+          { rank: 4, name: "Uranus", subtext: "7th Planet • Ice Giant", value: 50724, displayValue: "50,724 km", image: "uranus.jpg", fact: "Rotates on its side with an extreme 98-degree axial tilt." },
+          { rank: 3, name: "Saturn", subtext: "6th Planet • Gas Giant", value: 116460, displayValue: "116,460 km", image: "saturn.jpg", fact: "Famous for its vast, bright icy ring system." },
+          { rank: 2, name: "Jupiter", subtext: "5th Planet • Gas Giant", value: 139820, displayValue: "139,820 km", image: "jupiter.jpg", fact: "Over 1,300 Earths could fit inside Jupiter's volume." },
+          { rank: 1, name: "The Sun", subtext: "G-Type Star", value: 1392700, displayValue: "1,392,700 km", image: "sun.jpg", fact: "Holds 99.86% of the entire mass of our Solar System." }
+        ]
+      };
+    }
+
+    function buildStarsBlackHolesPreset() {
+      return {
+        title: "Cosmic Giants: From Earth to Supermassive Black Holes",
+        subtitle: "Diameter in Million Kilometers (Log/Area Scale)",
+        source: "Source: NASA / ESA / Astrophysical Estimates",
+        theme: "slate",
+        prefix: "",
+        unit: "M km",
+        items: [
+          { rank: 8, name: "Earth", subtext: "Rocky Planet", value: 0.0127, displayValue: "0.0127M km (12,742 km)", image: "earth.jpg", fact: "A tiny speck compared to stars and black holes." },
+          { rank: 7, name: "The Sun", subtext: "Main-Sequence Star", value: 1.39, displayValue: "1.39 Million km", image: "sun.jpg", fact: "109 times wider than Earth's diameter." },
+          { rank: 6, name: "Sirius A", subtext: "Brightest Night Star", value: 2.38, displayValue: "2.38 Million km", image: "sirius.jpg", fact: "About 1.7 times the diameter of our Sun." },
+          { rank: 5, name: "Sagittarius A*", subtext: "Milky Way Black Hole", value: 24, displayValue: "~24 Million km", image: "blackhole.jpg", fact: "Supermassive black hole at the center of our galaxy (~4.3M solar masses)." },
+          { rank: 4, name: "M87*", subtext: "First Imaged Black Hole", value: 40, displayValue: "~40 Million km", image: "blackhole.jpg", fact: "Roughly 6.5 billion solar masses in the Virgo A galaxy." },
+          { rank: 3, name: "Betelgeuse", subtext: "Red Supergiant Star", value: 1060, displayValue: "~1.06 Billion km", image: "betelgeuse.jpg", fact: "If placed at the Sun's spot, its surface would pass Mars and reach the asteroid belt." },
+          { rank: 2, name: "UY Scuti", subtext: "Hypergiant Star", value: 2375, displayValue: "~2.37 Billion km", image: "uyscuti.jpg", fact: "One of the largest known stars by radius." },
+          { rank: 1, name: "Phoenix A*", subtext: "Ultramassive Black Hole", value: 590000, displayValue: "~590 Billion km", image: "blackhole.jpg", fact: "Over 100 billion solar masses — wider than our entire Solar System." }
+        ]
+      };
+    }
+
+    function buildCountriesPreset() {
+      return {
+        title: "Top 10 Largest Countries in the World",
+        subtitle: "Total Area (Million km²)",
+        source: "Source: World Bank / UN",
+        theme: "sage",
+        prefix: "",
+        unit: "M km²",
+        items: [
+          { rank: 10, name: "Algeria", subtext: "Africa", value: 2.38, displayValue: "2.38M km²", image: "10.jpg", fact: "Largest country on the African continent." },
+          { rank: 9, name: "Kazakhstan", subtext: "Central Asia", value: 2.72, displayValue: "2.72M km²", image: "9.jpg", fact: "Largest landlocked country by area." },
+          { rank: 8, name: "Argentina", subtext: "South America", value: 2.78, displayValue: "2.78M km²", image: "8.jpg", fact: "Spans from subtropical north to southern glaciers." },
+          { rank: 7, name: "India", subtext: "South Asia", value: 3.29, displayValue: "3.29M km²", image: "7.jpg", fact: "7th largest by area and #1 most populous nation." },
+          { rank: 6, name: "Australia", subtext: "Oceania", value: 7.69, displayValue: "7.69M km²", image: "6.jpg", fact: "Occupies an entire continent by itself." },
+          { rank: 5, name: "Brazil", subtext: "South America", value: 8.51, displayValue: "8.51M km²", image: "5.jpg", fact: "Covers nearly half of South America." },
+          { rank: 4, name: "China", subtext: "East Asia", value: 9.60, displayValue: "9.60M km²", image: "4.jpg", fact: "Shares land borders with 14 countries." },
+          { rank: 3, name: "United States", subtext: "North America", value: 9.83, displayValue: "9.83M km²", image: "3.jpg", fact: "Spans 50 states across North America." },
+          { rank: 2, name: "Canada", subtext: "North America", value: 9.98, displayValue: "9.98M km²", image: "2.jpg", fact: "Longest coastline in the world." },
+          { rank: 1, name: "Russia", subtext: "Eurasia", value: 17.10, displayValue: "17.10M km²", image: "1.jpg", fact: "Spans 11 time zones across Eurasia." }
+        ]
+      };
+    }
+
+    const VW = 1920, VH = 1080;
+    const INTRO_SEC = 3.0, END_HOLD = 2.8;
+    const TARGET_SCREEN_R = 230;
+    const FLOOR_Y = 785, CENTER_Y = 515;
+
+    const DOTS = Array.from({ length: 85 }, () => ({
+      x: Math.random() * VW, y: 120 + Math.random() * (VH - 260), r: 1.4 + Math.random() * 2.2
+    }));
+
+    const state = {
+      data: buildPlanetsPreset(),
+      activeItems: [],
+      worldBubbles: [],
+      timeline: [],
+
+      // Persistent Media Library (loaded from IndexedDB once, reused across any data!)
+      photoLib: new Map(), // key -> { img, label }
+      spaceBgImg: null,
+      spaceBgLabel: "",
+      useSpaceBg: true,
+      bgBlurPx: 2,
+      bgBlurCache: null,
+
+      // 3D Sphere & Visual Settings
+      shade3d: "daynight", // "daynight" | "soft" | "flat"
+      spinMode: "gentle",  // "gentle" | "medium" | "off"
+      lightDepth: 0.72,
+      showRings: true,
+
+      theme: "slate",
+      align: "floor",
+      scaleMode: "area",
+      pace: 2.2,
+      dynZoom: true,
+      slowMo: true,
+      intro: true,
+      sfx: true,
+
+      playing: false,
+      exporting: false,
+      cancel: false,
+      elapsed: 0,
+      totalDur: 24,
+      lastWall: 0,
+      lastRankSfx: null,
+      audioCtx: null,
+      audioDest: null
+    };
+
+    const $ = id => document.getElementById(id);
+    const canvas = $("stageCanvas");
+    const ctx = canvas.getContext("2d");
+
+    /* =========================================================
+       IndexedDB One-Time Persistent Photo Storage
+       ========================================================= */
+    function openMediaDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error("IndexedDB unavailable"));
+        const req = indexedDB.open("PlanetStudioMediaDB_v1", 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains("photos")) db.createObjectStore("photos", { keyPath: "key" });
+          if (!db.objectStoreNames.contains("meta")) db.createObjectStore("meta", { keyPath: "id" });
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function savePhotoToDB(key, label, blob) {
+      try {
+        const db = await openMediaDB();
+        const tx = db.transaction("photos", "readwrite");
+        tx.objectStore("photos").put({ key, label, blob });
+      } catch (_) {}
+    }
+
+    async function deletePhotoFromDB(key) {
+      try {
+        const db = await openMediaDB();
+        const tx = db.transaction("photos", "readwrite");
+        tx.objectStore("photos").delete(key);
+      } catch (_) {}
+    }
+
+    async function clearAllPhotosDB() {
+      try {
+        const db = await openMediaDB();
+        db.transaction("photos", "readwrite").objectStore("photos").clear();
+      } catch (_) {}
+    }
+
+    async function saveSpaceBgToDB(label, blob) {
+      try {
+        const db = await openMediaDB();
+        db.transaction("meta", "readwrite").objectStore("meta").put({ id: "spaceBg", label, blob });
+      } catch (_) {}
+    }
+
+    async function clearSpaceBgDB() {
+      try {
+        const db = await openMediaDB();
+        db.transaction("meta", "readwrite").objectStore("meta").delete("spaceBg");
+      } catch (_) {}
+    }
+
+    function blobToImage(blob) {
+      return new Promise((resolve) => {
+        const url = URL.createObjectURL(blob);
+        const el = new Image();
+        el.onload = () => resolve(el);
+        el.onerror = () => resolve(null);
+        el.src = url;
+      });
+    }
+
+    async function restoreSavedLibrary() {
+      try {
+        const db = await openMediaDB();
+        const pTx = db.transaction("photos", "readonly");
+        const pReq = pTx.objectStore("photos").getAll();
+        pReq.onsuccess = async () => {
+          for (const rec of (pReq.result || [])) {
+            const img = await blobToImage(rec.blob);
+            if (img) state.photoLib.set(rec.key, { img, label: rec.label });
+          }
+          refreshLibraryUI();
+          if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
+        };
+
+        const mTx = db.transaction("meta", "readonly");
+        const mReq = mTx.objectStore("meta").get("spaceBg");
+        mReq.onsuccess = async () => {
+          const rec = mReq.result;
+          if (rec && rec.blob) {
+            const img = await blobToImage(rec.blob);
+            if (img) {
+              state.spaceBgImg = img;
+              state.spaceBgLabel = rec.label || "Saved Space Photo";
+              state.bgBlurCache = null;
+              refreshLibraryUI();
+              if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
+            }
+          }
+        };
+      } catch (_) {}
+    }
+
+    function refreshLibraryUI() {
+      const uniqueEntries = new Map();
+      state.photoLib.forEach((val) => {
+        if (!uniqueEntries.has(val.label)) uniqueEntries.set(val.label, val.label);
+      });
+      $("libPhotoCount").textContent = `${uniqueEntries.size} saved photos in browser`;
+      $("libTags").innerHTML = Array.from(uniqueEntries.keys())
+        .map(lbl => `<span class="lib-chip">🖼️ ${escapeHtml(lbl)}</span>`)
+        .join("");
+
+      $("spaceBgStatus").textContent = state.spaceBgImg
+        ? `Saved: ${state.spaceBgLabel}`
+        : "No space backdrop saved";
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[m]));
+    }
+
+    // --- Fast Cached Space Backdrop ---
+    function getBlurredSpaceBg() {
+      if (!state.spaceBgImg) return null;
+      const r = state.bgBlurPx;
+      if (r === 0) return state.spaceBgImg;
+      if (state.bgBlurCache && state.bgBlurCache.radius === r) return state.bgBlurCache.canvas;
+
+      const factor = Math.max(2, Math.min(20, Math.round(r * 0.65)));
+      const sw = Math.max(24, Math.round(480 / factor));
+      const sh = Math.max(14, Math.round(270 / factor));
+      const s1 = document.createElement("canvas");
+      s1.width = sw; s1.height = sh;
+      const c1 = s1.getContext("2d");
+      const ir = state.spaceBgImg.width / state.spaceBgImg.height, br = sw / sh;
+      let dw = sw, dh = sh;
+      if (ir > br) dw = sh * ir; else dh = sw / ir;
+      c1.drawImage(state.spaceBgImg, (sw - dw) / 2, (sh - dh) / 2, dw, dh);
+
+      const out = document.createElement("canvas");
+      out.width = 480; out.height = 270;
+      const octx = out.getContext("2d");
+      try { octx.filter = `blur(${Math.max(2, Math.round(r * 0.35))}px)`; } catch (_) {}
+      octx.drawImage(s1, -10, -10, 500, 290);
+      octx.filter = "none";
+
+      state.bgBlurCache = { radius: r, canvas: out };
+      return out;
+    }
+
+    // --- Soft Audio SFX ---
+    function ensureAudio(forExport = false) {
+      if (!state.sfx) return;
+      if (!state.audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) state.audioCtx = new AC();
+      }
+      if (state.audioCtx && state.audioCtx.state === "suspended") state.audioCtx.resume();
+      if (forExport && state.audioCtx) state.audioDest = state.audioCtx.createMediaStreamDestination();
+    }
+
+    function playSfx(rank) {
+      if (!state.sfx || !state.audioCtx) return;
+      const ac = state.audioCtx, now = ac.currentTime;
+      const out = state.exporting && state.audioDest ? state.audioDest : ac.destination;
+      if (rank <= 3) {
+        const notes = rank === 1 ? [392.0, 493.88, 587.33, 783.99] : [392.0, 493.88, 587.33];
+        notes.forEach((f, i) => {
+          const o = ac.createOscillator(), g = ac.createGain();
+          o.type = "sine"; o.frequency.setValueAtTime(f, now + i * 0.05);
+          g.gain.setValueAtTime(0.0001, now + i * 0.05);
+          g.gain.exponentialRampToValueAtTime(0.055, now + i * 0.05 + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.05 + 0.5);
+          o.connect(g); g.connect(out);
+          if (state.exporting && state.audioDest) g.connect(ac.destination);
+          o.start(now + i * 0.05); o.stop(now + i * 0.05 + 0.55);
+        });
+      } else {
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = "sine";
+        o.frequency.setValueAtTime(220, now);
+        o.frequency.exponentialRampToValueAtTime(380, now + 0.075);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.exponentialRampToValueAtTime(0.036, now + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.1);
+        o.connect(g); g.connect(out);
+        if (state.exporting && state.audioDest) g.connect(ac.destination);
+        o.start(now); o.stop(now + 0.11);
+      }
+    }
+
+    // --- World Geometry & Camera Timeline ---
+    function computeRadius(val, minV, maxV) {
+      const v = Math.max(0.001, Number(val) || 0.001);
+      const base = Math.max(0.001, minV);
+      if (state.scaleMode === "linear") return 60 * Math.min(650, v / base);
+      if (state.scaleMode === "balanced") {
+        const norm = (v - base * 0.7) / ((maxV - base * 0.7) || 1);
+        return 75 + Math.pow(Math.max(0.01, Math.min(1, norm)), 0.85) * 290;
+      }
+      return 60 * Math.sqrt(v / base);
+    }
+
+    function durForRank(rank) {
+      if (!state.slowMo) return state.pace;
+      if (rank === 1) return state.pace * 1.75;
+      if (rank <= 3) return state.pace * 1.4;
+      if (rank <= 5) return state.pace * 1.2;
+      return state.pace;
+    }
+
+    function rebuildWorld() {
+      const items = state.activeItems;
+      state.worldBubbles = [];
+      state.timeline = [];
+      if (!items.length) { state.totalDur = 4; return; }
+
+      const vals = items.map(i => Math.max(0.001, Number(i.value) || 0.001));
+      const minV = Math.min(...vals);
+      const maxV = Math.max(...vals);
+
+      let cursorX = 0;
+      items.forEach((item, i) => {
+        const r = computeRadius(item.value, minV, maxV);
+        if (i === 0) cursorX = 0;
+        else {
+          const prev = state.worldBubbles[i - 1];
+          const gap = Math.max(prev.r, r) * 0.42;
+          cursorX = prev.x + prev.r + r + gap;
+        }
+        state.worldBubbles.push({ item, x: cursorX, r, idx: i });
+      });
+
+      let t = state.intro ? INTRO_SEC : 0;
+      state.timeline.push({ t: 0, idx: 0 });
+      if (t > 0) state.timeline.push({ t, idx: 0 });
+
+      t += durForRank(items[0].rank) * 0.55;
+      state.timeline.push({ t, idx: 0 });
+
+      for (let i = 1; i < items.length; i++) {
+        t += durForRank(items[i].rank);
+        state.timeline.push({ t, idx: i });
+      }
+      t += END_HOLD;
+      state.timeline.push({ t, idx: items.length - 1 });
+      state.totalDur = t;
+    }
+
+    function smoothstep(x) {
+      const c = Math.max(0, Math.min(1, x));
+      return c * c * (3 - 2 * c);
+    }
+
+    function sampleCamera(t) {
+      const bubbles = state.worldBubbles;
+      if (!bubbles.length) return { camX: 0, zoom: 1, focusIdx: 0 };
+      if (bubbles.length === 1) return { camX: bubbles[0].x, zoom: TARGET_SCREEN_R / bubbles[0].r, focusIdx: 0 };
+
+      const tl = state.timeline;
+      let i0 = 0, i1 = 0, frac = 0;
+      if (t <= tl[0].t) { i0 = i1 = tl[0].idx; }
+      else if (t >= tl[tl.length - 1].t) { i0 = i1 = tl[tl.length - 1].idx; }
+      else {
+        for (let k = 0; k < tl.length - 1; k++) {
+          if (t >= tl[k].t && t <= tl[k + 1].t) {
+            i0 = tl[k].idx; i1 = tl[k + 1].idx;
+            const span = (tl[k + 1].t - tl[k].t) || 1;
+            frac = smoothstep((t - tl[k].t) / span);
+            break;
+          }
+        }
+      }
+
+      const b0 = bubbles[i0], b1 = bubbles[i1];
+      const camX = b0.x + (b1.x - b0.x) * frac;
+
+      let zoom;
+      if (state.dynZoom) {
+        const camR = b0.r * Math.pow(b1.r / b0.r, frac);
+        zoom = TARGET_SCREEN_R / Math.max(1, camR);
+      } else {
+        const maxR = Math.max(...bubbles.map(b => b.r), 1);
+        zoom = (TARGET_SCREEN_R * 1.15) / maxR;
+      }
+
+      return { camX, zoom, focusIdx: frac >= 0.5 ? i1 : i0 };
+    }
+
+    function fmtTime(s) {
+      const n = Math.max(0, Math.floor(s));
+      return `${String(Math.floor(n / 60)).padStart(2, "0")}:${String(n % 60).padStart(2, "0")}`;
+    }
+
+    function syncUI() {
+      $("inpTitle").value = state.data.title || "";
+      $("inpSubtitle").value = state.data.subtitle || "";
+      $("inpSource").value = state.data.source || "";
+      if (THEMES[state.data.theme]) { state.theme = state.data.theme; $("selTheme").value = state.theme; }
+      $("txtJson").value = JSON.stringify(state.data, null, 2);
+      const ranks = (state.data.items || []).map(i => Number(i.rank)).filter(Boolean);
+      $("inpFrom").value = ranks.length ? Math.max(...ranks) : 11;
+      $("inpTo").value = ranks.length ? Math.min(...ranks) : 1;
+      applyRange();
+    }
+
+    function applyRange() {
+      const a = Number($("inpFrom").value) || 100, b = Number($("inpTo").value) || 1;
+      const hi = Math.max(a, b), lo = Math.min(a, b);
+      const list = (state.data.items || []).filter(i => i.rank <= hi && i.rank >= lo).sort((x, y) => y.rank - x.rank);
+      state.activeItems = list.length ? list : [...(state.data.items || [])].sort((x, y) => y.rank - x.rank);
+      rebuildWorld();
+      resetPlayback();
+      $("statusBadge").textContent = `Active: ${state.activeItems.length}/${state.data.items.length} • ${fmtTime(state.totalDur)}`;
+    }
+
+    // Smart matching by image filename, base name, rank, or planet name
+    function getImg(item) {
+      if (!item) return null;
+      const raw = (item.image || "").trim().toLowerCase();
+      const base = raw.replace(/\.[^.]+$/, "");
+      const nm = (item.name || "").trim().toLowerCase().replace(/^the\s+/, "");
+      return (
+        state.photoLib.get(raw)?.img ||
+        state.photoLib.get(base)?.img ||
+        state.photoLib.get(String(item.rank))?.img ||
+        state.photoLib.get(nm)?.img ||
+        null
+      );
+    }
+
+    function getSpinSpeed() {
+      if (state.spinMode === "off") return 0;
+      if (state.spinMode === "medium") return 0.55;
+      return 0.22;
+    }
+
+    function isRingCandidate(item) {
+      const txt = `${item.name || ""} ${item.subtext || ""}`.toLowerCase();
+      return txt.includes("saturn") || txt.includes("ring");
+    }
+
+    // --- Drawing Helpers ---
+    function rrect(c, x, y, w, h, r) {
+      const rr = Math.min(r, w / 2, h / 2);
+      c.beginPath();
+      c.moveTo(x + rr, y);
+      c.arcTo(x + w, y, x + w, y + h, rr);
+      c.arcTo(x + w, y + h, x, y + h, rr);
+      c.arcTo(x, y + h, x, y, rr);
+      c.arcTo(x, y, x + w, y, rr);
+      c.closePath();
+    }
+
+    function getOrbColors(rank, theme) {
+      if (rank === 1) return { c1: "#f5c451", c2: "#c2821c", c3: "#7c4d09", badge: "#d97706", badgeTxt: "#ffffff" };
+      if (rank === 2) return { c1: "#cbd5e1", c2: "#64748b", c3: "#334155", badge: "#64748b", badgeTxt: "#ffffff" };
+      if (rank === 3) return { c1: "#e6a076", c2: "#b45a2c", c3: "#733414", badge: "#c2592c", badgeTxt: "#ffffff" };
+      const p = SOFT_ORBS[rank % SOFT_ORBS.length];
+      return { c1: p[0], c2: p[1], c3: p[2], badge: p[1], badgeTxt: "#ffffff" };
+    }
+
+    function drawBackground(c, t, cam, theme) {
+      const bg = c.createLinearGradient(0, 0, 0, VH);
+      bg.addColorStop(0, theme.bg1); bg.addColorStop(1, theme.bg2);
+      c.fillStyle = bg; c.fillRect(0, 0, VW, VH);
+
+      let drewSpace = false;
+      if (state.useSpaceBg && state.spaceBgImg) {
+        const src = getBlurredSpaceBg();
+        if (src) {
+          const zoom = 1.04 + 0.03 * Math.sin(t * 0.25);
+          const ir = src.width / src.height, br = VW / VH;
+          let dw = VW * zoom, dh = VH * zoom;
+          if (ir > br) dw = dh * ir; else dh = dw / ir;
+          c.save();
+          c.drawImage(src, (VW - dw) / 2, (VH - dh) / 2, dw, dh);
+          c.restore();
+          drewSpace = true;
+        }
+      }
+
+      if (!drewSpace) {
+        const pxShift = (cam.camX * cam.zoom * 0.08) % VW;
+        c.fillStyle = theme.dot;
+        for (const d of DOTS) {
+          const sx = ((d.x - pxShift) % VW + VW) % VW;
+          c.beginPath(); c.arc(sx, d.y, d.r, 0, Math.PI * 2); c.fill();
+        }
+      }
+
+      if (state.align === "floor") {
+        const fg = c.createLinearGradient(0, FLOOR_Y, 0, VH);
+        fg.addColorStop(0, theme.floorTint);
+        fg.addColorStop(1, "rgba(0,0,0,0)");
+        c.fillStyle = fg;
+        c.fillRect(0, FLOOR_Y, VW, VH - FLOOR_Y);
+
+        c.strokeStyle = theme.floorLine;
+        c.lineWidth = 2;
+        c.beginPath(); c.moveTo(0, FLOOR_Y); c.lineTo(VW, FLOOR_Y); c.stroke();
+      }
+    }
+
+    // Renders a 3D-shaded / auto-spinning planet or sphere
+    function draw3DSphere(c, bubble, sx, sy, sr, t, isFocus, theme) {
+      if (sr < 1.2 || sx + sr < -160 || sx - sr > VW + 160) return;
+
+      const item = bubble.item;
+      const col = getOrbColors(item.rank, theme);
+      const img = getImg(item);
+      const depth = state.lightDepth;
+      const spinPhase = (t * getSpinSpeed() + bubble.idx * 0.9) % 1;
+
+      c.save();
+
+      // Floor Contact Shadow
+      if (state.align === "floor" && sr > 10) {
+        c.beginPath();
+        c.ellipse(sx, FLOOR_Y + 5, sr * 0.72, Math.max(4, sr * 0.075), 0, 0, Math.PI * 2);
+        c.fillStyle = theme.shadow;
+        c.fill();
+      }
+
+      // Back Ring (Saturn-like tilted ring behind sphere)
+      const drawRingHalf = (backHalf) => {
+        if (!state.showRings || !isRingCandidate(item) || sr < 18) return;
+        c.save();
+        c.translate(sx, sy);
+        c.rotate(-0.28);
+        c.beginPath();
+        c.ellipse(0, 0, sr * 1.68, sr * 0.36, 0, backHalf ? Math.PI : 0, backHalf ? Math.PI * 2 : Math.PI);
+        c.strokeStyle = theme.light ? "rgba(180, 150, 100, 0.55)" : "rgba(226, 204, 158, 0.52)";
+        c.lineWidth = Math.max(3, sr * 0.11);
+        c.stroke();
+        c.restore();
+      };
+
+      drawRingHalf(true);
+
+      // Sphere Elevation Shadow
+      c.shadowColor = isFocus ? theme.shadowFocus : theme.shadow;
+      c.shadowBlur = isFocus ? 30 : 14;
+      c.shadowOffsetY = isFocus ? 10 : 5;
+
+      c.beginPath(); c.arc(sx, sy, sr, 0, Math.PI * 2);
+      c.fillStyle = theme.cardBg;
+      c.fill();
+      c.shadowBlur = 0; c.shadowOffsetY = 0;
+
+      if (img) {
+        c.save();
+        c.beginPath(); c.arc(sx, sy, sr, 0, Math.PI * 2); c.clip();
+
+        if (state.shade3d === "flat") {
+          const ir = img.width / img.height;
+          let dw = sr * 2, dh = sr * 2;
+          if (ir > 1) dw = dh * ir; else dh = dw / ir;
+          c.drawImage(img, sx - dw / 2, sy - dh / 2, dw, dh);
+        } else {
+          // Seamless horizontal wrap for rotating 3D globe illusion
+          const ir = img.width / img.height;
+          let tileW = sr * 2, tileH = sr * 2;
+          if (ir > 1) tileW = tileH * ir; else tileH = tileW / ir;
+          // Ensure tile covers full diameter cleanly
+          const drawW = Math.max(sr * 2.1, tileW);
+          const drawH = Math.max(sr * 2.1, tileH);
+          const shift = spinPhase * drawW;
+
+          c.drawImage(img, sx - drawW / 2 - shift, sy - drawH / 2, drawW, drawH);
+          c.drawImage(img, sx - drawW / 2 - shift + drawW, sy - drawH / 2, drawW, drawH);
+
+          // 3D Spherical Day-Night Terminator & Curvature Shading
+          const lightX = sx - sr * 0.36;
+          const lightY = sy - sr * 0.38;
+          const sphereGrad = c.createRadialGradient(lightX, lightY, sr * 0.12, sx, sy, sr * 1.05);
+          if (state.shade3d === "daynight") {
+            sphereGrad.addColorStop(0, `rgba(255, 250, 235, ${0.24 * depth})`);
+            sphereGrad.addColorStop(0.52, "rgba(0, 0, 0, 0)");
+            sphereGrad.addColorStop(0.84, `rgba(8, 12, 22, ${0.58 * depth})`);
+            sphereGrad.addColorStop(1, `rgba(4, 6, 12, ${0.86 * depth})`);
+          } else {
+            sphereGrad.addColorStop(0, `rgba(255, 255, 255, ${0.18 * depth})`);
+            sphereGrad.addColorStop(0.7, "rgba(0, 0, 0, 0)");
+            sphereGrad.addColorStop(1, `rgba(15, 23, 42, ${0.38 * depth})`);
+          }
+          c.fillStyle = sphereGrad;
+          c.fillRect(sx - sr, sy - sr, sr * 2, sr * 2);
+        }
+        c.restore();
+      } else {
+        // Procedural 3D Sphere when no photo is attached
+        const lightX = sx - sr * 0.34;
+        const lightY = sy - sr * 0.36;
+        const grad = c.createRadialGradient(lightX, lightY, sr * 0.08, sx, sy, sr);
+        grad.addColorStop(0, col.c1);
+        grad.addColorStop(0.62, col.c2);
+        grad.addColorStop(1, col.c3);
+        c.beginPath(); c.arc(sx, sy, sr, 0, Math.PI * 2);
+        c.fillStyle = grad;
+        c.fill();
+
+        if (state.shade3d === "daynight" && sr > 18) {
+          c.save();
+          c.beginPath(); c.arc(sx, sy, sr, 0, Math.PI * 2); c.clip();
+          const nightGrad = c.createLinearGradient(sx - sr * 0.3, sy - sr * 0.3, sx + sr, sy + sr);
+          nightGrad.addColorStop(0, "rgba(0,0,0,0)");
+          nightGrad.addColorStop(0.58, "rgba(0,0,0,0)");
+          nightGrad.addColorStop(1, `rgba(5, 8, 16, ${0.65 * depth})`);
+          c.fillStyle = nightGrad;
+          c.fillRect(sx - sr, sy - sr, sr * 2, sr * 2);
+          c.restore();
+        }
+      }
+
+      // Soft Top-Left Highlight
+      if (state.shade3d !== "flat" && sr > 22) {
+        c.beginPath();
+        c.ellipse(sx - sr * 0.28, sy - sr * 0.34, sr * 0.24, sr * 0.12, -0.55, 0, Math.PI * 2);
+        c.fillStyle = `rgba(255, 255, 255, ${0.20 * depth})`;
+        c.fill();
+      }
+
+      // Sphere Rim
+      c.beginPath(); c.arc(sx, sy, sr, 0, Math.PI * 2);
+      c.lineWidth = isFocus ? 2.8 : 1.6;
+      c.strokeStyle = isFocus ? col.badge : (theme.light ? "rgba(255,255,255,0.75)" : "rgba(255,255,255,0.22)");
+      c.stroke();
+
+      drawRingHalf(false);
+
+      // Labels Above & Below Sphere
+      if (sr > 22) {
+        const topY = sy - sr;
+        const clampedTop = Math.max(175, topY);
+        c.textAlign = "center";
+        c.textBaseline = "alphabetic";
+
+        if (sr > 45) {
+          const pillW = item.rank >= 100 ? 74 : 60;
+          const pillH = sr > 80 ? 32 : 25;
+          rrect(c, sx - pillW / 2, clampedTop - pillH - 46, pillW, pillH, 9);
+          c.fillStyle = col.badge; c.fill();
+          c.fillStyle = col.badgeTxt;
+          c.font = `800 ${sr > 80 ? 18 : 14.5}px system-ui, sans-serif`;
+          c.fillText(`#${item.rank}`, sx, clampedTop - 46 - pillH * 0.24);
+        }
+
+        c.fillStyle = theme.text;
+        c.font = `800 ${sr > 110 ? 27 : sr > 55 ? 20 : 15.5}px system-ui, sans-serif`;
+        let lbl = String(item.name || "");
+        if (lbl.length > 20) lbl = lbl.slice(0, 18) + "...";
+        c.fillText(lbl, sx, clampedTop - 20);
+
+        if (sr > 55) {
+          c.fillStyle = col.badge;
+          c.font = `800 ${sr > 110 ? 23 : 17.5}px system-ui, sans-serif`;
+          c.fillText(item.displayValue || String(item.value), sx, sy + sr + 34);
+        }
+      }
+
+      c.restore();
+    }
+
+    function drawSpotlightBar(c, bubble, firstBubble, theme) {
+      if (!bubble) return;
+      const item = bubble.item;
+      const col = getOrbColors(item.rank, theme);
+      const bw = 1480, bh = 94, bx = (VW - bw) / 2, by = 928;
+
+      c.save();
+      c.shadowColor = theme.shadow; c.shadowBlur = 18; c.shadowOffsetY = 5;
+      rrect(c, bx, by, bw, bh, 18);
+      c.fillStyle = theme.cardBg; c.fill();
+      c.shadowBlur = 0; c.shadowOffsetY = 0;
+      c.lineWidth = 1.5; c.strokeStyle = theme.cardBorder; c.stroke();
+
+      c.save();
+      rrect(c, bx, by, bw, bh, 18); c.clip();
+      c.fillStyle = col.badge; c.fillRect(bx, by, 6, bh);
+      c.restore();
+
+      rrect(c, bx + 22, by + 18, 92, 58, 12);
+      c.fillStyle = col.badge; c.fill();
+      c.fillStyle = col.badgeTxt; c.font = "800 26px system-ui, sans-serif";
+      c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillText(`#${item.rank}`, bx + 68, by + 48);
+
+      c.textAlign = "left"; c.textBaseline = "alphabetic";
+      c.fillStyle = theme.text; c.font = "800 24px system-ui, sans-serif";
+      const headline = `${item.name}  •  ${item.displayValue || item.value}${item.subtext ? "  (" + item.subtext + ")" : ""}`;
+      c.fillText(headline.slice(0, 68), bx + 134, by + 41);
+
+      c.fillStyle = theme.muted; c.font = "500 19.5px system-ui, sans-serif";
+      c.fillText(String(item.fact || "").slice(0, 92), bx + 134, by + 74);
+
+      if (firstBubble && firstBubble.item.value > 0) {
+        const mult = (Number(item.value) || 0) / Number(firstBubble.item.value);
+        const multTxt = mult >= 100 ? `${Math.round(mult).toLocaleString()}×` : `${mult.toFixed(1)}×`;
+        const pillW = 236;
+        rrect(c, bx + bw - pillW - 18, by + 17, pillW, 60, 12);
+        c.fillStyle = theme.chipBg; c.fill();
+        c.lineWidth = 1; c.strokeStyle = theme.cardBorder; c.stroke();
+        c.textAlign = "center";
+        c.fillStyle = col.badge; c.font = "800 23px system-ui, sans-serif";
+        c.fillText(multTxt, bx + bw - pillW / 2 - 18, by + 44);
+        c.fillStyle = theme.muted; c.font = "600 13.5px system-ui, sans-serif";
+        c.fillText(`vs ${String(firstBubble.item.name).slice(0, 15)}`, bx + bw - pillW / 2 - 18, by + 66);
+      }
+      c.restore();
+    }
+
+    function drawIntro(c, t, theme) {
+      const f = Math.min(1, t / INTRO_SEC);
+      const alpha = f > 0.8 ? 1 - (f - 0.8) / 0.2 : 1;
+
+      c.save(); c.globalAlpha = alpha;
+      c.shadowColor = theme.shadowFocus; c.shadowBlur = 32; c.shadowOffsetY = 12;
+      rrect(c, VW / 2 - 330, 325, 660, 335, 26);
+      c.fillStyle = theme.cardBg; c.fill();
+      c.shadowBlur = 0; c.shadowOffsetY = 0;
+
+      c.save();
+      rrect(c, VW / 2 - 330, 325, 660, 335, 26); c.clip();
+      c.fillStyle = theme.accent; c.fillRect(VW / 2 - 330, 325, 660, 6);
+      c.restore();
+      rrect(c, VW / 2 - 330, 325, 660, 335, 26);
+      c.lineWidth = 1.5; c.strokeStyle = theme.cardBorder; c.stroke();
+
+      [66, 46, 26].forEach((r, idx) => {
+        c.beginPath(); c.arc(VW / 2, 434, r, 0, Math.PI * 2);
+        c.strokeStyle = theme.accent; c.globalAlpha = alpha * (0.22 + idx * 0.26);
+        c.lineWidth = 2.8; c.stroke();
+      });
+      c.globalAlpha = alpha;
+
+      c.textAlign = "center";
+      c.fillStyle = theme.text; c.font = "800 30px system-ui, sans-serif";
+      c.fillText("3D SCALE COMPARISON", VW / 2, 548);
+
+      const hi = state.activeItems[0]?.rank ?? "", lo = state.activeItems[state.activeItems.length - 1]?.rank ?? "";
+      c.fillStyle = theme.muted; c.font = "600 21px system-ui, sans-serif";
+      c.fillText(`Smallest (#${hi})  →  Giant (#${lo})`, VW / 2, 592);
+
+      rrect(c, VW / 2 - 200, 624, 400, 8, 4);
+      c.fillStyle = theme.trackBg; c.fill();
+      rrect(c, VW / 2 - 200, 624, 400 * f, 8, 4);
+      c.fillStyle = theme.accent; c.fill();
+      c.restore();
+    }
+
+    function render(targetCtx, w, h, t, doSfx = false) {
+      targetCtx.setTransform(w / VW, 0, 0, h / VH, 0, 0);
+      const theme = THEMES[state.theme] || THEMES.slate;
+      const isIntro = state.intro && t < INTRO_SEC;
+      const cam = sampleCamera(t);
+
+      drawBackground(targetCtx, t, cam, theme);
+
+      targetCtx.textAlign = "center"; targetCtx.textBaseline = "alphabetic";
+      targetCtx.fillStyle = theme.text; targetCtx.font = "800 44px system-ui, sans-serif";
+      targetCtx.fillText(state.data.title || "", VW / 2, 64);
+
+      targetCtx.fillStyle = theme.muted; targetCtx.font = "500 22px system-ui, sans-serif";
+      targetCtx.fillText(state.data.subtitle || "", VW / 2, 100);
+
+      if (isIntro) {
+        drawIntro(targetCtx, t, theme);
+      } else if (state.worldBubbles.length) {
+        const focusBubble = state.worldBubbles[cam.focusIdx];
+
+        state.worldBubbles.forEach((b, i) => {
+          if (i === cam.focusIdx) return;
+          const sx = VW / 2 + (b.x - cam.camX) * cam.zoom;
+          const sr = b.r * cam.zoom;
+          const sy = state.align === "floor" ? FLOOR_Y - sr : CENTER_Y;
+          draw3DSphere(targetCtx, b, sx, sy, sr, t, false, theme);
+        });
+
+        if (focusBubble) {
+          const sx = VW / 2 + (focusBubble.x - cam.camX) * cam.zoom;
+          const sr = focusBubble.r * cam.zoom;
+          const sy = state.align === "floor" ? FLOOR_Y - sr : CENTER_Y;
+          draw3DSphere(targetCtx, focusBubble, sx, sy, sr, t, true, theme);
+
+          if (doSfx && state.lastRankSfx !== focusBubble.item.rank) {
+            state.lastRankSfx = focusBubble.item.rank;
+            playSfx(focusBubble.item.rank);
+          }
+        }
+
+        drawSpotlightBar(targetCtx, focusBubble, state.worldBubbles[0], theme);
+      }
+
+      if (state.data.source) {
+        targetCtx.textAlign = "right"; targetCtx.fillStyle = theme.muted;
+        targetCtx.font = "500 17px system-ui, sans-serif";
+        targetCtx.fillText(state.data.source, VW - 28, VH - 18);
+      }
+      const p = Math.min(1, Math.max(0, t / (state.totalDur || 1)));
+      targetCtx.fillStyle = theme.trackBg;
+      targetCtx.fillRect(0, VH - 6, VW, 6);
+      targetCtx.fillStyle = theme.accent;
+      targetCtx.fillRect(0, VH - 6, VW * p, 6);
+    }
+
+    // --- Playback ---
+    function updateBar() {
+      $("slider").value = Math.round((state.elapsed / (state.totalDur || 1)) * 1000);
+      $("timeLabel").textContent = `${fmtTime(state.elapsed)} / ${fmtTime(state.totalDur)}`;
+    }
+
+    function resetPlayback() {
+      state.playing = false;
+      state.elapsed = 0;
+      state.lastRankSfx = null;
+      $("btnPlay").textContent = "▶ Play";
+      updateBar();
+      render(ctx, canvas.width, canvas.height, 0, false);
+    }
+
+    function loop(now) {
+      if (!state.playing) return;
+      const dt = Math.min(0.05, Math.max(0.001, (now - state.lastWall) / 1000));
+      state.lastWall = now;
+      state.elapsed += dt;
+      if (state.elapsed >= state.totalDur) {
+        state.elapsed = state.totalDur;
+        render(ctx, canvas.width, canvas.height, state.elapsed, false);
+        updateBar();
+        state.playing = false;
+        $("btnPlay").textContent = "▶ Play";
+        return;
+      }
+      render(ctx, canvas.width, canvas.height, state.elapsed, true);
+      updateBar();
+      requestAnimationFrame(loop);
+    }
+
+    // --- Direct Video & PNG Export ---
+    function downloadBlob(blob, name) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+
+    async function exportVideo() {
+      if (state.exporting || !state.activeItems.length) return;
+      state.playing = false; state.exporting = true; state.cancel = false; state.lastRankSfx = null;
+
+      const res = Number($("selRes").value), fps = Number($("selFps").value);
+      const outW = res === 1080 ? 1920 : 1280, outH = res === 1080 ? 1080 : 720;
+      canvas.width = outW; canvas.height = outH;
+
+      $("progBox").classList.remove("hidden");
+      $("progFill").style.width = "0%";
+      $("progTxt").textContent = `Recording ${outW}×${outH} @ ${fps}fps... Tab khula rakhein.`;
+      $("btnExportVid").disabled = true; $("btnStop").disabled = false;
+
+      ensureAudio(true);
+      const vStream = canvas.captureStream(fps);
+      const tracks = [...vStream.getVideoTracks()];
+      if (state.sfx && state.audioDest) tracks.push(...state.audioDest.stream.getAudioTracks());
+      const stream = new MediaStream(tracks);
+
+      const mimes = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm"];
+      const mimeType = mimes.find(m => MediaRecorder.isTypeSupported(m)) || "";
+      const chunks = [];
+      const rec = new MediaRecorder(stream, {
+        mimeType: mimeType || undefined,
+        videoBitsPerSecond: res === 1080 ? 8_000_000 : 4_500_000
+      });
+      rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+      const done = new Promise(r => rec.onstop = r);
+
+      rec.start(250);
+      const t0 = performance.now();
+
+      await new Promise(resolve => {
+        function step(now) {
+          if (state.cancel) return resolve();
+          const t = (now - t0) / 1000;
+          const pct = Math.min(100, Math.round((t / state.totalDur) * 100));
+          $("progFill").style.width = pct + "%";
+          $("progTxt").textContent = `Exporting 3D Video: ${pct}% (${fmtTime(t)} / ${fmtTime(state.totalDur)})`;
+          render(ctx, outW, outH, Math.min(t, state.totalDur), true);
+          state.elapsed = Math.min(t, state.totalDur);
+          updateBar();
+          if (t >= state.totalDur) return resolve();
+          requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      });
+
+      if (rec.state !== "inactive") rec.stop();
+      await done;
+
+      if (!state.cancel && chunks.length) {
+        const ext = mimeType.includes("mp4") ? "mp4" : "webm";
+        const blob = new Blob(chunks, { type: mimeType || "video/webm" });
+        const hi = state.activeItems[0]?.rank ?? "start", lo = state.activeItems[state.activeItems.length - 1]?.rank ?? "end";
+        downloadBlob(blob, `3d_planets_${hi}_to_${lo}_${res}p.${ext}`);
+        $("progTxt").textContent = `Saved! 3d_planets_${hi}_to_${lo}_${res}p.${ext} (${(blob.size / 1048576).toFixed(1)} MB)`;
+      } else {
+        $("progTxt").textContent = "Export cancelled.";
+      }
+
+      canvas.width = 1280; canvas.height = 720;
+      state.exporting = false;
+      $("btnExportVid").disabled = false; $("btnStop").disabled = true;
+      render(ctx, canvas.width, canvas.height, state.elapsed, false);
+    }
+
+    function saveSnapshot() {
+      const off = document.createElement("canvas");
+      off.width = 1920; off.height = 1080;
+      render(off.getContext("2d"), 1920, 1080, state.elapsed, false);
+      off.toBlob(blob => downloadBlob(blob, `3d_frame_${Math.round(state.elapsed)}s.png`), "image/png");
+    }
+
+    // --- Event Bindings ---
+    document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(x => x.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(x => x.classList.remove("active"));
+      b.classList.add("active"); $("tab-" + b.dataset.tab).classList.add("active");
+    }));
+
+    $("btnPlay").addEventListener("click", () => {
+      if (state.exporting) return;
+      if (state.playing) { state.playing = false; $("btnPlay").textContent = "▶ Play"; }
+      else {
+        ensureAudio(false);
+        if (state.elapsed >= state.totalDur - 0.05) { state.elapsed = 0; state.lastRankSfx = null; }
+        state.playing = true; state.lastWall = performance.now();
+        $("btnPlay").textContent = "⏸ Pause";
+        requestAnimationFrame(loop);
+      }
+    });
+    $("btnReset").addEventListener("click", () => { if (!state.exporting) resetPlayback(); });
+    $("slider").addEventListener("input", e => {
+      if (state.exporting) return;
+      state.elapsed = (Number(e.target.value) / 1000) * state.totalDur;
+      updateBar();
+      render(ctx, canvas.width, canvas.height, state.elapsed, false);
+    });
+
+    const redraw = () => {
+      state.data.title = $("inpTitle").value;
+      state.data.subtitle = $("inpSubtitle").value;
+      state.data.source = $("inpSource").value;
+      state.theme = $("selTheme").value;
+      state.data.theme = state.theme;
+      state.align = $("selAlign").value;
+      state.shade3d = $("selShade3d").value;
+      state.spinMode = $("selSpin").value;
+      $("txtJson").value = JSON.stringify(state.data, null, 2);
+      if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
+    };
+    ["inpTitle", "inpSubtitle", "inpSource", "selTheme", "selAlign", "selShade3d", "selSpin"].forEach(id => {
+      $(id).addEventListener("input", redraw); $(id).addEventListener("change", redraw);
+    });
+
+    $("inpLight").addEventListener("input", e => {
+      const pct = Number(e.target.value);
+      state.lightDepth = pct / 100;
+      $("valLight").textContent = `${pct}%`;
+      if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
+    });
+
+    $("selScaleMode").addEventListener("change", e => {
+      state.scaleMode = e.target.value; rebuildWorld();
+      if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
+    });
+    $("inpPace").addEventListener("input", e => {
+      state.pace = Number(e.target.value);
+      $("valPace").textContent = state.pace.toFixed(1) + "s";
+      rebuildWorld(); updateBar();
+      $("statusBadge").textContent = `Active: ${state.activeItems.length}/${state.data.items.length} • ${fmtTime(state.totalDur)}`;
+    });
+    $("chkZoom").addEventListener("change", e => { state.dynZoom = e.target.checked; if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false); });
+    $("chkRings").addEventListener("change", e => { state.showRings = e.target.checked; if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false); });
+    $("chkSlowMo").addEventListener("change", e => { state.slowMo = e.target.checked; rebuildWorld(); updateBar(); });
+    $("chkIntro").addEventListener("change", e => { state.intro = e.target.checked; rebuildWorld(); resetPlayback(); });
+    $("chkSfx").addEventListener("change", e => { state.sfx = e.target.checked; });
+
+    // One-Time Bulk Photos Upload (Saved to IndexedDB)
+    $("inpBulkPhotos").addEventListener("change", async e => {
+      for (const f of Array.from(e.target.files || [])) {
+        const img = await blobToImage(f);
+        if (img) {
+          const low = f.name.toLowerCase();
+          const base = low.replace(/\.[^.]+$/, "");
+          const entry = { img, label: f.name };
+          state.photoLib.set(low, entry);
+          state.photoLib.set(base, entry);
+          await savePhotoToDB(low, f.name, f);
+          await savePhotoToDB(base, f.name, f);
+        }
+      }
+      refreshLibraryUI();
+      if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
+    });
+
+    $("btnClearPhotos").addEventListener("click", async () => {
+      state.photoLib.clear();
+      $("inpBulkPhotos").value = "";
+      await clearAllPhotosDB();
+      refreshLibraryUI();
+      if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
+    });
+
+    // One-Time Space Backdrop Upload (Saved to IndexedDB)
+    $("inpSpaceBg").addEventListener("change", async e => {
+      const f = e.target.files?.[0]; if (!f) return;
+      const img = await blobToImage(f);
+      if (img) {
+        state.spaceBgImg = img;
+        state.spaceBgLabel = f.name;
+        state.bgBlurCache = null;
+        await saveSpaceBgToDB(f.name, f);
+        refreshLibraryUI();
+        if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
+      }
+    });
+
+    $("btnClearSpaceBg").addEventListener("click", async () => {
+      state.spaceBgImg = null;
+      state.spaceBgLabel = "";
+      state.bgBlurCache = null;
+      $("inpSpaceBg").value = "";
+      await clearSpaceBgDB();
+      refreshLibraryUI();
+      if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
+    });
+
+    $("chkUseSpaceBg").addEventListener("change", e => {
+      state.useSpaceBg = e.target.checked;
+      if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
+    });
+    $("inpBgBlur").addEventListener("input", e => {
+      state.bgBlurPx = Number(e.target.value);
+      state.bgBlurCache = null;
+      $("valBgBlur").textContent = `${state.bgBlurPx} px`;
+      if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
+    });
+
+    $("btnPreset").addEventListener("click", () => {
+      const p = $("selPreset").value;
+      if (p === "stars_blackholes") state.data = buildStarsBlackHolesPreset();
+      else if (p === "countries") state.data = buildCountriesPreset();
+      else state.data = buildPlanetsPreset();
+      syncUI();
+    });
+
+    $("btnCsv").addEventListener("click", () => {
+      const rows = $("txtCsv").value.trim().split(/\r?\n/).filter(Boolean);
+      const items = [];
+      for (const line of rows) {
+        const c = line.split(line.includes("\t") ? "\t" : ",").map(s => s.trim().replace(/^"|"$/g, ""));
+        const rank = Number(c[0]); if (!rank) continue;
+        const val = Number(String(c[3] || "0").replace(/[^0-9.-]/g, "")) || 0;
+        items.push({ rank, name: c[1] || `Item #${rank}`, subtext: c[2] || "", value: val, displayValue: c[4] || String(val), image: c[5] || `${rank}.jpg`, fact: c[6] || "" });
+      }
+      if (!items.length) return alert("Valid rows nahi mile!");
+      state.data.items = items;
+      syncUI(); alert(items.length + " items loaded!");
+    });
+
+    $("btnApplyJson").addEventListener("click", () => {
+      try {
+        const obj = JSON.parse($("txtJson").value);
+        if (!Array.isArray(obj.items)) throw new Error("'items' array missing");
+        state.data = obj; syncUI();
+      } catch (err) { alert("JSON Error: " + err.message); }
+    });
+    $("btnSaveJson").addEventListener("click", () => downloadBlob(new Blob([JSON.stringify(state.data, null, 2)], { type: "application/json" }), "3d_planet_data.json"));
+    $("inpJsonFile").addEventListener("change", async e => {
+      const f = e.target.files?.[0]; if (!f) return;
+      try { state.data = JSON.parse(await f.text()); syncUI(); } catch (err) { alert("JSON Error: " + err.message); }
+    });
+
+    $("inpFrom").addEventListener("change", applyRange);
+    $("inpTo").addEventListener("change", applyRange);
+    document.querySelectorAll(".batch-btn").forEach(b => b.addEventListener("click", () => {
+      if (b.dataset.all) {
+        const r = state.data.items.map(i => i.rank);
+        $("inpFrom").value = Math.max(...r); $("inpTo").value = Math.min(...r);
+      } else { $("inpFrom").value = b.dataset.f; $("inpTo").value = b.dataset.t; }
+      applyRange();
+    }));
+
+    $("btnExportVid").addEventListener("click", exportVideo);
+    $("btnStop").addEventListener("click", () => { state.cancel = true; });
+    $("btnSnap").addEventListener("click", saveSnapshot);
+
+    syncUI();
+    refreshLibraryUI();
+    restoreSavedLibrary();
+  </script>
+</body>
+</html>

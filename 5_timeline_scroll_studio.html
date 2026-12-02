@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Format 5: Minimalist History & Timeline Studio</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #f4f7fb;
+      --panel: #ffffff;
+      --surface-2: #f1f5f9;
+      --card: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --success: #059669;
+      --danger: #dc2626;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+    }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+    }
+    .shell { display: grid; grid-template-columns: 1fr 380px; height: 100vh; }
+
+    /* Left Preview Stage */
+    .stage { display: flex; flex-direction: column; padding: 16px 20px; gap: 12px; min-width: 0; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+    .brand h1 { font-size: 16.5px; font-weight: 800; letter-spacing: -0.2px; }
+    .brand span {
+      font-size: 11px; background: #dbeafe; color: #1d4ed8;
+      padding: 3px 8px; border-radius: 999px; margin-left: 6px; font-weight: 700;
+    }
+    .badge {
+      font-size: 12px; color: var(--muted); background: var(--panel);
+      border: 1px solid var(--border); padding: 5px 13px; border-radius: 999px; font-weight: 600;
+    }
+
+    .canvas-box {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      background: #e9eef5; border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px; min-height: 0; overflow: hidden;
+    }
+    canvas {
+      max-width: 100%; max-height: 100%; aspect-ratio: 16 / 9;
+      border-radius: 10px; background: #ffffff;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.10);
+    }
+
+    .transport {
+      display: flex; align-items: center; gap: 10px; background: var(--panel);
+      border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px;
+      box-shadow: var(--shadow);
+    }
+    #slider { flex: 1; accent-color: var(--accent); cursor: pointer; }
+    .time { font-family: ui-monospace, monospace; font-size: 12px; color: var(--muted); min-width: 96px; text-align: right; font-weight: 600; }
+
+    /* Right Minimalist Sidebar */
+    .sidebar {
+      background: var(--panel); border-left: 1px solid var(--border);
+      display: flex; flex-direction: column; height: 100vh;
+    }
+    .tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      border-bottom: 1px solid var(--border); background: var(--card);
+    }
+    .tab-btn {
+      background: transparent; color: var(--muted); border: none; padding: 13px 6px;
+      font-size: 13px; font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent;
+      transition: 0.15s;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); background: var(--panel); }
+
+    .panel { display: none; flex: 1; overflow-y: auto; padding: 16px; flex-direction: column; gap: 13px; }
+    .panel.active { display: flex; }
+
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label, .box > label { font-size: 12px; font-weight: 700; color: #334155; }
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%; background: #ffffff; color: var(--text); border: 1px solid var(--border-strong);
+      border-radius: 8px; padding: 8px 10px; font-size: 12.5px; font-family: inherit;
+      transition: border-color 0.15s;
+    }
+    textarea { font-family: ui-monospace, Consolas, monospace; font-size: 11px; resize: vertical; line-height: 1.45; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+    input[type="file"] { font-size: 11.5px; color: var(--muted); margin-top: 6px; width: 100%; }
+
+    .box { background: var(--card); border: 1px solid var(--border); border-radius: 11px; padding: 12px; }
+    .hint { font-size: 11.5px; color: var(--muted); margin-top: 4px; line-height: 1.45; }
+    .hint code { background: #e2e8f0; padding: 1px 5px; border-radius: 4px; color: #1e293b; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    .inline { display: flex; gap: 8px; align-items: center; }
+    .batch-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+    .mt { margin-top: 8px; }
+    .stat { font-size: 11.5px; color: var(--success); font-weight: 600; flex: 1; }
+
+    .toggles {
+      display: flex; flex-direction: column; gap: 9px;
+      background: var(--card); border: 1px solid var(--border); padding: 12px; border-radius: 11px;
+    }
+    .chk { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #334155; cursor: pointer; }
+    .chk input { width: 15px; height: 15px; accent-color: var(--accent); }
+
+    .btn {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border-strong);
+      border-radius: 8px; padding: 8px 12px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; text-align: center; transition: 0.15s;
+    }
+    .btn:hover:not(:disabled) { background: #e2e8f0; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .btn.primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn.success { background: var(--success); border-color: var(--success); color: #ffffff; }
+    .btn.success:hover:not(:disabled) { background: #047857; }
+    .btn.danger { background: #fef2f2; border-color: #fecaca; color: var(--danger); }
+    .btn.danger:hover:not(:disabled) { background: #fee2e2; }
+    .btn.sm { padding: 6px 8px; font-size: 11.5px; }
+    .btn.full { width: 100%; }
+
+    .prog-box { background: var(--card); border: 1px solid var(--border); border-radius: 11px; padding: 12px; }
+    .prog-box.hidden { display: none; }
+    .track { height: 8px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+    .fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.15s; }
+    .prog-txt { font-size: 11.5px; color: var(--muted); margin-top: 7px; font-weight: 600; }
+
+    @media (max-width: 960px) {
+      body { height: auto; overflow: auto; }
+      .shell { grid-template-columns: 1fr; height: auto; }
+      .sidebar { height: auto; border-left: none; border-top: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <main class="stage">
+      <div class="topbar">
+        <div class="brand">
+          <span class="dot"></span>
+          <h1>History Timeline Studio <span>FORMAT 5 • CLEAN</span></h1>
+        </div>
+        <div id="statusBadge" class="badge">Ready</div>
+      </div>
+      <div class="canvas-box">
+        <canvas id="stageCanvas" width="1280" height="720"></canvas>
+      </div>
+      <div class="transport">
+        <button id="btnPlay" class="btn primary">▶ Play Timeline</button>
+        <button id="btnReset" class="btn">⏮ Reset</button>
+        <input id="slider" type="range" min="0" max="1000" value="0" />
+        <span id="timeLabel" class="time">00:00 / 00:00</span>
+      </div>
+    </main>
+
+    <aside class="sidebar">
+      <nav class="tabs">
+        <button class="tab-btn active" data-tab="design">Design</button>
+        <button class="tab-btn" data-tab="data">Data & Photos</button>
+        <button class="tab-btn" data-tab="export">Export</button>
+      </nav>
+
+      <!-- DESIGN TAB -->
+      <section id="tab-design" class="panel active">
+        <div class="field">
+          <label>Timeline Title</label>
+          <input id="inpTitle" type="text" />
+        </div>
+        <div class="field">
+          <label>Subtitle</label>
+          <input id="inpSubtitle" type="text" />
+        </div>
+        <div class="field">
+          <label>Source Credit</label>
+          <input id="inpSource" type="text" />
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label>Eye-Friendly Theme</label>
+            <select id="selTheme">
+              <option value="editorial" selected>Clean White & Soft Blue</option>
+              <option value="sage">Soft Sage Green</option>
+              <option value="sky">Calm Sky & Mist Blue</option>
+              <option value="paper">Warm Cream Paper</option>
+              <option value="slate">Soft Matte Dark (No Neon)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Card Layout</label>
+            <select id="selLayout">
+              <option value="alt" selected>Alternating Up & Down</option>
+              <option value="top">All Cards Above Line</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label>Background Pattern</label>
+            <select id="selBgStyle">
+              <option value="dots" selected>Subtle Minimal Dots</option>
+              <option value="grid">Ultra-Soft Paper Grid</option>
+              <option value="clean">Pure Smooth Gradient</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Camera Motion</label>
+            <select id="selMotion">
+              <option value="dwell" selected>Smooth Pause to Read</option>
+              <option value="glide">Continuous Glide</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Time Per Milestone: <strong id="valPace">3.4 sec</strong></label>
+          <input id="inpPace" type="range" min="1.6" max="6.0" step="0.2" value="3.4" />
+        </div>
+
+        <div class="toggles">
+          <label class="chk"><input id="chkBeam" type="checkbox" checked /><span>Smooth Progress Line & Active Ring</span></label>
+          <label class="chk"><input id="chkWatermark" type="checkbox" checked /><span>Soft Background Year Watermark</span></label>
+          <label class="chk"><input id="chkIntro" type="checkbox" checked /><span>3-Sec Clean Title Intro Screen</span></label>
+          <label class="chk"><input id="chkSfx" type="checkbox" checked /><span>Soft Audio SFX (Gentle Tick + Chime)</span></label>
+        </div>
+      </section>
+
+      <!-- DATA TAB -->
+      <section id="tab-data" class="panel">
+        <div class="box">
+          <label>Quick Ready-Made History Presets</label>
+          <div class="inline mt">
+            <select id="selPreset">
+              <option value="inventions">Greatest Human Inventions (3500 BCE–2026)</option>
+              <option value="ai">Evolution of Artificial Intelligence (1950–2026)</option>
+              <option value="space">History of Space Exploration (1957–2026)</option>
+            </select>
+            <button id="btnPreset" class="btn">Load</button>
+          </div>
+        </div>
+
+        <div class="box">
+          <label>1. Bulk Local Milestone Photos (Offline)</label>
+          <p class="hint">Photos ko sequence number (<code>1.jpg</code>, <code>2.jpg</code>...) ya year (<code>1969.jpg</code>) naam dekar ek saath select karein.</p>
+          <input id="inpImages" type="file" accept="image/*" multiple />
+          <div class="inline mt">
+            <span id="imgStatus" class="stat">0 photos loaded</span>
+            <button id="btnClearImg" class="btn sm danger">Clear</button>
+          </div>
+        </div>
+
+        <div class="box">
+          <label>2. Excel / Google Sheets Paste</label>
+          <p class="hint">Columns: <code>year, name, era, stat, image, fact</code></p>
+          <textarea id="txtCsv" rows="3" placeholder="1969&#9;Apollo 11 Moon Landing&#9;Space Age&#9;First Humans on Moon&#9;1969.jpg&#9;Neil Armstrong and Buzz Aldrin walked on the lunar surface."></textarea>
+          <button id="btnCsv" class="btn full mt">Load Sheet Milestones</button>
+        </div>
+
+        <div class="box">
+          <label>3. Timeline JSON Editor</label>
+          <textarea id="txtJson" rows="7" spellcheck="false"></textarea>
+          <div class="row3 mt">
+            <button id="btnApplyJson" class="btn primary sm">Apply JSON</button>
+            <button id="btnSaveJson" class="btn sm">Save .json</button>
+            <label class="btn sm" style="display:flex;align-items:center;justify-content:center;">
+              Open .json
+              <input id="inpJsonFile" type="file" accept=".json" hidden />
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- EXPORT TAB -->
+      <section id="tab-export" class="panel">
+        <div class="box">
+          <label>Batch Export Range (By Milestone Number)</label>
+          <p class="hint">100 milestones ki lambi timeline ko 25-25 ke parts mein bina hang huye export karein.</p>
+          <div class="row2 mt">
+            <div class="field"><label>From Event #</label><input id="inpFrom" type="number" min="1" value="1" /></div>
+            <div class="field"><label>To Event #</label><input id="inpTo" type="number" min="1" value="12" /></div>
+          </div>
+          <div class="batch-grid mt">
+            <button class="btn sm batch-btn" data-all="1">All</button>
+            <button class="btn sm batch-btn" data-f="1" data-t="25">1-25</button>
+            <button class="btn sm batch-btn" data-f="26" data-t="50">26-50</button>
+            <button class="btn sm batch-btn" data-f="51" data-t="75">51-75</button>
+            <button class="btn sm batch-btn" data-f="76" data-t="100">76-100</button>
+          </div>
+        </div>
+
+        <div class="box">
+          <label>Direct Video Export (No OBS Needed)</label>
+          <div class="row2 mt">
+            <div class="field">
+              <label>Resolution</label>
+              <select id="selRes">
+                <option value="720" selected>720p (Fast / Safe)</option>
+                <option value="1080">1080p Full HD</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>FPS</label>
+              <select id="selFps">
+                <option value="30" selected>30 FPS</option>
+                <option value="60">60 FPS</option>
+              </select>
+            </div>
+          </div>
+          <div class="inline mt">
+            <button id="btnExportVid" class="btn primary full">🎬 Export Timeline Video</button>
+            <button id="btnStop" class="btn danger" disabled>Stop</button>
+          </div>
+        </div>
+
+        <div class="box">
+          <label>Instant Snapshot / Thumbnail PNG</label>
+          <p class="hint">Slider ko best milestone frame par set karke 1080p PNG save karein.</p>
+          <button id="btnSnap" class="btn success full mt">📸 Save Current Frame (1920×1080 PNG)</button>
+        </div>
+
+        <div id="progBox" class="prog-box hidden">
+          <div class="track"><div id="progFill" class="fill"></div></div>
+          <p id="progTxt" class="prog-txt">Ready...</p>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <script>
+    // Soft, Zero-Neon Eye-Friendly Themes for Long Watch Sessions
+    const THEMES = {
+      editorial: {
+        bg1: "#f8fafc", bg2: "#eef3f9", pattern: "rgba(15, 23, 42, 0.055)",
+        cardBg: "#ffffff", cardBorder: "#dbe3ee", descBg: "#f1f5f9",
+        thumbBg1: "#eff6ff", thumbBg2: "#dbeafe",
+        accent: "#2563eb", accent2: "#3b82f6", majorCol: "#0f766e",
+        activeBadgeText: "#ffffff", track: "#cbd5e1",
+        text: "#0f172a", muted: "#475569", watermark: "rgba(15, 23, 42, 0.045)",
+        shadow: "rgba(15, 23, 42, 0.08)", shadowFocus: "rgba(37, 99, 235, 0.14)", light: true
+      },
+      sage: {
+        bg1: "#f4faf6", bg2: "#e8f3ec", pattern: "rgba(21, 128, 61, 0.06)",
+        cardBg: "#ffffff", cardBorder: "#d2e5d9", descBg: "#f0f7f3",
+        thumbBg1: "#ecfdf5", thumbBg2: "#d1fae5",
+        accent: "#15803d", accent2: "#0d9488", majorCol: "#0f766e",
+        activeBadgeText: "#ffffff", track: "#c5ded0",
+        text: "#0f2419", muted: "#476656", watermark: "rgba(21, 128, 61, 0.05)",
+        shadow: "rgba(15, 36, 25, 0.07)", shadowFocus: "rgba(21, 128, 61, 0.14)", light: true
+      },
+      sky: {
+        bg1: "#f3f8fd", bg2: "#e5eff9", pattern: "rgba(3, 105, 161, 0.06)",
+        cardBg: "#ffffff", cardBorder: "#d0e1f2", descBg: "#eff6fc",
+        thumbBg1: "#e0f2fe", thumbBg2: "#bae6fd",
+        accent: "#0284c7", accent2: "#2563eb", majorCol: "#0369a1",
+        activeBadgeText: "#ffffff", track: "#c3d9ee",
+        text: "#0c1f33", muted: "#47627d", watermark: "rgba(2, 132, 199, 0.05)",
+        shadow: "rgba(12, 31, 51, 0.07)", shadowFocus: "rgba(2, 132, 199, 0.14)", light: true
+      },
+      paper: {
+        bg1: "#faf7f0", bg2: "#f0e8da", pattern: "rgba(120, 82, 42, 0.06)",
+        cardBg: "#fffdf9", cardBorder: "#e2d6c3", descBg: "#f5efe4",
+        thumbBg1: "#f7efe0", thumbBg2: "#ebdcc3",
+        accent: "#9a6324", accent2: "#b47b38", majorCol: "#1e6049",
+        activeBadgeText: "#ffffff", track: "#d8cab5",
+        text: "#292017", muted: "#685847", watermark: "rgba(120, 82, 42, 0.05)",
+        shadow: "rgba(41, 32, 23, 0.07)", shadowFocus: "rgba(154, 99, 36, 0.14)", light: true
+      },
+      slate: {
+        bg1: "#181d26", bg2: "#202734", pattern: "rgba(255, 255, 255, 0.045)",
+        cardBg: "#252e3d", cardBorder: "#364359", descBg: "#1e2532",
+        thumbBg1: "#2c3749", thumbBg2: "#212937",
+        accent: "#60a5fa", accent2: "#34d399", majorCol: "#34d399",
+        activeBadgeText: "#0f172a", track: "#38455c",
+        text: "#edf2f7", muted: "#9aa8bc", watermark: "rgba(255, 255, 255, 0.038)",
+        shadow: "rgba(0, 0, 0, 0.25)", shadowFocus: "rgba(0, 0, 0, 0.40)", light: false
+      }
+    };
+
+    function buildInventionsPreset() {
+      return {
+        title: "Greatest Inventions That Changed Humanity",
+        subtitle: "5,500 Years of Human Breakthroughs (3500 BCE – 2026)",
+        source: "Source: Historical Archives & Science Milestones",
+        theme: "editorial",
+        items: [
+          { year: "3500 BCE", name: "The Wheel", era: "Bronze Age", stat: "Mesopotamia", image: "1.jpg", fact: "Started as a potter's wheel before transforming transport, trade, and early machinery." },
+          { year: "3200 BCE", name: "Writing Systems", era: "Ancient Era", stat: "Cuneiform & Hieroglyphs", image: "2.jpg", fact: "Allowed civilizations to record laws, trade, astronomy, and stories across generations." },
+          { year: "105 CE", name: "Papermaking", era: "Classical Era", stat: "Han Dynasty", image: "3.jpg", fact: "Cai Lun refined lightweight paper from plant fibers, replacing heavy clay and costly parchment." },
+          { year: "1440", name: "Printing Press", era: "Renaissance", stat: "Johannes Gutenberg", image: "4.jpg", fact: "Movable metal type made books affordable and triggered a massive global literacy explosion.", major: true },
+          { year: "1769", name: "Steam Engine", era: "Industrial Era", stat: "James Watt", image: "5.jpg", fact: "Powered factories, locomotives, and steamships, launching the Industrial Revolution." },
+          { year: "1879", name: "Electric Light Bulb", era: "Electric Age", stat: "Practical Grid Power", image: "6.jpg", fact: "Long-lasting incandescent lamps and power stations turned night into productive hours." },
+          { year: "1903", name: "Powered Flight", era: "Aviation Era", stat: "12 Seconds • Kitty Hawk", image: "7.jpg", fact: "The Wright brothers achieved controlled, powered airplane flight, shrinking the globe." },
+          { year: "1928", name: "Penicillin", era: "Medical Revolution", stat: "First Antibiotic", image: "8.jpg", fact: "Alexander Fleming's discovery saved hundreds of millions of lives from bacterial infections.", major: true },
+          { year: "1947", name: "The Transistor", era: "Silicon Age", stat: "Bell Labs", image: "9.jpg", fact: "Replaced bulky vacuum tubes and became the microscopic building block of every computer." },
+          { year: "1969", name: "ARPANET / Internet", era: "Digital Age", stat: "First Host Message", image: "10.jpg", fact: "Connected distant research computers, laying the foundation for today's global web." },
+          { year: "2007", name: "Modern Smartphone", era: "Mobile Era", stat: "Pocket Supercomputer", image: "11.jpg", fact: "Combined touch computing, internet, cameras, and GPS inside billions of pockets." },
+          { year: "2026", name: "Agentic AI Era", era: "Intelligence Age", stat: "Multimodal Reasoning", image: "12.jpg", fact: "AI systems collaborate across science, coding, medicine, and creative work worldwide.", major: true }
+        ]
+      };
+    }
+
+    function buildAiPreset() {
+      return {
+        title: "Evolution of Artificial Intelligence (1950–2026)",
+        subtitle: "From the Turing Test to Autonomous Reasoning Models",
+        source: "Source: Computing History & AI Research",
+        theme: "sky",
+        items: [
+          { year: "1950", name: "The Turing Test", era: "Foundations", stat: "Alan Turing", image: "1.jpg", fact: "Published 'Computing Machinery and Intelligence', asking if machines can think." },
+          { year: "1956", name: "Dartmouth Workshop", era: "Birth of AI", stat: "Term 'AI' Coined", image: "2.jpg", fact: "John McCarthy and pioneers formally launched Artificial Intelligence as a research field." },
+          { year: "1966", name: "ELIZA Chatbot", era: "Early NLP", stat: "MIT AI Lab", image: "3.jpg", fact: "First program to mimic human conversation using pattern-matching scripts." },
+          { year: "1997", name: "Deep Blue Wins", era: "Symbolic AI", stat: "Beat World Champion", image: "4.jpg", fact: "IBM's chess supercomputer defeated Garry Kasparov in a six-game tournament match.", major: true },
+          { year: "2012", name: "AlexNet Breakthrough", era: "Deep Learning", stat: "GPU Neural Nets", image: "5.jpg", fact: "Crushed the ImageNet challenge using GPUs, igniting the modern deep learning boom." },
+          { year: "2016", name: "AlphaGo Victory", era: "Reinforcement Learning", stat: "4–1 vs Lee Sedol", image: "6.jpg", fact: "Mastered Go—a board game with more positions than atoms in the observable universe.", major: true },
+          { year: "2017", name: "Transformer Paper", era: "Architecture Shift", stat: "Attention Is All You Need", image: "7.jpg", fact: "Introduced self-attention, unlocking scalable language models and multimodal AI." },
+          { year: "2020", name: "AlphaFold 2", era: "AI for Science", stat: "Protein Folding Solved", image: "8.jpg", fact: "Predicted 3D structures of proteins at atomic accuracy, transforming biology." },
+          { year: "2022", name: "Generative AI Wave", era: "Mainstream AI", stat: "100M Users in 2 Months", image: "9.jpg", fact: "Conversational LLMs and diffusion image generators entered everyday global life.", major: true },
+          { year: "2024", name: "Native Multimodal AI", era: "Real-Time Models", stat: "Text + Vision + Audio", image: "10.jpg", fact: "Models gained real-time voice, live camera reasoning, and long-context memory." },
+          { year: "2026", name: "Autonomous AI Agents", era: "Agentic Era", stat: "Multi-Step Tool Use", image: "11.jpg", fact: "AI plans, verifies code, runs workflows, and accelerates scientific discovery daily.", major: true }
+        ]
+      };
+    }
+
+    function buildSpacePreset() {
+      return {
+        title: "History of Space Exploration (1957–2026)",
+        subtitle: "Humanity's Journey From First Satellite to Deep Space",
+        source: "Source: NASA / ISRO / ESA Archives",
+        theme: "sage",
+        items: [
+          { year: "1957", name: "Sputnik 1", era: "Space Age Begins", stat: "First Artificial Satellite", image: "1.jpg", fact: "Beamed radio pulses from orbit for 21 days, kicking off the global Space Race." },
+          { year: "1961", name: "Yuri Gagarin", era: "Human Spaceflight", stat: "108 Minutes in Orbit", image: "2.jpg", fact: "Aboard Vostok 1, Gagarin became the first human to journey into outer space." },
+          { year: "1969", name: "Apollo 11", era: "Lunar Milestone", stat: "Sea of Tranquility", image: "3.jpg", fact: "Neil Armstrong and Buzz Aldrin made humanity's first footsteps on another world.", major: true },
+          { year: "1977", name: "Voyager 1 & 2", era: "Outer Planets", stat: "Interstellar Space", image: "4.jpg", fact: "Toured the gas giants and became the farthest human-made objects from Earth." },
+          { year: "1990", name: "Hubble Telescope", era: "Cosmic Vision", stat: "1.5M+ Observations", image: "5.jpg", fact: "Revealed deep galaxies, black holes, and pinned down the expansion rate of the universe." },
+          { year: "1998", name: "International Space Station", era: "Orbital Lab", stat: "25+ Years Continuous", image: "6.jpg", fact: "Global partnership keeping humans living and researching continuously in low Earth orbit." },
+          { year: "2014", name: "ISRO Mangalyaan", era: "Mars Orbit", stat: "First Attempt Success", image: "7.jpg", fact: "India became the first Asian nation to reach Mars orbit and the first to succeed on debut.", major: true },
+          { year: "2015", name: "Reusable Orbital Rocket", era: "Commercial Space", stat: "Vertical Booster Landing", image: "8.jpg", fact: "First orbital-class rocket stage returned upright, slashing space launch costs." },
+          { year: "2022", name: "James Webb Telescope", era: "Infrared Deep Space", stat: "1.5 Million km Away", image: "9.jpg", fact: "Peered back to the earliest galaxies formed just a few hundred million years after the Big Bang." },
+          { year: "2023", name: "Chandrayaan-3", era: "Lunar South Pole", stat: "Historic Soft Landing", image: "10.jpg", fact: "India achieved the first-ever soft landing near the unexplored lunar south polar region.", major: true },
+          { year: "2026", name: "Artemis & Deep Space Era", era: "Return to Moon", stat: "Next Lunar Missions", image: "11.jpg", fact: "Crewed lunar flybys, global moon landers, and heavy-lift rockets open a new cosmic chapter." }
+        ]
+      };
+    }
+
+    const VW = 1920, VH = 1080;
+    const AXIS_Y = 550;
+    const CARD_W = 456, CARD_H = 304;
+    const PITCH_ALT = 536;
+    const PITCH_TOP = 516;
+    const INTRO_SEC = 3.0, END_HOLD = 2.6;
+
+    const state = {
+      data: buildInventionsPreset(),
+      activeItems: [],
+      localImgs: new Map(),
+      theme: "editorial",
+      layout: "alt",
+      bgStyle: "dots",
+      motion: "dwell",
+      pace: 3.4,
+      beam: true,
+      watermark: true,
+      intro: true,
+      sfx: true,
+      playing: false,
+      exporting: false,
+      cancel: false,
+      elapsed: 0,
+      totalDur: 30,
+      lastWall: 0,
+      lastIdxSfx: -1,
+      audioCtx: null,
+      audioDest: null
+    };
+
+    const $ = id => document.getElementById(id);
+    const canvas = $("stageCanvas");
+    const ctx = canvas.getContext("2d");
+
+    // --- Soft Audio SFX ---
+    function ensureAudio(forExport = false) {
+      if (!state.sfx) return;
+      if (!state.audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) state.audioCtx = new AC();
+      }
+      if (state.audioCtx && state.audioCtx.state === "suspended") state.audioCtx.resume();
+      if (forExport && state.audioCtx) state.audioDest = state.audioCtx.createMediaStreamDestination();
+    }
+
+    function playMilestoneSfx(isMajor) {
+      if (!state.sfx || !state.audioCtx) return;
+      const ac = state.audioCtx, now = ac.currentTime;
+      const out = state.exporting && state.audioDest ? state.audioDest : ac.destination;
+
+      if (isMajor) {
+        [392.0, 493.88, 587.33].forEach((f, i) => {
+          const o = ac.createOscillator(), g = ac.createGain();
+          o.type = "sine"; o.frequency.setValueAtTime(f, now + i * 0.055);
+          g.gain.setValueAtTime(0.0001, now + i * 0.055);
+          g.gain.exponentialRampToValueAtTime(0.055, now + i * 0.055 + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.055 + 0.5);
+          o.connect(g); g.connect(out);
+          if (state.exporting && state.audioDest) g.connect(ac.destination);
+          o.start(now + i * 0.055); o.stop(now + i * 0.055 + 0.55);
+        });
+      } else {
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = "sine";
+        o.frequency.setValueAtTime(310, now);
+        o.frequency.exponentialRampToValueAtTime(520, now + 0.055);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.exponentialRampToValueAtTime(0.038, now + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
+        o.connect(g); g.connect(out);
+        if (state.exporting && state.audioDest) g.connect(ac.destination);
+        o.start(now); o.stop(now + 0.1);
+      }
+    }
+
+    // --- Timeline Math ---
+    function getPitch() { return state.layout === "alt" ? PITCH_ALT : PITCH_TOP; }
+
+    function recalcDuration() {
+      const n = state.activeItems.length;
+      const intro = state.intro ? INTRO_SEC : 0;
+      state.totalDur = intro + Math.max(1, n) * state.pace + END_HOLD;
+      const y1 = state.activeItems[0]?.year || "";
+      const y2 = state.activeItems[n - 1]?.year || "";
+      $("statusBadge").textContent = `${n}/${state.data.items.length} Events (${y1} → ${y2}) • ${fmtTime(state.totalDur)}`;
+    }
+
+    function smoothstep(x) {
+      const c = Math.max(0, Math.min(1, x));
+      return c * c * (3 - 2 * c);
+    }
+
+    function sampleProgress(t) {
+      const n = state.activeItems.length;
+      if (n <= 1) return { floatIdx: 0, focusIdx: 0 };
+      const intro = state.intro ? INTRO_SEC : 0;
+      const activeT = Math.max(0, t - intro);
+
+      if (state.motion === "glide") {
+        const floatIdx = Math.min(n - 1, activeT / state.pace);
+        return { floatIdx, focusIdx: Math.round(floatIdx) };
+      }
+
+      const firstDwell = state.pace * 0.52;
+      if (activeT <= firstDwell) return { floatIdx: 0, focusIdx: 0 };
+
+      const shifted = activeT - firstDwell;
+      const seg = Math.floor(shifted / state.pace);
+      if (seg >= n - 1) return { floatIdx: n - 1, focusIdx: n - 1 };
+
+      const local = (shifted - seg * state.pace) / state.pace;
+      const travelFrac = 0.44;
+      let sub;
+      if (local < travelFrac) {
+        sub = smoothstep(local / travelFrac) * 0.94;
+      } else {
+        const d = (local - travelFrac) / (1 - travelFrac);
+        sub = 0.94 + d * 0.06;
+      }
+      const floatIdx = Math.min(n - 1, seg + sub);
+      return { floatIdx, focusIdx: Math.round(floatIdx) };
+    }
+
+    function fmtTime(s) {
+      const n = Math.max(0, Math.floor(s));
+      return `${String(Math.floor(n / 60)).padStart(2, "0")}:${String(n % 60).padStart(2, "0")}`;
+    }
+
+    function syncUI() {
+      $("inpTitle").value = state.data.title || "";
+      $("inpSubtitle").value = state.data.subtitle || "";
+      $("inpSource").value = state.data.source || "";
+      if (THEMES[state.data.theme]) { state.theme = state.data.theme; $("selTheme").value = state.theme; }
+      $("txtJson").value = JSON.stringify(state.data, null, 2);
+      const count = (state.data.items || []).length;
+      $("inpFrom").value = 1;
+      $("inpTo").value = Math.max(1, count);
+      applyRange();
+    }
+
+    function applyRange() {
+      const items = state.data.items || [];
+      const a = Math.max(1, Number($("inpFrom").value) || 1);
+      const b = Math.max(1, Number($("inpTo").value) || items.length);
+      const lo = Math.min(a, b) - 1;
+      const hi = Math.min(items.length, Math.max(a, b));
+      const sliced = items.slice(lo, hi);
+      state.activeItems = sliced.length ? sliced : [...items];
+      recalcDuration();
+      resetPlayback();
+    }
+
+    function getImg(item, idx) {
+      const keys = [
+        (item.image || "").trim().toLowerCase(),
+        (item.image || "").trim().toLowerCase().replace(/\.[^.]+$/, ""),
+        String(item.year || "").trim().toLowerCase(),
+        String(idx + 1)
+      ];
+      for (const k of keys) {
+        if (k && state.localImgs.has(k)) return state.localImgs.get(k);
+      }
+      return null;
+    }
+
+    // --- Canvas Helpers ---
+    function rrect(c, x, y, w, h, r) {
+      const rr = Math.min(r, w / 2, h / 2);
+      c.beginPath();
+      c.moveTo(x + rr, y);
+      c.arcTo(x + w, y, x + w, y + h, rr);
+      c.arcTo(x + w, y + h, x, y + h, rr);
+      c.arcTo(x, y + h, x, y, rr);
+      c.arcTo(x, y, x + w, y, rr);
+      c.closePath();
+    }
+
+    function drawCover(c, img, x, y, w, h, r) {
+      c.save(); rrect(c, x, y, w, h, r); c.clip();
+      const ir = img.width / img.height, br = w / h;
+      let dw = w, dh = h, dx = x, dy = y;
+      if (ir > br) { dw = h * ir; dx = x - (dw - w) / 2; }
+      else { dh = w / ir; dy = y - (dh - h) / 2; }
+      c.drawImage(img, dx, dy, dw, dh);
+      c.restore();
+    }
+
+    function drawWrapped(c, text, x, y, maxW, lineH, maxLines = 3, align = "left") {
+      c.textAlign = align;
+      const words = String(text || "").split(/\s+/);
+      const lines = [];
+      let cur = "";
+      for (const w of words) {
+        const test = cur ? `${cur} ${w}` : w;
+        if (c.measureText(test).width > maxW && cur) {
+          lines.push(cur); cur = w;
+          if (lines.length === maxLines - 1) break;
+        } else cur = test;
+      }
+      if (cur) lines.push(cur);
+      lines.slice(0, maxLines).forEach((ln, i) => {
+        let out = ln;
+        if (i === maxLines - 1 && c.measureText(out).width > maxW) {
+          while (out.length > 3 && c.measureText(out + "...").width > maxW) out = out.slice(0, -1);
+          out += "...";
+        }
+        c.fillText(out, x, y + i * lineH);
+      });
+    }
+
+    function drawBackground(c, t, camX, focusItem, theme) {
+      const bg = c.createLinearGradient(0, 0, 0, VH);
+      bg.addColorStop(0, theme.bg1); bg.addColorStop(1, theme.bg2);
+      c.fillStyle = bg; c.fillRect(0, 0, VW, VH);
+
+      if (state.bgStyle === "dots") {
+        const step = 48;
+        const ox = -(((camX * 0.32) % step + step) % step);
+        c.fillStyle = theme.pattern;
+        for (let x = ox; x < VW; x += step) {
+          for (let y = 24; y < VH; y += step) {
+            c.beginPath();
+            c.arc(x, y, 1.8, 0, Math.PI * 2);
+            c.fill();
+          }
+        }
+      } else if (state.bgStyle === "grid") {
+        const step = 72;
+        const ox = -(((camX * 0.35) % step + step) % step);
+        c.strokeStyle = theme.pattern;
+        c.lineWidth = 1;
+        c.beginPath();
+        for (let x = ox; x < VW; x += step) { c.moveTo(x, 0); c.lineTo(x, VH); }
+        for (let y = 0; y < VH; y += step) { c.moveTo(0, y); c.lineTo(VW, y); }
+        c.stroke();
+      }
+
+      // Ultra-soft Background Year Watermark
+      if (state.watermark && focusItem) {
+        c.save();
+        c.textAlign = "center";
+        c.textBaseline = "middle";
+        c.fillStyle = theme.watermark;
+        const yrTxt = String(focusItem.year || "");
+        c.font = `800 ${yrTxt.length > 5 ? 240 : 320}px system-ui, sans-serif`;
+        c.fillText(yrTxt, VW / 2, AXIS_Y + 8);
+        c.restore();
+      }
+    }
+
+    function drawMilestoneCard(c, item, idx, sx, isUp, focus, reached, t, theme) {
+      const axisY = state.layout === "top" ? 730 : AXIS_Y;
+      const stemH = state.layout === "top" ? 90 : 70;
+      const cardY = isUp ? (axisY - stemH - CARD_H) : (axisY + stemH);
+      const scale = 0.94 + focus * 0.08;
+      const isMajor = Boolean(item.major);
+      const col = isMajor ? theme.majorCol : theme.accent;
+
+      // Connector Stem
+      c.save();
+      c.strokeStyle = reached ? col : theme.track;
+      c.lineWidth = focus > 0.4 ? 3 : 2;
+      c.beginPath();
+      c.moveTo(sx, axisY);
+      c.lineTo(sx, isUp ? axisY - stemH : axisY + stemH);
+      c.stroke();
+
+      // Clean Node on Timeline Axis (Soft ring, no harsh neon glow)
+      if (focus > 0.35 && state.beam) {
+        const ringR = 19 + Math.sin(t * 3.5) * 2.5 + focus * 5;
+        c.beginPath(); c.arc(sx, axisY, ringR, 0, Math.PI * 2);
+        c.fillStyle = col; c.globalAlpha = 0.14; c.fill();
+        c.globalAlpha = 1;
+      }
+      c.beginPath(); c.arc(sx, axisY, focus > 0.4 ? 11.5 : 8, 0, Math.PI * 2);
+      c.fillStyle = reached ? col : theme.cardBg;
+      c.fill();
+      c.lineWidth = 3;
+      c.strokeStyle = reached ? theme.cardBg : theme.track;
+      c.stroke();
+
+      // Year Pill Badge on Opposite Side
+      const yrText = String(item.year || "");
+      c.font = `800 ${focus > 0.45 ? 27 : 22}px system-ui, sans-serif`;
+      const yw = Math.max(106, c.measureText(yrText).width + 32);
+      const yh = 42;
+      const yy = isUp ? (axisY + 24) : (axisY - 24 - yh);
+
+      c.shadowColor = theme.shadow;
+      c.shadowBlur = 10;
+      c.shadowOffsetY = 3;
+      rrect(c, sx - yw / 2, yy, yw, yh, 11);
+      c.fillStyle = focus > 0.45 ? col : theme.cardBg;
+      c.fill();
+      c.shadowBlur = 0; c.shadowOffsetY = 0;
+
+      c.lineWidth = 1.5;
+      c.strokeStyle = focus > 0.45 ? col : theme.cardBorder;
+      c.stroke();
+
+      c.fillStyle = focus > 0.45 ? theme.activeBadgeText : theme.text;
+      c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillText(yrText, sx, yy + yh / 2 + 1);
+      c.restore();
+
+      // --- Minimalist Editorial Card ---
+      c.save();
+      const pivotY = isUp ? (cardY + CARD_H) : cardY;
+      c.translate(sx, pivotY);
+      c.scale(scale, scale);
+      const x = -CARD_W / 2;
+      const y = isUp ? -CARD_H : 0;
+
+      // Soft Elevated Drop Shadow (Zero Neon)
+      c.shadowColor = focus > 0.35 ? theme.shadowFocus : theme.shadow;
+      c.shadowBlur = focus > 0.35 ? 28 : 14;
+      c.shadowOffsetY = focus > 0.35 ? 10 : 5;
+      rrect(c, x, y, CARD_W, CARD_H, 20);
+      c.fillStyle = theme.cardBg;
+      c.fill();
+      c.shadowBlur = 0; c.shadowOffsetY = 0;
+
+      // Clean Top Accent Strip (like index.html cards)
+      c.save();
+      rrect(c, x, y, CARD_W, CARD_H, 20);
+      c.clip();
+      c.fillStyle = focus > 0.4 ? col : theme.cardBorder;
+      c.fillRect(x, y, CARD_W, focus > 0.4 ? 5 : 3);
+      c.restore();
+
+      // Subtle Card Border
+      rrect(c, x, y, CARD_W, CARD_H, 20);
+      c.lineWidth = focus > 0.45 ? 2 : 1.5;
+      c.strokeStyle = focus > 0.45 ? col : theme.cardBorder;
+      c.stroke();
+
+      // Top Left Thumbnail / Monogram
+      const pad = 18;
+      const th = 114;
+      const img = getImg(item, idx);
+      if (img) {
+        drawCover(c, img, x + pad, y + pad + 2, th, th, 14);
+      } else {
+        rrect(c, x + pad, y + pad + 2, th, th, 14);
+        const pg = c.createLinearGradient(x + pad, y + pad, x + pad + th, y + pad + th);
+        pg.addColorStop(0, theme.thumbBg1);
+        pg.addColorStop(1, theme.thumbBg2);
+        c.fillStyle = pg; c.fill();
+
+        c.fillStyle = col;
+        c.font = "800 38px system-ui, sans-serif";
+        c.textAlign = "center"; c.textBaseline = "middle";
+        const nm = String(item.name || item.title || "?");
+        c.fillText(nm.slice(0, 2).toUpperCase(), x + pad + th / 2, y + pad + 2 + th / 2 + 1);
+      }
+      rrect(c, x + pad, y + pad + 2, th, th, 14);
+      c.lineWidth = 1.5; c.strokeStyle = theme.cardBorder; c.stroke();
+
+      // Top Right Metadata Column
+      const rx = x + pad + th + 16;
+      const rw = CARD_W - (pad * 2 + th + 16);
+      c.textBaseline = "alphabetic";
+
+      const eraTxt = String(item.era || item.subtext || `Milestone #${idx + 1}`).toUpperCase();
+      c.fillStyle = col;
+      c.font = "700 13.5px system-ui, sans-serif";
+      c.textAlign = "left";
+      c.fillText(eraTxt.slice(0, 28), rx, y + pad + 19);
+
+      c.fillStyle = theme.text;
+      c.font = "800 24px system-ui, sans-serif";
+      drawWrapped(c, item.name || item.title || "", rx, y + pad + 50, rw, 29, 2, "left");
+
+      const statTxt = item.stat || item.displayValue || "";
+      if (statTxt) {
+        c.font = "600 14.5px system-ui, sans-serif";
+        const sw = Math.min(rw, c.measureText(statTxt).width + 20);
+        rrect(c, rx, y + pad + 90, sw, 26, 7);
+        c.fillStyle = theme.descBg; c.fill();
+        c.fillStyle = theme.muted;
+        c.fillText(String(statTxt).slice(0, 26), rx + 10, y + pad + 108);
+      }
+
+      // Soft Description Panel
+      const dy = y + pad + th + 16;
+      const dh = CARD_H - (pad * 2 + th + 16);
+      rrect(c, x + pad, dy, CARD_W - pad * 2, dh, 13);
+      c.fillStyle = theme.descBg; c.fill();
+
+      c.fillStyle = theme.text;
+      c.font = "500 18.5px system-ui, sans-serif";
+      drawWrapped(c, item.fact || item.description || "", x + pad + 14, dy + 32, CARD_W - pad * 2 - 28, 26, 4, "left");
+
+      c.restore();
+    }
+
+    function drawIntro(c, t, theme) {
+      const f = Math.min(1, t / INTRO_SEC);
+      const alpha = f > 0.8 ? 1 - (f - 0.8) / 0.2 : 1;
+      const y1 = state.activeItems[0]?.year || "";
+      const y2 = state.activeItems[state.activeItems.length - 1]?.year || "";
+
+      c.save(); c.globalAlpha = alpha;
+      c.shadowColor = theme.shadowFocus;
+      c.shadowBlur = 32;
+      c.shadowOffsetY = 12;
+      rrect(c, VW / 2 - 360, 325, 720, 340, 26);
+      c.fillStyle = theme.cardBg; c.fill();
+      c.shadowBlur = 0; c.shadowOffsetY = 0;
+
+      // Top clean accent bar
+      c.save();
+      rrect(c, VW / 2 - 360, 325, 720, 340, 26);
+      c.clip();
+      c.fillStyle = theme.accent;
+      c.fillRect(VW / 2 - 360, 325, 720, 6);
+      c.restore();
+
+      rrect(c, VW / 2 - 360, 325, 720, 340, 26);
+      c.lineWidth = 1.5; c.strokeStyle = theme.cardBorder; c.stroke();
+
+      c.textAlign = "center";
+      c.fillStyle = theme.accent;
+      c.font = `800 ${y1.length + y2.length > 10 ? 60 : 76}px system-ui, sans-serif`;
+      c.fillText(`${y1}  →  ${y2}`, VW / 2, 462);
+
+      c.fillStyle = theme.text;
+      c.font = "800 28px system-ui, sans-serif";
+      c.fillText("TIMELINE OF HISTORY", VW / 2, 532);
+
+      c.fillStyle = theme.muted;
+      c.font = "600 21px system-ui, sans-serif";
+      c.fillText(`${state.activeItems.length} Key Milestones`, VW / 2, 580);
+
+      rrect(c, VW / 2 - 200, 622, 400, 8, 4);
+      c.fillStyle = theme.track; c.fill();
+      rrect(c, VW / 2 - 200, 622, 400 * f, 8, 4);
+      c.fillStyle = theme.accent; c.fill();
+      c.restore();
+    }
+
+    function render(targetCtx, w, h, t, doSfx = false) {
+      targetCtx.setTransform(w / VW, 0, 0, h / VH, 0, 0);
+      const theme = THEMES[state.theme] || THEMES.editorial;
+      const pitch = getPitch();
+      const prog = sampleProgress(t);
+      const camX = prog.floatIdx * pitch;
+      const focusItem = state.activeItems[prog.focusIdx];
+
+      drawBackground(targetCtx, t, camX, focusItem, theme);
+
+      // Clean Editorial Header
+      targetCtx.textAlign = "center";
+      targetCtx.textBaseline = "alphabetic";
+      targetCtx.fillStyle = theme.text;
+      targetCtx.font = "800 44px system-ui, sans-serif";
+      targetCtx.fillText(state.data.title || "History Timeline", VW / 2, 64);
+
+      targetCtx.fillStyle = theme.muted;
+      targetCtx.font = "500 22px system-ui, sans-serif";
+      targetCtx.fillText(state.data.subtitle || "", VW / 2, 100);
+
+      if (state.intro && t < INTRO_SEC) {
+        drawIntro(targetCtx, t, theme);
+      } else if (state.activeItems.length) {
+        const axisY = state.layout === "top" ? 730 : AXIS_Y;
+
+        // Soft Timeline Base Track
+        targetCtx.strokeStyle = theme.track;
+        targetCtx.lineWidth = 4;
+        targetCtx.beginPath();
+        targetCtx.moveTo(0, axisY);
+        targetCtx.lineTo(VW, axisY);
+        targetCtx.stroke();
+
+        // Crisp Active Progress Line (No harsh neon blur)
+        if (state.beam) {
+          const lineGrad = targetCtx.createLinearGradient(0, axisY, VW / 2, axisY);
+          lineGrad.addColorStop(0, theme.accent2);
+          lineGrad.addColorStop(1, theme.accent);
+          targetCtx.strokeStyle = lineGrad;
+          targetCtx.lineWidth = 5;
+          targetCtx.beginPath();
+          targetCtx.moveTo(0, axisY);
+          targetCtx.lineTo(VW / 2, axisY);
+          targetCtx.stroke();
+        }
+
+        // Subtle Minimal Ruler Ticks
+        const tickStep = 60;
+        const tickOff = -(((camX % tickStep) + tickStep) % tickStep);
+        targetCtx.strokeStyle = theme.track;
+        targetCtx.lineWidth = 1.5;
+        targetCtx.beginPath();
+        for (let x = tickOff; x < VW; x += tickStep) {
+          targetCtx.moveTo(x, axisY - 6);
+          targetCtx.lineTo(x, axisY + 6);
+        }
+        targetCtx.stroke();
+
+        // Draw Non-Focused Cards First
+        state.activeItems.forEach((item, i) => {
+          const sx = VW / 2 + i * pitch - camX;
+          if (sx < -CARD_W || sx > VW + CARD_W) return;
+          if (i === prog.focusIdx) return;
+          const dist = Math.abs(sx - VW / 2);
+          const focus = Math.max(0, 1 - dist / 430);
+          const isUp = state.layout === "top" ? true : (i % 2 === 0);
+          drawMilestoneCard(targetCtx, item, i, sx, isUp, focus, i <= prog.floatIdx + 0.08, t, theme);
+        });
+
+        // Draw Focused Card on Top
+        if (focusItem) {
+          const i = prog.focusIdx;
+          const sx = VW / 2 + i * pitch - camX;
+          const dist = Math.abs(sx - VW / 2);
+          const focus = Math.max(0, 1 - dist / 430);
+          const isUp = state.layout === "top" ? true : (i % 2 === 0);
+          drawMilestoneCard(targetCtx, focusItem, i, sx, isUp, focus, true, t, theme);
+
+          if (doSfx && state.lastIdxSfx !== i && dist < 90) {
+            state.lastIdxSfx = i;
+            playMilestoneSfx(Boolean(focusItem.major) || i === state.activeItems.length - 1);
+          }
+        }
+
+        // Bottom Clean HUD Pill
+        const hudW = 600, hudH = 46, hx = (VW - hudW) / 2, hy = VH - 74;
+        targetCtx.save();
+        targetCtx.shadowColor = theme.shadow;
+        targetCtx.shadowBlur = 12;
+        targetCtx.shadowOffsetY = 3;
+        rrect(targetCtx, hx, hy, hudW, hudH, 23);
+        targetCtx.fillStyle = theme.cardBg; targetCtx.fill();
+        targetCtx.shadowBlur = 0; targetCtx.shadowOffsetY = 0;
+        targetCtx.lineWidth = 1.5; targetCtx.strokeStyle = theme.cardBorder; targetCtx.stroke();
+
+        targetCtx.textAlign = "center";
+        targetCtx.textBaseline = "middle";
+        targetCtx.fillStyle = theme.text;
+        targetCtx.font = "600 18.5px system-ui, sans-serif";
+        const eraName = focusItem?.era || focusItem?.subtext || "Timeline";
+        targetCtx.fillText(`${focusItem?.year || ""}  •  ${eraName}  •  Event ${prog.focusIdx + 1} / ${state.activeItems.length}`, VW / 2, hy + hudH / 2 + 1);
+        targetCtx.restore();
+      }
+
+      // Source Credit & Bottom Progress Line
+      if (state.data.source) {
+        targetCtx.textAlign = "right";
+        targetCtx.textBaseline = "alphabetic";
+        targetCtx.fillStyle = theme.muted;
+        targetCtx.font = "500 17px system-ui, sans-serif";
+        targetCtx.fillText(state.data.source, VW - 28, VH - 22);
+      }
+      const p = Math.min(1, Math.max(0, t / (state.totalDur || 1)));
+      targetCtx.fillStyle = theme.track;
+      targetCtx.fillRect(0, VH - 6, VW, 6);
+      targetCtx.fillStyle = theme.accent;
+      targetCtx.fillRect(0, VH - 6, VW * p, 6);
+    }
+
+    // --- Playback ---
+    function updateBar() {
+      $("slider").value = Math.round((state.elapsed / (state.totalDur || 1)) * 1000);
+      $("timeLabel").textContent = `${fmtTime(state.elapsed)} / ${fmtTime(state.totalDur)}`;
+    }
+
+    function resetPlayback() {
+      state.playing = false;
+      state.elapsed = 0;
+      state.lastIdxSfx = -1;
+      $("btnPlay").textContent = "▶ Play Timeline";
+      updateBar();
+      render(ctx, canvas.width, canvas.height, 0, false);
+    }
+
+    function loop(now) {
+      if (!state.playing) return;
+      const dt = Math.min(0.05, Math.max(0.001, (now - state.lastWall) / 1000));
+      state.lastWall = now;
+      state.elapsed += dt;
+      if (state.elapsed >= state.totalDur) {
+        state.elapsed = state.totalDur;
+        render(ctx, canvas.width, canvas.height, state.elapsed, false);
+        updateBar();
+        state.playing = false;
+        $("btnPlay").textContent = "▶ Play Timeline";
+        return;
+      }
+      render(ctx, canvas.width, canvas.height, state.elapsed, true);
+      updateBar();
+      requestAnimationFrame(loop);
+    }
+
+    // --- Export ---
+    function downloadBlob(blob, name) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+
+    async function exportVideo() {
+      if (state.exporting || !state.activeItems.length) return;
+      state.playing = false; state.exporting = true; state.cancel = false; state.lastIdxSfx = -1;
+
+      const res = Number($("selRes").value), fps = Number($("selFps").value);
+      const outW = res === 1080 ? 1920 : 1280, outH = res === 1080 ? 1080 : 720;
+      canvas.width = outW; canvas.height = outH;
+
+      $("progBox").classList.remove("hidden");
+      $("progFill").style.width = "0%";
+      $("progTxt").textContent = `Recording ${outW}×${outH} @ ${fps}fps... Tab khula rakhein.`;
+      $("btnExportVid").disabled = true; $("btnStop").disabled = false;
+
+      ensureAudio(true);
+      const vStream = canvas.captureStream(fps);
+      const tracks = [...vStream.getVideoTracks()];
+      if (state.sfx && state.audioDest) tracks.push(...state.audioDest.stream.getAudioTracks());
+      const stream = new MediaStream(tracks);
+
+      const mimes = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm"];
+      const mimeType = mimes.find(m => MediaRecorder.isTypeSupported(m)) || "";
+      const chunks = [];
+      const rec = new MediaRecorder(stream, {
+        mimeType: mimeType || undefined,
+        videoBitsPerSecond: res === 1080 ? 8_000_000 : 4_500_000
+      });
+      rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+      const done = new Promise(r => rec.onstop = r);
+
+      rec.start(250);
+      const t0 = performance.now();
+
+      await new Promise(resolve => {
+        function step(now) {
+          if (state.cancel) return resolve();
+          const t = (now - t0) / 1000;
+          const pct = Math.min(100, Math.round((t / state.totalDur) * 100));
+          $("progFill").style.width = pct + "%";
+          $("progTxt").textContent = `Exporting Timeline: ${pct}% (${fmtTime(t)} / ${fmtTime(state.totalDur)})`;
+          render(ctx, outW, outH, Math.min(t, state.totalDur), true);
+          state.elapsed = Math.min(t, state.totalDur);
+          updateBar();
+          if (t >= state.totalDur) return resolve();
+          requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      });
+
+      if (rec.state !== "inactive") rec.stop();
+      await done;
+
+      if (!state.cancel && chunks.length) {
+        const ext = mimeType.includes("mp4") ? "mp4" : "webm";
+        const blob = new Blob(chunks, { type: mimeType || "video/webm" });
+        const fNum = $("inpFrom").value, tNum = $("inpTo").value;
+        downloadBlob(blob, `timeline_${fNum}_to_${tNum}_${res}p.${ext}`);
+        $("progTxt").textContent = `Saved! timeline_${fNum}_to_${tNum}_${res}p.${ext} (${(blob.size / 1048576).toFixed(1)} MB)`;
+      } else {
+        $("progTxt").textContent = "Export cancelled.";
+      }
+
+      canvas.width = 1280; canvas.height = 720;
+      state.exporting = false;
+      $("btnExportVid").disabled = false; $("btnStop").disabled = true;
+      render(ctx, canvas.width, canvas.height, state.elapsed, false);
+    }
+
+    function saveSnapshot() {
+      const off = document.createElement("canvas");
+      off.width = 1920; off.height = 1080;
+      render(off.getContext("2d"), 1920, 1080, state.elapsed, false);
+      off.toBlob(blob => downloadBlob(blob, `timeline_frame_${Math.round(state.elapsed)}s.png`), "image/png");
+    }
+
+    // --- Event Listeners ---
+    document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(x => x.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(x => x.classList.remove("active"));
+      b.classList.add("active"); $("tab-" + b.dataset.tab).classList.add("active");
+    }));
+
+    $("btnPlay").addEventListener("click", () => {
+      if (state.exporting) return;
+      if (state.playing) { state.playing = false; $("btnPlay").textContent = "▶ Play Timeline"; }
+      else {
+        ensureAudio(false);
+        if (state.elapsed >= state.totalDur - 0.05) { state.elapsed = 0; state.lastIdxSfx = -1; }
+        state.playing = true; state.lastWall = performance.now();
+        $("btnPlay").textContent = "⏸ Pause";
+        requestAnimationFrame(loop);
+      }
+    });
+    $("btnReset").addEventListener("click", () => { if (!state.exporting) resetPlayback(); });
+    $("slider").addEventListener("input", e => {
+      if (state.exporting) return;
+      state.elapsed = (Number(e.target.value) / 1000) * state.totalDur;
+      updateBar();
+      render(ctx, canvas.width, canvas.height, state.elapsed, false);
+    });
+
+    const liveRedraw = () => {
+      state.data.title = $("inpTitle").value;
+      state.data.subtitle = $("inpSubtitle").value;
+      state.data.source = $("inpSource").value;
+      state.theme = $("selTheme").value;
+      state.data.theme = state.theme;
+      state.layout = $("selLayout").value;
+      state.bgStyle = $("selBgStyle").value;
+      state.motion = $("selMotion").value;
+      $("txtJson").value = JSON.stringify(state.data, null, 2);
+      if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
+    };
+    ["inpTitle", "inpSubtitle", "inpSource", "selTheme", "selLayout", "selBgStyle", "selMotion"].forEach(id => {
+      $(id).addEventListener("input", liveRedraw); $(id).addEventListener("change", liveRedraw);
+    });
+
+    $("inpPace").addEventListener("input", e => {
+      state.pace = Number(e.target.value);
+      $("valPace").textContent = state.pace.toFixed(1) + " sec";
+      recalcDuration(); updateBar();
+    });
+    $("chkBeam").addEventListener("change", e => { state.beam = e.target.checked; if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false); });
+    $("chkWatermark").addEventListener("change", e => { state.watermark = e.target.checked; if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false); });
+    $("chkIntro").addEventListener("change", e => { state.intro = e.target.checked; recalcDuration(); resetPlayback(); });
+    $("chkSfx").addEventListener("change", e => { state.sfx = e.target.checked; });
+
+    $("btnPreset").addEventListener("click", () => {
+      const p = $("selPreset").value;
+      if (p === "ai") state.data = buildAiPreset();
+      else if (p === "space") state.data = buildSpacePreset();
+      else state.data = buildInventionsPreset();
+      syncUI();
+    });
+
+    $("inpImages").addEventListener("change", async e => {
+      for (const f of Array.from(e.target.files || [])) {
+        const img = await new Promise(res => {
+          const el = new Image(); el.onload = () => res(el); el.onerror = () => res(null);
+          el.src = URL.createObjectURL(f);
+        });
+        if (img) {
+          const low = f.name.toLowerCase();
+          state.localImgs.set(low, img);
+          state.localImgs.set(low.replace(/\.[^.]+$/, ""), img);
+        }
+      }
+      $("imgStatus").textContent = `${state.localImgs.size / 2} photos ready`;
+      if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
+    });
+    $("btnClearImg").addEventListener("click", () => {
+      state.localImgs.clear(); $("inpImages").value = ""; $("imgStatus").textContent = "0 photos loaded";
+      if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
+    });
+
+    $("btnCsv").addEventListener("click", () => {
+      const rows = $("txtCsv").value.trim().split(/\r?\n/).filter(Boolean);
+      const items = [];
+      for (const line of rows) {
+        const c = line.split(line.includes("\t") ? "\t" : ",").map(s => s.trim().replace(/^"|"$/g, ""));
+        if (!c[0] || c[0].toLowerCase() === "year") continue;
+        items.push({
+          year: c[0], name: c[1] || "Milestone", era: c[2] || "",
+          stat: c[3] || "", image: c[4] || `${items.length + 1}.jpg`, fact: c[5] || ""
+        });
+      }
+      if (!items.length) return alert("Valid rows nahi mile! Format: year, name, era, stat, image, fact");
+      state.data.items = items;
+      syncUI(); alert(items.length + " milestones loaded!");
+    });
+
+    $("btnApplyJson").addEventListener("click", () => {
+      try {
+        const obj = JSON.parse($("txtJson").value);
+        if (!Array.isArray(obj.items)) throw new Error("'items' array missing");
+        state.data = obj; syncUI();
+      } catch (err) { alert("JSON Error: " + err.message); }
+    });
+    $("btnSaveJson").addEventListener("click", () => downloadBlob(new Blob([JSON.stringify(state.data, null, 2)], { type: "application/json" }), "timeline_data.json"));
+    $("inpJsonFile").addEventListener("change", async e => {
+      const f = e.target.files?.[0]; if (!f) return;
+      try { state.data = JSON.parse(await f.text()); syncUI(); } catch (err) { alert("JSON Error: " + err.message); }
+    });
+
+    $("inpFrom").addEventListener("change", applyRange);
+    $("inpTo").addEventListener("change", applyRange);
+    document.querySelectorAll(".batch-btn").forEach(b => b.addEventListener("click", () => {
+      if (b.dataset.all) {
+        $("inpFrom").value = 1; $("inpTo").value = Math.max(1, state.data.items.length);
+      } else { $("inpFrom").value = b.dataset.f; $("inpTo").value = b.dataset.t; }
+      applyRange();
+    }));
+
+    $("btnExportVid").addEventListener("click", exportVideo);
+    $("btnStop").addEventListener("click", () => { state.cancel = true; });
+    $("btnSnap").addEventListener("click", saveSnapshot);
+
+    syncUI();
+  </script>
+</body>
+</html>

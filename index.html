@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Offline Video Creator Suite — Master Studio Launcher</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #f4f7fb;
+      --panel: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --tag-bg: #eff6ff;
+      --tag-text: #1d4ed8;
+      --pill-bg: #f1f5f9;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+      --shadow-hover: 0 12px 28px rgba(15, 23, 42, 0.10);
+    }
+    body.dark {
+      --bg: #141923;
+      --panel: #1e2533;
+      --surface-2: #263042;
+      --border: #313d54;
+      --border-strong: #43526e;
+      --text: #f1f5f9;
+      --muted: #9aa8bc;
+      --accent: #60a5fa;
+      --accent-hover: #3b82f6;
+      --tag-bg: rgba(96, 165, 250, 0.14);
+      --tag-text: #93c5fd;
+      --pill-bg: #171d29;
+      --shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+      --shadow-hover: 0 14px 32px rgba(0, 0, 0, 0.42);
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 28px 24px 64px;
+    }
+
+    /* Top Header */
+    .hero {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px 26px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+    .hero-left { display: flex; align-items: center; gap: 14px; }
+    .logo-mark {
+      width: 48px; height: 48px; border-radius: 14px;
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      color: #ffffff; display: grid; place-items: center;
+      font-size: 22px; font-weight: 800; flex-shrink: 0;
+    }
+    .hero h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.3px; }
+    .hero p { font-size: 13.5px; color: var(--muted); margin-top: 2px; }
+
+    .hero-controls {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    }
+    .search-input {
+      width: 260px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+    .search-input:focus { outline: none; border-color: var(--accent); }
+
+    .theme-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .theme-btn:hover { border-color: var(--accent); }
+
+    /* Filter Chips */
+    .filter-bar {
+      display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 12px;
+      margin-bottom: 24px;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      background: var(--panel);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .chip:hover { color: var(--text); border-color: var(--border-strong); }
+    .chip.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    body.dark .chip.active { color: #0f172a; }
+    .count-pill {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 6px 13px;
+      border-radius: 999px;
+    }
+
+    /* Sections */
+    .section { margin-bottom: 34px; }
+    .section.hidden { display: none; }
+    .section-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 14px; gap: 10px;
+    }
+    .section-head h2 {
+      font-size: 16px; font-weight: 800; letter-spacing: -0.2px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .section-sub { font-size: 12.5px; color: var(--muted); }
+
+    /* Grid & Cards */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(305px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--card-accent, var(--accent));
+      border-radius: 15px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: var(--shadow);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hover);
+      border-color: var(--border-strong);
+      border-top-color: var(--card-accent, var(--accent));
+    }
+    .card.hidden { display: none; }
+
+    .card-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .icon-badge {
+      width: 40px; height: 40px; border-radius: 11px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      display: grid; place-items: center; font-size: 20px; flex-shrink: 0;
+    }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 5px; justify-content: flex-end; }
+    .tag {
+      font-size: 10.5px; font-weight: 700; letter-spacing: 0.2px;
+      background: var(--tag-bg); color: var(--tag-text);
+      padding: 3px 8px; border-radius: 999px;
+    }
+    .tag.green { background: rgba(5, 150, 105, 0.12); color: #059669; }
+    .tag.amber { background: rgba(217, 119, 6, 0.13); color: #b45309; }
+    body.dark .tag.green { color: #34d399; }
+    body.dark .tag.amber { color: #fbbf24; }
+
+    .card h3 { font-size: 16px; font-weight: 800; letter-spacing: -0.2px; }
+    .card p { font-size: 13px; color: var(--muted); line-height: 1.5; margin-top: 5px; }
+
+    .feat-list {
+      display: flex; flex-wrap: wrap; gap: 5px;
+    }
+    .feat {
+      font-size: 11px; font-weight: 600; color: var(--muted);
+      background: var(--pill-bg); border: 1px solid var(--border);
+      padding: 2px 8px; border-radius: 6px;
+    }
+
+    .file-pill {
+      margin-top: auto;
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 11.5px;
+      color: var(--muted);
+      background: var(--pill-bg);
+      border: 1px dashed var(--border-strong);
+      border-radius: 8px;
+      padding: 6px 10px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+
+    .card-actions {
+      display: grid; grid-template-columns: 1fr auto; gap: 8px;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      text-decoration: none;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 9px 13px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn:hover { background: var(--border); }
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .btn.primary:hover { background: var(--accent-hover); }
+    body.dark .btn.primary { color: #0f172a; }
+
+    .empty-state {
+      display: none;
+      text-align: center;
+      padding: 46px 20px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      color: var(--muted);
+    }
+    .empty-state.show { display: block; }
+
+    .footer-note {
+      margin-top: 24px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 720px) {
+      .hero { padding: 18px; }
+      .search-input { width: 100%; }
+      .hero-controls { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Header -->
+    <header class="hero">
+      <div class="hero-left">
+        <div class="logo-mark">▶</div>
+        <div>
+          <h1>Offline Video Creator Suite</h1>
+          <p>All Ranking, 3D Planet, Timeline, Science &amp; Comparison Studios — 100% Local &amp; Offline</p>
+        </div>
+      </div>
+      <div class="hero-controls">
+        <input id="searchBox" class="search-input" type="search" placeholder="Search studio (e.g. planet, blur, mp3, timeline)..." />
+        <button id="btnTheme" class="theme-btn">🌙 Dark Mode</button>
+      </div>
+    </header>
+
+    <!-- Filter Bar -->
+    <div class="filter-bar">
+      <div class="chips" id="filterChips">
+        <button class="chip active" data-filter="all">All Studios</button>
+        <button class="chip" data-filter="core">Core Ranking (7)</button>
+        <button class="chip" data-filter="pro">3D, Science &amp; Pro (5)</button>
+        <button class="chip" data-filter="blur">Blur Backdrop</button>
+        <button class="chip" data-filter="audio">MP3 Music</button>
+        <button class="chip" data-filter="saved">Saved Media (IndexedDB)</button>
+        <button class="chip" data-filter="custom">Earlier / Custom</button>
+      </div>
+      <div id="visibleCount" class="count-pill">15 Studios Ready</div>
+    </div>
+
+    <!-- SECTION 1: PRO 3D, SCIENCE & EDUCATIONAL ANIMATION STUDIOS -->
+    <section class="section" data-section="pro">
+      <div class="section-head">
+        <h2>🚀 3D, Science &amp; Pro Animation Studios (5)</h2>
+        <span class="section-sub">Persistent Library, Blurred Backdrops &amp; Educational Visuals</span>
+      </div>
+      <div class="grid">
+        <article class="card" style="--card-accent:#6366f1" data-tags="pro saved 3d planet space sphere size">
+          <div class="card-top">
+            <div class="icon-badge">🪐</div>
+            <div class="tag-row">
+              <span class="tag">FORMAT 7</span>
+              <span class="tag green">SAVED LIBRARY</span>
+            </div>
+          </div>
+          <div>
+            <h3>3D Planet &amp; Scale Studio</h3>
+            <p>Ek baar planet photos &amp; space backdrop upload karein (IndexedDB saved), fir sirf JSON badal kar 3D spinning planets render karein.</p>
+          </div>
+          <div class="feat-list">
+            <span class="feat">3D Shading &amp; Spin</span>
+            <span class="feat">Saturn Rings</span>
+            <span class="feat">IndexedDB</span>
+          </div>
+          <div class="file-pill"><span>7_3d_planet_studio.html</span><span>1080p</span></div>
+          <div class="card-actions">
+            <a class="btn primary" href="7_3d_planet_studio.html" target="_blank">🚀 Launch</a>
+            <a class="btn" href="7_3d_planet_studio.html">Same Tab</a>
+          </div>
+        </article>
+
+        <article class="card" style="--card-accent:#2563eb" data-tags="pro blur audio saved evolution infographic hominin">
+          <div class="card-top">
+            <div class="icon-badge">🧬</div>
+            <div class="tag-row">
+              <span class="tag">FORMAT 8 PRO</span>
+              <span class="tag amber">MP3 + BLUR</span>
+            </div>
+          </div>
+          <div>
+            <h3>Evolution Animation Studio Pro</h3>
+            <p>Infographic + Spotlight + Cinematic modes, numbered arrow timeline, per-stage saved photos, blurred backdrop aur direct MP3 mixing.</p>
+          </div>
+          <div class="feat-list">
+            <span class="feat">3 Layouts</span>
+            <span class="feat">IndexedDB</span>
+            <span class="feat">MP3 Mixer</span>
+            <span class="feat">Blur BG</span>
+          </div>
+          <div class="file-pill"><span>8_evolution_stepper_studio.html</span><span>1080p</span></div>
+          <div class="card-actions">
+            <a class="btn primary" href="8_evolution_stepper_studio.html" target="_blank">🚀 Launch</a>
+            <a class="btn" href="8_evolution_stepper_studio.html">Same Tab</a>
+          </div>
+        </article>
+
+        <article class="card" style="--card-accent:#0ea5e9" data-tags="pro blur timeline presidents history hero">
+          <div class="card-top">
+            <div class="icon-badge">🎞️</div>
+            <div class="tag-row">
+              <span class="tag">FORMAT 5 PRO</span>
+              <span class="tag green">BLUR BG</span>
+            </div>
+          </div>
+          <div>
+            <h3>Timeline Backdrop Studio Pro</h3>
+            <p>Large hero photo cards aur har milestone (jaise Indian Presidents ya History) par smooth blurred photo background crossfade.</p>
+          </div>
+          <div class="feat-list">
+            <span class="feat">Per-Card Photos</span>
+            <span class="feat">Blur Crossfade</span>
+            <span class="feat">2 Layouts</span>
+          </div>
+          <div class="file-pill"><span>5_timeline_pro_studio.html</span><span>1080p</span></div>
+          <div class="card-actions">
+            <a class="btn primary" href="5_timeline_pro_studio.html" target="_blank">🚀 Launch</a>
+            <a class="btn" href="5_timeline_pro_studio.html">Same Tab</a>
+          </div>
+        </article>
+
+        <article class="card" style="--card-accent:#d97706" data-tags="pro geology earth mars moon layers cross section science">
+          <div class="card-top">
+            <div class="icon-badge">🌍</div>
+            <div class="tag-row">
+              <span class="tag">FORMAT 9</span>
+              <span class="tag">SCIENCE</span>
+            </div>
+          </div>
+          <div>
+            <h3>Geological Cross-Section Studio</h3>
+            <p>Earth, Mars aur Moon ke internal layers (Crust se Inner Core tak) ka animated cutaway cross-section aur depth/temp stats.</p>
+          </div>
+          <div class="feat-list">
+            <span class="feat">Cutaway Slice</span>
+            <span class="feat">Depth &amp; Temp</span>
+            <span class="feat">JSON / CSV</span>
+          </div>
+          <div class="file-pill"><span>9_geological_layers_studio.html</span><span>1080p</span></div>
+          <div class="card-actions">
+            <a class="btn primary" href="9_geological_layers_studio.html" target="_blank">🚀 Launch</a>
+            <a class="btn" href="9_geological_layers_studio.html">Same Tab</a>
+          </div>
+        </article>
+
+        <article class="card" style="--card-accent:#15803d" data-tags="pro empire map history territory expansion chronology">
+          <div class="card-top">
+            <div class="icon-badge">🗺️</div>
+            <div class="tag-row">
+              <span class="tag">FORMAT 10</span>
+              <span class="tag">HISTORY</span>
+            </div>
+          </div>
+          <div>
+            <h3>Empire Expansion Map Studio</h3>
+            <p>Schematic regional zones par year-by-year territory spread highlight, active phase card aur full chronology list ke saath.</p>
+          </div>
+          <div class="feat-list">
+            <span class="feat">Zone Highlight</span>
+            <span class="feat">Year Markers</span>
+            <span class="feat">Atlas Themes</span>
+          </div>
+          <div class="file-pill"><span>10_empire_expansion_studio.html</span><span>1080p</span></div>
+          <div class="card-actions">
+            <a class="btn primary" href="10_empire_expansion_studio.html" target="_blank">🚀 Launch</a>
+            <a class="btn" href="10_empire_expansion_studio.html">Same Tab</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 2: CORE RANKING & COMPARISON STUDIOS -->
+    <section class="section" data-section="core">
+      <div class="section-head">
+        <h2>📊 Core Ranking &amp; Comparison Studios (7)</h2>
+        <span class="section-sub">Cards, Pillars, Bars, Race, Bubbles, Classic Timeline &amp; Versus</span>
+      </div>
+      <div class="grid">
+        <article class="card" style="--card-accent:#2563eb" data-tags="core blur audio cards ranking movies languages zip">
+          <div class="card-top">
+            <div class="icon-badge">🃏</div>
+            <div class="tag-row">
+              <span class="tag">CORE PRO</span>
+              <span class="tag amber">MP3 + BLUR</span>
+            </div>
+          </div>
+          <div>
+            <h3>RankExport Studio Pro (Cards)</h3>
+            <p>Horizontal sliding ranking cards (100 to 1), active card blurred backdrop crossfade, MP3 music mixer, aur bulk PNG ZIP export.</p>
+          </div>
+          <div class="feat-list">
+            <span class="feat">MP3 Mixer</span>
+            <span class="feat">Blur BG</span>
+            <span class="feat">PNG ZIP</span>
+            <span class="feat">Batch 100</span>
+          </div>
+          <div class="file-pill"><span>0_cards_studio.html</span><span>1080p</span></div>
+          <div class="card-actions">
+            <a class="btn primary" href="0_cards_studio.html" target="_blank">🚀 Launch</a>
+            <a class="btn" href="0_cards_studio.html">Same Tab</a>
+          </div>
+        </article>
+
+        <article class="card" style="--card-accent:#0284c7" data-tags="core pillars 3d height buildings mountains ranking">
+          <div class="card-top">
+            <div class="icon-badge">🏛️</div>
+            <div class="tag-row">
+              <span class="tag">FORMAT 1</span>
+            </div>
+          </div>
+          <div>
+            <h3>3D Pillars Comparison Studio</h3>
+            <p>Rising architectural pillars ke saath height, wealth, box office ya global rankings ka clean eye-friendly comparison.</p>
+          </div>
+          <div class="feat-list">
+            <span class="feat">Pillar Scale</span>
+            <span class="feat">Top 3 Medals</span>
+            <span class="feat">Batch Export</span>
+          </div>
+          <div class="file-pill"><span>1_pillars_studio.html</span><span>1080p</span></div>
+          <div class="card-actions">
+            <a class="btn primary" href="1_pillars_studio.html" target="_blank">🚀 Launch</a>
+            <a class="btn" href="1_pillars_studio.html">Same Tab</a>
+          </div>
+        </article>
+
+        <article class="card" style="--card-accent:#0d9488" data-tags="core bars horizontal ranking countries stats">
+          <div class="card-top">
+            <div class="icon-badge">📶</div>
+            <div class="tag-row">
+              <span class="tag">FORMAT 2</span>
+            </div>
+          </div>
+          <div>
+            <h3>Horizontal Bars Studio</h3>
+            <p>Clean horizontal bar charts aur animated counters ke saath fast-reading stats, languages, GDP ya population videos.</p>
+          </div>
+          <div class="feat-list">
+            <span class="feat">Smooth Bars</span>
+            <span class="feat">Flags / Icons</span>
+            <span class="feat">Excel Paste</span>
+          </div>
+          <div class="file-pill"><span>2_horizontal_bars_studio.html</span><span>1080p</span></div>
+          <div class="card-actions">
+            <a class="btn primary" href="2_horizontal_bars_studio.html" target="_blank">🚀 Launch</a>
+            <a class="btn" href="2_horizontal_bars_studio.html">Same Tab</a>
+          </div>
+        </article>
+
+        <article class="card" style="--card-accent:#7c3aed" data-tags="core race bar chart year over year viral">
+          <div class="card-top">
+            <div class="icon-badge">🏁</div>
+            <div class="tag-row">
+              <span class="tag">FORMAT 3</span>
+            </div>
+          </div>
+          <div>
+            <h3>Bar Chart Race Studio</h3>
+            <p>Year-by-year overtaking bar chart race animations — GDP, subscribers, population aur historical shifts ke liye.</p>
+          </div>
+          <div class="feat-list">
+            <span class="feat">Live Overtakes</span>
+            <span class="feat">Year Counter</span>
+            <span class="feat">CSV / JSON</span>
+          </div>
+          <div class="file-pill"><span>3_bar_chart_race_studio.html</span><span>1080p</span></div>
+          <div class="card-actions">
+            <a class="btn primary" href="3_bar_chart_race_studio.html" target="_blank">🚀 Launch</a>
+            <a class="btn" href="3_bar_chart_race_studio.html">Same Tab</a>
+          </div>
+        </article>
+
+        <article class="card" style="--card-accent:#059669" data-tags="core blur bubble size circle planets space solar system">
+          <div class="card-top">
+            <div class="icon-badge">🫧</div>
+            <div class="tag-row">
+              <span class="tag">FORMAT 4 PRO</span>
+              <span class="tag green">BLUR + SPACE BG</span>
+            </div>
+          </div>
+          <div>
+            <h3>Bubble &amp; Circle Size Studio</h3>
+            <p>Dynamic camera zoom-out ke saath true scale bubble comparisons — custom space backdrop ya active bubble blurred background ke saath.</p>
+          </div>
+          <div class="feat-list">
+            <span class="feat">Camera Zoom-Out</span>
+            <span class="feat">Space BG</span>
+            <span class="feat">Blur Crossfade</span>
+          </div>
+          <div class="file-pill"><span>4_bubble_size_studio.html</span><span>1080p</span></div>
+          <div class="card-actions">
+            <a class="btn primary" href="4_bubble_size_studio.html" target="_blank">🚀 Launch</a>
+            <a class="btn" href="4_bubble_size_studio.html">Same Tab</a>
+          </div>
+        </article>
+
+        <article class="card" style="--card-accent:#9a6324" data-tags="core timeline scroll history classic">
+          <div class="card-top">
+            <div class="icon-badge">⏳</div>
+            <div class="tag-row">
+              <span class="tag">FORMAT 5</span>
+            </div>
+          </div>
+          <div>
+            <h3>Classic Timeline Scroll Studio</h3>
+            <p>Clean horizontal ruler timeline, alternating up/down event cards aur soft year watermarks ke saath lightweight history videos.</p>
+          </div>
+          <div class="feat-list">
+            <span class="feat">Up/Down Cards</span>
+            <span class="feat">Year Watermark</span>
+            <span class="feat">Batch Safe</span>
+          </div>
+          <div class="file-pill"><span>5_timeline_scroll_studio.html</span><span>1080p</span></div>
+          <div class="card-actions">
+            <a class="btn primary" href="5_timeline_scroll_studio.html" target="_blank">🚀 Launch</a>
+            <a class="btn" href="5_timeline_scroll_studio.html">Same Tab</a>
+          </div>
+        </article>
+
+        <article class="card" style="--card-accent:#dc2626" data-tags="core versus vs battle head to head comparison">
+          <div class="card-top">
+            <div class="icon-badge">⚔️</div>
+            <div class="tag-row">
+              <span class="tag">FORMAT 6</span>
+            </div>
+          </div>
+          <div>
+            <h3>Versus / Head-to-Head Studio</h3>
+            <p>Round-by-round spotlight aur Tale-of-the-Tape board mode ke saath Avatar vs Endgame, India vs China ya Titans battle videos.</p>
+          </div>
+          <div class="feat-list">
+            <span class="feat">Live Scoreboard</span>
+            <span class="feat">2 Modes</span>
+            <span class="feat">Winner Card</span>
+          </div>
+          <div class="file-pill"><span>6_versus_battle_studio.html</span><span>1080p</span></div>
+          <div class="card-actions">
+            <a class="btn primary" href="6_versus_battle_studio.html" target="_blank">🚀 Launch</a>
+            <a class="btn" href="6_versus_battle_studio.html">Same Tab</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 3: EARLIER / CUSTOM STUDIOS -->
+    <section class="section" data-section="custom">
+      <div class="section-head">
+        <h2>📁 Earlier / Custom Studios (3)</h2>
+        <span class="section-sub">Legacy &amp; Experimental Standalone HTML Files</span>
+      </div>
+      <div class="grid">
+        <article class="card" style="--card-accent:#64748b" data-tags="custom legacy new1">
+          <div class="card-top">
+            <div class="icon-badge">🧪</div>
+            <div class="tag-row"><span class="tag">CUSTOM 1</span></div>
+          </div>
+          <div>
+            <h3>Custom Studio #1</h3>
+            <p>Aapka pehla standalone experimental / custom template file.</p>
+          </div>
+          <div class="file-pill"><span>new1.html</span><span>Local</span></div>
+          <div class="card-actions">
+            <a class="btn primary" href="new1.html" target="_blank">🚀 Launch</a>
+            <a class="btn" href="new1.html">Same Tab</a>
+          </div>
+        </article>
+
+        <article class="card" style="--card-accent:#64748b" data-tags="custom legacy new2">
+          <div class="card-top">
+            <div class="icon-badge">🧪</div>
+            <div class="tag-row"><span class="tag">CUSTOM 2</span></div>
+          </div>
+          <div>
+            <h3>Custom Studio #2</h3>
+            <p>Aapka doosra standalone experimental / custom template file.</p>
+          </div>
+          <div class="file-pill"><span>new2.html</span><span>Local</span></div>
+          <div class="card-actions">
+            <a class="btn primary" href="new2.html" target="_blank">🚀 Launch</a>
+            <a class="btn" href="new2.html">Same Tab</a>
+          </div>
+        </article>
+
+        <article class="card" style="--card-accent:#64748b" data-tags="custom legacy new3">
+          <div class="card-top">
+            <div class="icon-badge">🧪</div>
+            <div class="tag-row"><span class="tag">CUSTOM 3</span></div>
+          </div>
+          <div>
+            <h3>Custom Studio #3</h3>
+            <p>Aapka teesra standalone experimental / custom template file.</p>
+          </div>
+          <div class="file-pill"><span>new3.html</span><span>Local</span></div>
+          <div class="card-actions">
+            <a class="btn primary" href="new3.html" target="_blank">🚀 Launch</a>
+            <a class="btn" href="new3.html">Same Tab</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <div id="emptyState" class="empty-state">
+      <strong>Koi studio match nahi hua.</strong> Search clear karein ya "All Studios" chip select karein.
+    </div>
+
+    <p class="footer-note">Tip: Sabhi HTML files aur <code>style.css</code> / <code>app.js</code> ko isi same folder mein rakhein taaki har Launch button turant khule.</p>
+  </div>
+
+  <script>
+    const searchBox = document.getElementById("searchBox");
+    const chips = Array.from(document.querySelectorAll(".chip"));
+    const cards = Array.from(document.querySelectorAll(".card"));
+    const sections = Array.from(document.querySelectorAll(".section"));
+    const countPill = document.getElementById("visibleCount");
+    const emptyState = document.getElementById("emptyState");
+    const btnTheme = document.getElementById("btnTheme");
+
+    let activeFilter = "all";
+
+    function applyFilters() {
+      const q = searchBox.value.trim().toLowerCase();
+      let shown = 0;
+
+      cards.forEach((card) => {
+        const tags = (card.dataset.tags || "").toLowerCase();
+        const text = card.textContent.toLowerCase();
+        const matchesChip = activeFilter === "all" || tags.includes(activeFilter);
+        const matchesQuery = !q || text.includes(q) || tags.includes(q);
+        const visible = matchesChip && matchesQuery;
+        card.classList.toggle("hidden", !visible);
+        if (visible) shown++;
+      });
+
+      sections.forEach((sec) => {
+        const hasVisible = sec.querySelector(".card:not(.hidden)") !== null;
+        sec.classList.toggle("hidden", !hasVisible);
+      });
+
+      countPill.textContent = `${shown} Studio${shown === 1 ? "" : "s"} Ready`;
+      emptyState.classList.toggle("show", shown === 0);
+    }
+
+    chips.forEach((chip) => {
+      chip.addEventListener("click", () => {
+        chips.forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        activeFilter = chip.dataset.filter;
+        applyFilters();
+      });
+    });
+
+    searchBox.addEventListener("input", applyFilters);
+
+    // Persistent Eye-Friendly Dark / Light Mode
+    function setDark(isDark) {
+      document.body.classList.toggle("dark", isDark);
+      btnTheme.textContent = isDark ? "☀️ Light Mode" : "🌙 Dark Mode";
+      try { localStorage.setItem("launcher_dark_mode", isDark ? "1" : "0"); } catch (_) {}
+    }
+
+    btnTheme.addEventListener("click", () => setDark(!document.body.classList.contains("dark")));
+    try {
+      if (localStorage.getItem("launcher_dark_mode") === "1") setDark(true);
+    } catch (_) {}
+
+    applyFilters();
+  </script>
+</body>
+</html>

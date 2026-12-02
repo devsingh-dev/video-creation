@@ -1,0 +1,1711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Format 11: Branching Tree &amp; Flowchart Studio (Pro)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #f4f7fb;
+      --panel: #ffffff;
+      --surface-2: #f1f5f9;
+      --card: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --success: #059669;
+      --danger: #dc2626;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+    }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+    }
+    .shell { display: grid; grid-template-columns: 1fr 400px; height: 100vh; }
+
+    /* Left Preview Stage */
+    .stage { display: flex; flex-direction: column; padding: 16px 20px; gap: 12px; min-width: 0; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+    .brand h1 { font-size: 16.5px; font-weight: 800; letter-spacing: -0.2px; }
+    .brand span {
+      font-size: 11px; background: #dbeafe; color: #1d4ed8;
+      padding: 3px 8px; border-radius: 999px; margin-left: 6px; font-weight: 700;
+    }
+    .badge {
+      font-size: 12px; color: var(--muted); background: var(--panel);
+      border: 1px solid var(--border); padding: 5px 13px; border-radius: 999px; font-weight: 600;
+    }
+
+    .canvas-box {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      background: #e9eef5; border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px; min-height: 0; overflow: hidden;
+    }
+    canvas {
+      max-width: 100%; max-height: 100%; aspect-ratio: 16 / 9;
+      border-radius: 10px; background: #ffffff;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.10);
+    }
+
+    .transport {
+      display: flex; align-items: center; gap: 10px; background: var(--panel);
+      border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px;
+      box-shadow: var(--shadow);
+    }
+    #slider { flex: 1; accent-color: var(--accent); cursor: pointer; }
+    .time { font-family: ui-monospace, monospace; font-size: 12px; color: var(--muted); min-width: 96px; text-align: right; font-weight: 600; }
+
+    /* Right Sidebar */
+    .sidebar {
+      background: var(--panel); border-left: 1px solid var(--border);
+      display: flex; flex-direction: column; height: 100vh;
+    }
+    .tabs {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      border-bottom: 1px solid var(--border); background: var(--card);
+    }
+    .tab-btn {
+      background: transparent; color: var(--muted); border: none; padding: 13px 4px;
+      font-size: 12.5px; font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent;
+      transition: 0.15s;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); background: var(--panel); }
+
+    .panel { display: none; flex: 1; overflow-y: auto; padding: 15px; flex-direction: column; gap: 12px; }
+    .panel.active { display: flex; }
+
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label, .box > label { font-size: 12px; font-weight: 700; color: #334155; }
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%; background: #ffffff; color: var(--text); border: 1px solid var(--border-strong);
+      border-radius: 8px; padding: 8px 10px; font-size: 12.5px; font-family: inherit;
+    }
+    textarea { font-family: ui-monospace, Consolas, monospace; font-size: 11px; resize: vertical; line-height: 1.45; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+    input[type="file"] { font-size: 11.5px; color: var(--muted); margin-top: 6px; width: 100%; }
+
+    .box { background: var(--card); border: 1px solid var(--border); border-radius: 11px; padding: 12px; }
+    .hint { font-size: 11.5px; color: var(--muted); margin-top: 4px; line-height: 1.45; }
+    .hint code { background: #e2e8f0; padding: 1px 5px; border-radius: 4px; color: #1e293b; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    .inline { display: flex; gap: 8px; align-items: center; }
+    .mt { margin-top: 8px; }
+    .stat { font-size: 11.5px; color: var(--success); font-weight: 600; flex: 1; }
+    .hidden { display: none !important; }
+
+    .toggles {
+      display: flex; flex-direction: column; gap: 9px;
+      background: var(--card); border: 1px solid var(--border); padding: 12px; border-radius: 11px;
+    }
+    .chk { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #334155; cursor: pointer; }
+    .chk input { width: 15px; height: 15px; accent-color: var(--accent); }
+
+    .btn {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border-strong);
+      border-radius: 8px; padding: 8px 12px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; text-align: center; transition: 0.15s;
+    }
+    .btn:hover:not(:disabled) { background: #e2e8f0; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .btn.primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn.success { background: var(--success); border-color: var(--success); color: #ffffff; }
+    .btn.success:hover:not(:disabled) { background: #047857; }
+    .btn.danger { background: #fef2f2; border-color: #fecaca; color: var(--danger); }
+    .btn.danger:hover:not(:disabled) { background: #fee2e2; }
+    .btn.sm { padding: 6px 8px; font-size: 11.5px; }
+    .btn.full { width: 100%; }
+
+    /* Per-Node Photo List */
+    .photo-list {
+      display: flex; flex-direction: column; gap: 7px;
+      max-height: 330px; overflow-y: auto; padding-right: 2px;
+    }
+    .photo-item {
+      display: grid; grid-template-columns: 42px 1fr auto; gap: 9px; align-items: center;
+      background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 6px 9px;
+      cursor: pointer; transition: border-color 0.15s;
+    }
+    .photo-item:hover { border-color: var(--accent); }
+    .photo-thumb {
+      width: 42px; height: 42px; border-radius: 50%; background: var(--surface-2);
+      border: 1.5px solid var(--border); display: grid; place-items: center;
+      font-size: 11px; font-weight: 800; color: var(--muted); overflow: hidden;
+    }
+    .photo-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .photo-meta { min-width: 0; }
+    .photo-meta strong { display: block; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .photo-meta span { font-size: 11px; color: var(--muted); }
+    .photo-actions { display: flex; gap: 4px; align-items: center; }
+
+    .prog-box { background: var(--card); border: 1px solid var(--border); border-radius: 11px; padding: 12px; }
+    .track { height: 8px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+    .fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.15s; }
+    .prog-txt { font-size: 11.5px; color: var(--muted); margin-top: 7px; font-weight: 600; }
+
+    @media (max-width: 980px) {
+      body { height: auto; overflow: auto; }
+      .shell { grid-template-columns: 1fr; height: auto; }
+      .sidebar { height: auto; border-left: none; border-top: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <main class="stage">
+      <div class="topbar">
+        <div class="brand">
+          <span class="dot"></span>
+          <h1>Branching Tree Studio <span>FORMAT 11 • PRO</span></h1>
+        </div>
+        <div id="statusBadge" class="badge">Ready</div>
+      </div>
+      <div class="canvas-box">
+        <canvas id="stageCanvas" width="1280" height="720"></canvas>
+      </div>
+      <div class="transport">
+        <button id="btnPlay" class="btn primary">▶ Play Tree</button>
+        <button id="btnReset" class="btn">⏮ Reset</button>
+        <input id="slider" type="range" min="0" max="1000" value="0" />
+        <span id="timeLabel" class="time">00:00 / 00:00</span>
+      </div>
+    </main>
+
+    <aside class="sidebar">
+      <nav class="tabs">
+        <button class="tab-btn active" data-tab="design">Design</button>
+        <button class="tab-btn" data-tab="media">Photos &amp; Audio</button>
+        <button class="tab-btn" data-tab="data">Tree Data</button>
+        <button class="tab-btn" data-tab="export">Export</button>
+      </nav>
+
+      <!-- TAB 1: DESIGN -->
+      <section id="tab-design" class="panel active">
+        <div class="field">
+          <label>Main Title</label>
+          <input id="inpTitle" type="text" />
+        </div>
+        <div class="field">
+          <label>Subtitle</label>
+          <input id="inpSubtitle" type="text" />
+        </div>
+        <div class="field">
+          <label>Source Credit</label>
+          <input id="inpSource" type="text" />
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label>Tree Direction</label>
+            <select id="selDir">
+              <option value="topdown" selected>Top-Down Tree (Dynasty/Family)</option>
+              <option value="leftright">Left-to-Right (Mindmap/Flow)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Eye-Friendly Theme</label>
+            <select id="selTheme">
+              <option value="editorial" selected>Clean White &amp; Soft Blue</option>
+              <option value="sage">Soft Sage Green</option>
+              <option value="sky">Calm Sky &amp; Mist Blue</option>
+              <option value="paper">Warm Cream Paper</option>
+              <option value="slate">Soft Matte Dark</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label>Reveal Order</label>
+            <select id="selOrder">
+              <option value="bfs" selected>Level-by-Level (Top to Bottom)</option>
+              <option value="dfs">Branch-by-Branch (Deep Dive)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Camera Style</label>
+            <select id="selCam">
+              <option value="fit" selected>Full Tree Fit (Clean Overview)</option>
+              <option value="follow">Dynamic Follow + End Zoom-Out</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label>Branch Colors</label>
+            <select id="selBranchColor">
+              <option value="multi" selected>Soft Color Per Main Branch</option>
+              <option value="theme">Single Calm Theme Accent</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Time/Node: <strong id="valPace">2.2s</strong></label>
+            <input id="inpPace" type="range" min="1.0" max="4.8" step="0.2" value="2.2" />
+          </div>
+        </div>
+
+        <div class="toggles">
+          <label class="chk"><input id="chkPathGlow" type="checkbox" checked /><span>Highlight Lineage Path (Root → Active Node)</span></label>
+          <label class="chk"><input id="chkSpotlight" type="checkbox" checked /><span>Show Bottom Spotlight Fact Bar</span></label>
+          <label class="chk"><input id="chkIntro" type="checkbox" checked /><span>3-Sec Clean Title Intro</span></label>
+          <label class="chk"><input id="chkOutro" type="checkbox" checked /><span>2.6-Sec Full Tree Hold at End</span></label>
+          <label class="chk"><input id="chkSfx" type="checkbox" checked /><span>Soft Audio SFX (Gentle Pop + Finale Chime)</span></label>
+        </div>
+      </section>
+
+      <!-- TAB 2: PERSISTENT PHOTOS & MP3 AUDIO -->
+      <section id="tab-media" class="panel">
+        <div class="box">
+          <label>1. Bulk Node Photos (Saved in Browser)</label>
+          <p class="hint">Photos ka naam node <code>id</code> (jaise <code>root.jpg</code>, <code>n1.jpg</code>) ya <code>name</code> par rakhein — <code>IndexedDB</code> mein save ho jayengi.</p>
+          <input id="inpBulkImages" type="file" accept="image/*" multiple />
+          <div class="inline mt">
+            <span id="imgStatus" class="stat">0 photos saved</span>
+            <button id="btnClearImg" class="btn sm danger">Clear All</button>
+          </div>
+        </div>
+
+        <div class="box">
+          <label>2. Per-Node Photo Manager (Click to Jump)</label>
+          <p class="hint" style="margin-bottom:8px;">Kisi bhi node par click karke preview jump karein aur uski photo/icon lagayein:</p>
+          <div id="photoList" class="photo-list"></div>
+        </div>
+
+        <div class="box">
+          <label>3. Background Music (MP3 / WAV / OGG)</label>
+          <p class="hint">Music seedha exported video mein mix hokar save hoga.</p>
+          <input id="inpBgm" type="file" accept="audio/*" />
+          <div class="inline mt">
+            <span id="bgmStatus" class="stat">No music loaded</span>
+            <button id="btnClearBgm" class="btn sm danger">Clear</button>
+          </div>
+          <div class="field mt">
+            <label>Music Volume: <strong id="valBgmVol">24%</strong></label>
+            <input id="inpBgmVol" type="range" min="0" max="100" step="2" value="24" />
+          </div>
+          <div class="row2 mt">
+            <label class="chk"><input id="chkBgmLoop" type="checkbox" checked /><span>Auto-Loop</span></label>
+            <label class="chk"><input id="chkBgmFade" type="checkbox" checked /><span>2s Fade-Out</span></label>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: TREE DATA -->
+      <section id="tab-data" class="panel">
+        <div class="box">
+          <label>Ready-Made Branching Tree Presets</label>
+          <div class="inline mt">
+            <select id="selPreset">
+              <option value="languages">Indian Language Families (Indo-Aryan &amp; Dravidian)</option>
+              <option value="maurya">Maurya Empire Royal Lineage</option>
+              <option value="tech">Evolution of Modern Tech &amp; AI Tree</option>
+            </select>
+            <button id="btnPreset" class="btn">Load</button>
+          </div>
+        </div>
+
+        <div class="box">
+          <label>Excel / Google Sheets Paste</label>
+          <p class="hint">Columns: <code>id, parentId, name, subtext, badge, image, fact</code><br/>Root node ka <code>parentId</code> khali chhodein.</p>
+          <textarea id="txtCsv" rows="3" placeholder="root&#9;&#9;Main Origin&#9;3000 BCE&#9;Root&#9;root.jpg&#9;Starting point of the tree."></textarea>
+          <button id="btnCsv" class="btn full mt">Load Sheet Tree</button>
+        </div>
+
+        <div class="box">
+          <label>Tree JSON Editor</label>
+          <textarea id="txtJson" rows="9" spellcheck="false"></textarea>
+          <div class="row3 mt">
+            <button id="btnApplyJson" class="btn primary sm">Apply JSON</button>
+            <button id="btnSaveJson" class="btn sm">Save .json</button>
+            <label class="btn sm" style="display:flex;align-items:center;justify-content:center;">
+              Open .json
+              <input id="inpJsonFile" type="file" accept=".json" hidden />
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: EXPORT -->
+      <section id="tab-export" class="panel">
+        <div class="box">
+          <label>Direct Video Export (Video + SFX + Music)</label>
+          <div class="row2 mt">
+            <div class="field">
+              <label>Resolution</label>
+              <select id="selRes">
+                <option value="720" selected>720p (Fast / Safe)</option>
+                <option value="1080">1080p Full HD</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>FPS</label>
+              <select id="selFps">
+                <option value="30" selected>30 FPS</option>
+                <option value="60">60 FPS</option>
+              </select>
+            </div>
+          </div>
+          <div class="inline mt">
+            <button id="btnExportVid" class="btn primary full">🎬 Export Tree Video</button>
+            <button id="btnStop" class="btn danger" disabled>Stop</button>
+          </div>
+        </div>
+
+        <div class="box">
+          <label>Instant Snapshot / Tree Infographic PNG</label>
+          <p class="hint">Slider ko end frame par le jakar poore complete tree ka 1920×1080 PNG save karein.</p>
+          <button id="btnSnap" class="btn success full mt">📸 Save Current Frame (1920×1080 PNG)</button>
+        </div>
+
+        <div id="progBox" class="prog-box hidden">
+          <div class="track"><div id="progFill" class="fill"></div></div>
+          <p id="progTxt" class="prog-txt">Ready...</p>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <script>
+    const THEMES = {
+      editorial: {
+        bg1: "#f8fafc", bg2: "#eef3f9", dot: "rgba(15, 23, 42, 0.055)",
+        cardBg: "#ffffff", cardBorder: "#dbe3ee", chipBg: "#f1f5f9", trackBg: "#cbd5e1",
+        lineIdle: "#cbd5e1", accent: "#2563eb", accentText: "#ffffff",
+        text: "#0f172a", muted: "#475569", shadow: "rgba(15, 23, 42, 0.09)", shadowFocus: "rgba(37, 99, 235, 0.18)", light: true
+      },
+      sage: {
+        bg1: "#f4faf6", bg2: "#e8f3ec", dot: "rgba(21, 128, 61, 0.06)",
+        cardBg: "#ffffff", cardBorder: "#d2e5d9", chipBg: "#eef7f1", trackBg: "#b9d7c5",
+        lineIdle: "#b9d7c5", accent: "#15803d", accentText: "#ffffff",
+        text: "#0f2419", muted: "#476656", shadow: "rgba(15, 36, 25, 0.08)", shadowFocus: "rgba(21, 128, 61, 0.18)", light: true
+      },
+      sky: {
+        bg1: "#f3f8fd", bg2: "#e5eff9", dot: "rgba(2, 132, 199, 0.06)",
+        cardBg: "#ffffff", cardBorder: "#d0e1f2", chipBg: "#edf5fc", trackBg: "#b9d5ee",
+        lineIdle: "#b9d5ee", accent: "#0284c7", accentText: "#ffffff",
+        text: "#0c1f33", muted: "#47627d", shadow: "rgba(12, 31, 51, 0.08)", shadowFocus: "rgba(2, 132, 199, 0.18)", light: true
+      },
+      paper: {
+        bg1: "#faf7f0", bg2: "#f0e8da", dot: "rgba(120, 82, 42, 0.06)",
+        cardBg: "#fffdf9", cardBorder: "#e2d6c3", chipBg: "#f5efe4", trackBg: "#d5c5ac",
+        lineIdle: "#d5c5ac", accent: "#9a6324", accentText: "#ffffff",
+        text: "#292017", muted: "#685847", shadow: "rgba(41, 32, 23, 0.08)", shadowFocus: "rgba(154, 99, 36, 0.18)", light: true
+      },
+      slate: {
+        bg1: "#161b24", bg2: "#1f2633", dot: "rgba(255, 255, 255, 0.05)",
+        cardBg: "#252e3d", cardBorder: "#364359", chipBg: "#1d2431", trackBg: "#415069",
+        lineIdle: "#3e4d66", accent: "#60a5fa", accentText: "#0f172a",
+        text: "#edf2f7", muted: "#9aa8bc", shadow: "rgba(0, 0, 0, 0.30)", shadowFocus: "rgba(0, 0, 0, 0.50)", light: false
+      }
+    };
+
+    const BRANCH_PALETTE = [
+      "#2563eb", // Soft Blue
+      "#059669", // Soft Emerald
+      "#d97706", // Warm Ochre
+      "#7c3aed", // Soft Indigo/Violet
+      "#0284c7", // Calm Sky
+      "#be185d"  // Muted Rose
+    ];
+
+    function buildLanguagesTreePreset() {
+      return {
+        title: "Major Indian Language Families",
+        subtitle: "How Ancient Linguistic Roots Branched Into Modern Languages",
+        source: "Source: Historical Linguistics & Census Archives",
+        theme: "editorial",
+        nodes: [
+          { id: "root", parentId: "", name: "Indian Subcontinent", subtext: "Linguistic Heritage", badge: "Root Hub", image: "root.jpg", fact: "Home to multiple major language families that evolved side by side for thousands of years." },
+          { id: "ia", parentId: "root", name: "Indo-Aryan Branch", subtext: "Vedic & Sanskrit Roots", badge: "~78% Speakers", image: "ia.jpg", fact: "Evolved from Old Indo-Aryan (Sanskrit) through Prakrits and Apabhramsha into modern northern & eastern languages." },
+          { id: "dr", parentId: "root", name: "Dravidian Family", subtext: "Proto-Dravidian Roots", badge: "~20% Speakers", image: "dr.jpg", fact: "An independent ancient language family indigenous to South Asia with rich classical literature." },
+
+          { id: "central", parentId: "ia", name: "Central & Eastern", subtext: "Prakrit Continuum", badge: "Magadhi / Shauraseni", image: "central.jpg", fact: "Gave rise to widely spoken languages across northern, central, and eastern India." },
+          { id: "west_ia", parentId: "ia", name: "Southern & Western", subtext: "Maharashtri Prakrit", badge: "Western Belt", image: "west_ia.jpg", fact: "Developed distinct literary traditions across western and Deccan India." },
+
+          { id: "hindi", parentId: "central", name: "Hindi & Urdu", subtext: "Hindustani Core", badge: "600M+ Speakers", image: "hindi.jpg", fact: "Share core grammar and everyday vocabulary, written in Devanagari and Perso-Arabic scripts." },
+          { id: "cg", parentId: "central", name: "Chhattisgarhi", subtext: "Eastern Hindi Group", badge: "Central India", image: "cg.jpg", fact: "Rooted in Ardhamagadhi Prakrit and spoken across Chhattisgarh and neighboring regions." },
+          { id: "bengali", parentId: "central", name: "Bengali & Odia", subtext: "Magadhi Group", badge: "Eastern Classical", image: "bengali.jpg", fact: "Evolved from Magadhi Prakrit; Odia holds Classical Language status and Bengali has vast literary heritage." },
+
+          { id: "marathi", parentId: "west_ia", name: "Marathi", subtext: "Devanagari Script", badge: "Classical Status", image: "marathi.jpg", fact: "Descended from Maharashtri Prakrit with centuries of Bhakti poetry and historical records." },
+          { id: "gujarati", parentId: "west_ia", name: "Gujarati", subtext: "Western Indo-Aryan", badge: "Trade Heritage", image: "gujarati.jpg", fact: "Developed from Old Gujarati / Gurjar Apabhramsha across western coastal trade hubs." },
+
+          { id: "south_dr", parentId: "dr", name: "South Dravidian", subtext: "Sangam & Classical", badge: "Southern Branch", image: "south_dr.jpg", fact: "Includes Tamil, Kannada, and Malayalam—preserving some of the oldest surviving Dravidian texts." },
+          { id: "sc_dr", parentId: "dr", name: "South-Central", subtext: "Telugu & Gondi", badge: "Deccan Branch", image: "sc_dr.jpg", fact: "Branched early from Proto-Dravidian, flourishing across Andhra, Telangana, and central India." },
+
+          { id: "tamil", parentId: "south_dr", name: "Tamil & Malayalam", subtext: "Deep South", badge: "2,000+ Yr Corpus", image: "tamil.jpg", fact: "Tamil is among the world's longest-surviving classical languages; Malayalam diverged into its own rich form." },
+          { id: "kannada", parentId: "south_dr", name: "Kannada", subtext: "Karnataka", badge: "Classical Status", image: "kannada.jpg", fact: "Features a continuous epigraphic and literary history spanning over 1,500 years." },
+          { id: "telugu", parentId: "sc_dr", name: "Telugu", subtext: "Ajanta / Rounded Script", badge: "95M+ Speakers", image: "telugu.jpg", fact: "Largest Dravidian language by speaker count, famed for vowel-ending musicality ('Italian of the East')." }
+        ]
+      };
+    }
+
+    function buildMauryaTreePreset() {
+      return {
+        title: "Maurya Empire Royal Lineage",
+        subtitle: "Key Rulers & Descendants (322 BCE – 185 BCE)",
+        source: "Source: Ancient Indian Historical Chronicles & Edicts",
+        theme: "paper",
+        nodes: [
+          { id: "c1", parentId: "", name: "Chandragupta Maurya", subtext: "322–298 BCE", badge: "Founder", image: "c1.jpg", fact: "Overthrew the Nanda dynasty with Chanakya's counsel and united most of the Indian subcontinent." },
+          { id: "b1", parentId: "c1", name: "Bindusara", subtext: "298–272 BCE", badge: "Amitraghata", image: "b1.jpg", fact: "Expanded Mauryan control deep into the Deccan and maintained diplomatic ties with Hellenistic kingdoms." },
+          { id: "a1", parentId: "b1", name: "Emperor Ashoka", subtext: "268–232 BCE", badge: "Ashoka the Great", image: "a1.jpg", fact: "After the Kalinga War, embraced Dhamma and inscribed ethical edicts on rock and pillars across Asia." },
+          { id: "s1", parentId: "b1", name: "Susima", subtext: "Elder Prince", badge: "Taxila Viceroy", image: "s1.jpg", fact: "Served as viceroy of Taxila during Bindusara's reign before the succession struggle." },
+          { id: "m1", parentId: "a1", name: "Mahinda", subtext: "Royal Envoy", badge: "Sri Lanka Mission", image: "m1.jpg", fact: "Led the peaceful Buddhist diplomatic and spiritual mission to Anuradhapura in Sri Lanka." },
+          { id: "sg1", parentId: "a1", name: "Sanghamitta", subtext: "Royal Envoy", badge: "Bodhi Sapling", image: "sg1.jpg", fact: "Carried a sapling of the sacred Bodhi tree to Sri Lanka and established the Bhikkhuni order there." },
+          { id: "k1", parentId: "a1", name: "Kunala", subtext: "Crown Prince", badge: "Ujjain & Taxila", image: "k1.jpg", fact: "Son of Ashoka whose descendants inherited the empire in its later decades." },
+          { id: "d1", parentId: "a1", name: "Dasharatha Maurya", subtext: "232–224 BCE", badge: "4th Emperor", image: "d1.jpg", fact: "Ashoka's grandson who dedicated the Nagarjuni Hill caves and continued Mauryan patronage." },
+          { id: "sm1", parentId: "k1", name: "Samprati", subtext: "224–215 BCE", badge: "5th Emperor", image: "sm1.jpg", fact: "Kunala's son who ruled from Pataliputra and Ujjain, renowned for patronizing Jain heritage." },
+          { id: "br1", parentId: "sm1", name: "Brihadratha", subtext: "187–185 BCE", badge: "Last Maurya Ruler", image: "br1.jpg", fact: "Final emperor of the Maurya line, succeeded by the Shunga dynasty in 185 BCE." }
+        ]
+      };
+    }
+
+    function buildTechTreePreset() {
+      return {
+        title: "Evolution of Modern Computing & AI",
+        subtitle: "How One Breakthrough Branched Into Today's Digital World",
+        source: "Source: History of Computing",
+        theme: "sky",
+        nodes: [
+          { id: "elec", parentId: "", name: "Electricity & Logic", subtext: "1800s Foundation", badge: "Root Discovery", image: "elec.jpg", fact: "Boolean algebra and electrical circuits made automated binary computation possible." },
+          { id: "trans", parentId: "elec", name: "The Transistor", subtext: "1947 • Bell Labs", badge: "Solid-State Switch", image: "trans.jpg", fact: "Replaced fragile vacuum tubes with tiny semiconductor switches that scaled exponentially." },
+          { id: "chip", parentId: "trans", name: "Microprocessor", subtext: "1971 • Silicon CPU", badge: "Moore's Law", image: "chip.jpg", fact: "Packed millions (and later billions) of transistors onto a single fingernail-sized chip." },
+          { id: "pc", parentId: "chip", name: "Personal Computer", subtext: "1980s • Desktop", badge: "Home & Office", image: "pc.jpg", fact: "Put programmable computing power directly onto desks with graphical user interfaces." },
+          { id: "gpu", parentId: "chip", name: "Parallel GPUs", subtext: "1999+ • 3D & Matrix", badge: "Mass Parallelism", image: "gpu.jpg", fact: "Built originally for 3D games, GPUs unlocked high-speed matrix math for deep neural nets." },
+          { id: "web", parentId: "pc", name: "World Wide Web", subtext: "1991 • Global Net", badge: "Connected World", image: "web.jpg", fact: "Linked computers worldwide into a single instant information and publishing network." },
+          { id: "mobile", parentId: "web", name: "Smartphones", subtext: "2007+ • Pocket Era", badge: "Billions Online", image: "mobile.jpg", fact: "Merged touchscreens, cameras, GPS, and mobile internet into everyday pocket devices." },
+          { id: "cloud", parentId: "web", name: "Cloud Computing", subtext: "2006+ • Data Centers", badge: "Global Scale", image: "cloud.jpg", fact: "Allowed software and massive datasets to run on shared elastic server clusters worldwide." },
+          { id: "dl", parentId: "gpu", name: "Deep Learning", subtext: "2012 • AlexNet+", badge: "Neural Vision", image: "dl.jpg", fact: "Multi-layer neural networks trained on GPUs surpassed classical algorithms in vision and speech." },
+          { id: "ai", parentId: "dl", name: "Multimodal & Agentic AI", subtext: "2022–2026", badge: "Transformers", image: "ai.jpg", fact: "Large reasoning models combine text, vision, audio, and tool execution across science and coding." }
+        ]
+      };
+    }
+
+    const VW = 1920, VH = 1080;
+    const INTRO_SEC = 3.0;
+    const OUTRO_SEC = 2.6;
+
+    const state = {
+      data: buildLanguagesTreePreset(),
+      layoutNodes: [],     // computed positioned nodes
+      nodeById: new Map(), // id -> layoutNode
+      revealOrder: [],     // ordered array of layoutNodes
+
+      photoLib: new Map(),      // key -> { img, url, label }
+      nodeDirectImgs: new Map(), // id -> { img, url, label }
+
+      dir: "topdown",      // "topdown" | "leftright"
+      theme: "editorial",
+      orderMode: "bfs",    // "bfs" | "dfs"
+      camMode: "fit",      // "fit" | "follow"
+      branchColorMode: "multi", // "multi" | "theme"
+      pace: 2.2,
+      pathGlow: true,
+      spotlight: true,
+      intro: true,
+      outro: true,
+      sfx: true,
+
+      // MP3 Audio
+      bgmBuffer: null,
+      bgmSource: null,
+      bgmGain: null,
+      bgmVol: 0.24,
+      bgmLoop: true,
+      bgmFade: true,
+
+      playing: false,
+      exporting: false,
+      cancel: false,
+      elapsed: 0,
+      totalDur: 30,
+      lastWall: 0,
+      lastNodeSfx: -1,
+      audioCtx: null,
+      audioDest: null
+    };
+
+    const $ = id => document.getElementById(id);
+    const canvas = $("stageCanvas");
+    const ctx = canvas.getContext("2d");
+
+    /* =========================================================
+       IndexedDB Persistent Photo Storage
+       ========================================================= */
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error("No IndexedDB"));
+        const req = indexedDB.open("BranchingTreeMediaDB_v1", 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains("photos")) db.createObjectStore("photos", { keyPath: "key" });
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function savePhotoDB(key, label, blob) {
+      try {
+        const db = await openDB();
+        db.transaction("photos", "readwrite").objectStore("photos").put({ key, label, blob });
+      } catch (_) {}
+    }
+
+    async function deletePhotoDB(key) {
+      try {
+        const db = await openDB();
+        db.transaction("photos", "readwrite").objectStore("photos").delete(key);
+      } catch (_) {}
+    }
+
+    async function clearAllPhotosDB() {
+      try {
+        const db = await openDB();
+        db.transaction("photos", "readwrite").objectStore("photos").clear();
+      } catch (_) {}
+    }
+
+    function blobToEntry(blob, label) {
+      return new Promise((resolve) => {
+        const url = URL.createObjectURL(blob);
+        const img = new Image();
+        img.onload = () => resolve({ img, url, label });
+        img.onerror = () => resolve(null);
+        img.src = url;
+      });
+    }
+
+    async function restoreSavedPhotos() {
+      try {
+        const db = await openDB();
+        const req = db.transaction("photos", "readonly").objectStore("photos").getAll();
+        req.onsuccess = async () => {
+          for (const rec of (req.result || [])) {
+            const entry = await blobToEntry(rec.blob, rec.label);
+            if (entry) state.photoLib.set(rec.key, entry);
+          }
+          refreshPhotoListUI();
+          if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
+        };
+      } catch (_) {}
+    }
+
+    function getNodeImgEntry(node) {
+      if (!node) return null;
+      const idLow = String(node.id || "").trim().toLowerCase();
+      if (state.nodeDirectImgs.has(idLow)) return state.nodeDirectImgs.get(idLow);
+      const raw = String(node.image || "").trim().toLowerCase();
+      const base = raw.replace(/\.[^.]+$/, "");
+      const nm = String(node.name || "").trim().toLowerCase();
+      return (
+        state.photoLib.get(`node_${idLow}`) ||
+        state.photoLib.get(idLow) ||
+        state.photoLib.get(raw) ||
+        state.photoLib.get(base) ||
+        state.photoLib.get(nm) ||
+        null
+      );
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function refreshPhotoListUI() {
+      const list = $("photoList");
+      list.innerHTML = "";
+      let matched = 0;
+
+      state.revealOrder.forEach((ln, revIdx) => {
+        const nd = ln.raw;
+        const entry = getNodeImgEntry(nd);
+        if (entry) matched++;
+
+        const row = document.createElement("div");
+        row.className = "photo-item";
+
+        const thumb = document.createElement("div");
+        thumb.className = "photo-thumb";
+        if (entry?.url) {
+          const im = document.createElement("img");
+          im.src = entry.url;
+          thumb.appendChild(im);
+        } else {
+          thumb.textContent = String(revIdx + 1);
+        }
+
+        const meta = document.createElement("div");
+        meta.className = "photo-meta";
+        meta.innerHTML = `<strong>${escapeHtml(nd.name || nd.id)}</strong><span>id: ${escapeHtml(nd.id)} ${entry ? "• Photo saved" : "• No photo"}</span>`;
+
+        const acts = document.createElement("div");
+        acts.className = "photo-actions";
+
+        const lbl = document.createElement("label");
+        lbl.className = "btn sm primary";
+        lbl.textContent = entry ? "Change" : "+ Photo";
+        const inp = document.createElement("input");
+        inp.type = "file"; inp.accept = "image/*"; inp.hidden = true;
+        inp.addEventListener("change", async (e) => {
+          e.stopPropagation();
+          const f = e.target.files?.[0]; if (!f) return;
+          const loaded = await blobToEntry(f, f.name);
+          if (loaded) {
+            const key = `node_${String(nd.id).toLowerCase()}`;
+            state.nodeDirectImgs.set(String(nd.id).toLowerCase(), loaded);
+            state.photoLib.set(key, loaded);
+            await savePhotoDB(key, f.name, f);
+            refreshPhotoListUI();
+            jumpToRevealIndex(revIdx);
+          }
+        });
+        lbl.appendChild(inp);
+        lbl.addEventListener("click", e => e.stopPropagation());
+        acts.appendChild(lbl);
+
+        if (entry) {
+          const del = document.createElement("button");
+          del.className = "btn sm danger"; del.textContent = "✕"; del.title = "Remove photo";
+          del.addEventListener("click", async (e) => {
+            e.stopPropagation();
+            const idLow = String(nd.id).toLowerCase();
+            state.nodeDirectImgs.delete(idLow);
+            state.photoLib.delete(`node_${idLow}`);
+            await deletePhotoDB(`node_${idLow}`);
+            refreshPhotoListUI();
+            if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
+          });
+          acts.appendChild(del);
+        }
+
+        row.appendChild(thumb); row.appendChild(meta); row.appendChild(acts);
+        row.addEventListener("click", () => jumpToRevealIndex(revIdx));
+        list.appendChild(row);
+      });
+
+      $("imgStatus").textContent = `${matched} / ${state.revealOrder.length} nodes have photos`;
+    }
+
+    function jumpToRevealIndex(revIdx) {
+      if (state.exporting) return;
+      state.playing = false;
+      stopBgm();
+      $("btnPlay").textContent = "▶ Play Tree";
+      const intro = state.intro ? INTRO_SEC : 0;
+      state.elapsed = Math.min(state.totalDur, intro + revIdx * state.pace + state.pace * 0.65);
+      updateBar();
+      render(ctx, canvas.width, canvas.height, state.elapsed, false);
+    }
+
+    /* =========================================================
+       Tidy Tree Layout Engine (Top-Down & Left-to-Right)
+       ========================================================= */
+    function buildTreeLayout() {
+      const rawNodes = Array.isArray(state.data.nodes) ? state.data.nodes : [];
+      state.layoutNodes = [];
+      state.nodeById.clear();
+      state.revealOrder = [];
+      if (!rawNodes.length) { recalcDur(); return; }
+
+      // Create wrapper objects
+      const map = new Map();
+      rawNodes.forEach((n, idx) => {
+        const id = String(n.id || `n${idx + 1}`).trim();
+        map.set(id, {
+          id,
+          parentId: String(n.parentId || "").trim(),
+          raw: { ...n, id },
+          parent: null,
+          children: [],
+          depth: 0,
+          weight: 1,
+          branchIndex: 0,
+          x: VW / 2,
+          y: VH / 2,
+          w: 220,
+          h: 90,
+          revealIdx: 0
+        });
+      });
+
+      // Link parents & children safely (cycle-proof)
+      const roots = [];
+      map.forEach((node) => {
+        if (node.parentId && map.has(node.parentId) && node.parentId !== node.id) {
+          const p = map.get(node.parentId);
+          node.parent = p;
+          p.children.push(node);
+        } else {
+          roots.push(node);
+        }
+      });
+      if (!roots.length) roots.push(Array.from(map.values())[0]);
+
+      // Assign depth, branchIndex, and leaf weights
+      const visited = new Set();
+      let maxDepth = 0;
+
+      function measure(node, depth, bIdx) {
+        if (visited.has(node.id)) return 0;
+        visited.add(node.id);
+        node.depth = depth;
+        node.branchIndex = bIdx;
+        maxDepth = Math.max(maxDepth, depth);
+
+        if (!node.children.length) {
+          node.weight = 1;
+          return 1;
+        }
+        let sum = 0;
+        node.children.forEach((ch, idx) => {
+          const childBranch = depth === 0 ? idx : bIdx;
+          sum += measure(ch, depth + 1, childBranch);
+        });
+        node.weight = Math.max(1, sum);
+        return node.weight;
+      }
+
+      let totalWeight = 0;
+      roots.forEach((r, idx) => {
+        totalWeight += measure(r, 0, idx);
+      });
+
+      // Compute node dimensions dynamically so nodes never overlap
+      const spotOffset = state.spotlight ? 132 : 28;
+      const topSafe = 150;
+      const bottomSafe = VH - spotOffset - 36;
+      const leftSafe = 120;
+      const rightSafe = VW - 120;
+      const availW = rightSafe - leftSafe;
+      const availH = bottomSafe - topSafe;
+
+      const levels = maxDepth + 1;
+      let nodeW, nodeH;
+
+      if (state.dir === "topdown") {
+        const slotW = availW / Math.max(1, totalWeight);
+        const slotH = availH / Math.max(1, levels);
+        nodeW = Math.max(150, Math.min(285, slotW * 0.86));
+        nodeH = Math.max(70, Math.min(116, slotH * 0.56));
+      } else {
+        const slotW = availW / Math.max(1, levels);
+        const slotH = availH / Math.max(1, totalWeight);
+        nodeW = Math.max(175, Math.min(295, slotW * 0.72));
+        nodeH = Math.max(58, Math.min(102, slotH * 0.78));
+      }
+
+      // Position nodes proportionally
+      const positioned = new Set();
+      function assignPos(node, startUnit) {
+        if (positioned.has(node.id)) return;
+        positioned.add(node.id);
+
+        const midUnit = startUnit + node.weight / 2;
+        const unitFrac = totalWeight > 0 ? midUnit / totalWeight : 0.5;
+        const depthFrac = maxDepth > 0 ? node.depth / maxDepth : 0.5;
+
+        node.w = nodeW;
+        node.h = nodeH;
+
+        if (state.dir === "topdown") {
+          node.x = leftSafe + unitFrac * availW;
+          node.y = topSafe + nodeH / 2 + depthFrac * Math.max(0, availH - nodeH);
+        } else {
+          node.x = leftSafe + nodeW / 2 + depthFrac * Math.max(0, availW - nodeW);
+          node.y = topSafe + unitFrac * availH;
+        }
+
+        state.layoutNodes.push(node);
+        state.nodeById.set(node.id, node);
+
+        let cursor = startUnit;
+        node.children.forEach((ch) => {
+          assignPos(ch, cursor);
+          cursor += ch.weight;
+        });
+      }
+
+      let rootCursor = 0;
+      roots.forEach((r) => {
+        assignPos(r, rootCursor);
+        rootCursor += r.weight;
+      });
+
+      // Compute Reveal Order (BFS or DFS)
+      const order = [];
+      const seen = new Set();
+      if (state.orderMode === "dfs") {
+        function dfs(n) {
+          if (seen.has(n.id)) return;
+          seen.add(n.id);
+          order.push(n);
+          n.children.forEach(dfs);
+        }
+        roots.forEach(dfs);
+      } else {
+        const queue = [...roots];
+        while (queue.length) {
+          const cur = queue.shift();
+          if (seen.has(cur.id)) continue;
+          seen.add(cur.id);
+          order.push(cur);
+          cur.children.forEach(ch => queue.push(ch));
+        }
+      }
+
+      order.forEach((n, i) => { n.revealIdx = i; });
+      state.revealOrder = order;
+      recalcDur();
+    }
+
+    function getBranchColor(node, theme) {
+      if (node.raw.color) return node.raw.color;
+      if (state.branchColorMode === "theme" || node.depth === 0) return theme.accent;
+      return BRANCH_PALETTE[node.branchIndex % BRANCH_PALETTE.length];
+    }
+
+    /* =========================================================
+       Audio Engine (Soft SFX + MP3 BGM Mixer)
+       ========================================================= */
+    function ensureAudio(forExport = false, forceCreate = false) {
+      if (!forceCreate && !state.sfx && !state.bgmBuffer) return null;
+      if (!state.audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) state.audioCtx = new AC();
+      }
+      if (state.audioCtx && state.audioCtx.state === "suspended") state.audioCtx.resume();
+      if (forExport && state.audioCtx) state.audioDest = state.audioCtx.createMediaStreamDestination();
+      return state.audioCtx;
+    }
+
+    function stopBgm() {
+      if (state.bgmSource) {
+        try { state.bgmSource.stop(); } catch (_) {}
+        try { state.bgmSource.disconnect(); } catch (_) {}
+        state.bgmSource = null;
+      }
+      if (state.bgmGain) {
+        try { state.bgmGain.disconnect(); } catch (_) {}
+        state.bgmGain = null;
+      }
+    }
+
+    function computeBgmGain(t) {
+      let v = state.bgmVol;
+      if (state.bgmFade && state.totalDur > 2.6) {
+        const rem = Math.max(0, state.totalDur - t);
+        if (rem < 2.2) v = state.bgmVol * (rem / 2.2);
+      }
+      return Math.max(0, v);
+    }
+
+    function updateBgmGain(t) {
+      if (!state.bgmGain || !state.audioCtx) return;
+      state.bgmGain.gain.setTargetAtTime(computeBgmGain(t), state.audioCtx.currentTime, 0.04);
+    }
+
+    function startBgm(offsetSec = 0, forExport = false) {
+      stopBgm();
+      if (!state.bgmBuffer || !state.audioCtx) return;
+      const ac = state.audioCtx;
+      const dur = state.bgmBuffer.duration || 1;
+      if (!state.bgmLoop && offsetSec >= dur) return;
+
+      const src = ac.createBufferSource();
+      src.buffer = state.bgmBuffer;
+      src.loop = state.bgmLoop;
+      const gain = ac.createGain();
+      gain.gain.setValueAtTime(computeBgmGain(offsetSec), ac.currentTime);
+
+      src.connect(gain);
+      gain.connect(ac.destination);
+      if (forExport && state.audioDest) gain.connect(state.audioDest);
+
+      src.start(0, Math.max(0, state.bgmLoop ? (offsetSec % dur) : offsetSec));
+      state.bgmSource = src;
+      state.bgmGain = gain;
+    }
+
+    function playNodeSfx(idx, total, depth) {
+      if (!state.sfx || !state.audioCtx) return;
+      const ac = state.audioCtx, now = ac.currentTime;
+      const out = state.exporting && state.audioDest ? state.audioDest : ac.destination;
+      const isLast = idx === total - 1;
+      const notes = isLast ? [392.0, 493.88, 587.33, 783.99] : [290 + Math.min(depth, 6) * 52 + (idx % 4) * 18];
+      notes.forEach((f, i) => {
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = "sine"; o.frequency.setValueAtTime(f, now + i * 0.05);
+        g.gain.setValueAtTime(0.0001, now + i * 0.05);
+        g.gain.exponentialRampToValueAtTime(isLast ? 0.055 : 0.036, now + i * 0.05 + 0.014);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.05 + (isLast ? 0.48 : 0.10));
+        o.connect(g); g.connect(out);
+        if (state.exporting && state.audioDest) g.connect(ac.destination);
+        o.start(now + i * 0.05); o.stop(now + i * 0.05 + (isLast ? 0.52 : 0.12));
+      });
+    }
+
+    /* =========================================================
+       Timing, Easing & Drawing Helpers
+       ========================================================= */
+    function easeOutCubic(x) { const c = Math.max(0, Math.min(1, x)); return 1 - Math.pow(1 - c, 3); }
+    function easeOutBack(x) {
+      const c = Math.max(0, Math.min(1, x));
+      const c1 = 1.70158, c3 = c1 + 1;
+      return 1 + c3 * Math.pow(c - 1, 3) + c1 * Math.pow(c - 1, 2);
+    }
+    function smoothstep(x) { const c = Math.max(0, Math.min(1, x)); return c * c * (3 - 2 * c); }
+
+    function recalcDur() {
+      const n = state.revealOrder.length;
+      const intro = state.intro ? INTRO_SEC : 0;
+      const outro = state.outro ? OUTRO_SEC : 1.0;
+      state.totalDur = intro + Math.max(1, n) * state.pace + outro;
+      $("statusBadge").textContent = `${n} Nodes • ${fmtTime(state.totalDur)}`;
+    }
+
+    function fmtTime(s) {
+      const n = Math.max(0, Math.floor(s));
+      return `${String(Math.floor(n / 60)).padStart(2, "0")}:${String(n % 60).padStart(2, "0")}`;
+    }
+
+    function syncUI() {
+      $("inpTitle").value = state.data.title || "";
+      $("inpSubtitle").value = state.data.subtitle || "";
+      $("inpSource").value = state.data.source || "";
+      if (THEMES[state.data.theme]) { state.theme = state.data.theme; $("selTheme").value = state.theme; }
+      $("txtJson").value = JSON.stringify(state.data, null, 2);
+      buildTreeLayout();
+      refreshPhotoListUI();
+      resetPlayback();
+    }
+
+    function rrect(c, x, y, w, h, r) {
+      const rr = Math.min(r, w / 2, h / 2);
+      c.beginPath();
+      c.moveTo(x + rr, y);
+      c.arcTo(x + w, y, x + w, y + h, rr);
+      c.arcTo(x + w, y + h, x, y + h, rr);
+      c.arcTo(x, y + h, x, y, rr);
+      c.arcTo(x, y, x + w, y, rr);
+      c.closePath();
+    }
+
+    function drawWrapped(c, text, x, y, maxW, lineH, maxLines = 2, align = "left") {
+      c.textAlign = align;
+      const words = String(text || "").split(/\s+/);
+      const lines = [];
+      let cur = "";
+      for (const w of words) {
+        const test = cur ? `${cur} ${w}` : w;
+        if (c.measureText(test).width > maxW && cur) {
+          lines.push(cur); cur = w;
+          if (lines.length === maxLines - 1) break;
+        } else cur = test;
+      }
+      if (cur) lines.push(cur);
+      lines.slice(0, maxLines).forEach((ln, i) => {
+        let out = ln;
+        if (i === maxLines - 1 && c.measureText(out).width > maxW) {
+          while (out.length > 3 && c.measureText(out + "...").width > maxW) out = out.slice(0, -1);
+          out += "...";
+        }
+        c.fillText(out, x, y + i * lineH);
+      });
+    }
+
+    function drawBackground(c, theme) {
+      const bg = c.createLinearGradient(0, 0, 0, VH);
+      bg.addColorStop(0, theme.bg1); bg.addColorStop(1, theme.bg2);
+      c.fillStyle = bg; c.fillRect(0, 0, VW, VH);
+
+      const step = 48;
+      c.fillStyle = theme.dot;
+      for (let x = 24; x < VW; x += step) {
+        for (let y = 24; y < VH; y += step) {
+          c.beginPath(); c.arc(x, y, 1.7, 0, Math.PI * 2); c.fill();
+        }
+      }
+    }
+
+    // Smoothly draws partial cubic Bezier branch (0..1) from parent to child
+    function drawAnimatedBranch(c, parent, child, frac, isActivePath, col, theme) {
+      if (frac <= 0.005) return;
+      let x0, y0, cx1, cy1, cx2, cy2, x1, y1;
+
+      if (state.dir === "topdown") {
+        x0 = parent.x; y0 = parent.y + parent.h / 2;
+        x1 = child.x;  y1 = child.y - child.h / 2;
+        const midY = (y0 + y1) / 2;
+        cx1 = x0; cy1 = midY;
+        cx2 = x1; cy2 = midY;
+      } else {
+        x0 = parent.x + parent.w / 2; y0 = parent.y;
+        x1 = child.x - child.w / 2;   y1 = child.y;
+        const midX = (x0 + x1) / 2;
+        cx1 = midX; cy1 = y0;
+        cx2 = midX; cy2 = y1;
+      }
+
+      const steps = 28;
+      const maxStep = Math.max(1, Math.round(steps * Math.min(1, frac)));
+
+      const evalCubic = (t) => {
+        const u = 1 - t;
+        const x = u*u*u*x0 + 3*u*u*t*cx1 + 3*u*t*t*cx2 + t*t*t*x1;
+        const y = u*u*u*y0 + 3*u*u*t*cy1 + 3*u*t*t*cy2 + t*t*t*y1;
+        return { x, y };
+      };
+
+      c.save();
+      c.beginPath();
+      const pStart = evalCubic(0);
+      c.moveTo(pStart.x, pStart.y);
+      let lastPt = pStart;
+      for (let s = 1; s <= maxStep; s++) {
+        const pt = evalCubic((s / steps) * Math.min(1, frac) / Math.max(0.001, maxStep / steps));
+        c.lineTo(pt.x, pt.y);
+        lastPt = pt;
+      }
+
+      c.lineCap = "round";
+      c.lineWidth = isActivePath ? 4.5 : 2.8;
+      c.strokeStyle = isActivePath ? col : theme.lineIdle;
+      c.globalAlpha = isActivePath ? 0.95 : 0.78;
+      c.stroke();
+
+      // Moving tip dot while branch is growing
+      if (frac > 0.02 && frac < 0.98) {
+        c.beginPath();
+        c.arc(lastPt.x, lastPt.y, 5.5, 0, Math.PI * 2);
+        c.fillStyle = col;
+        c.globalAlpha = 1;
+        c.fill();
+      }
+      c.restore();
+    }
+
+    function drawTreeNode(c, node, popScale, isActive, isOnLineage, col, theme) {
+      if (popScale <= 0.02) return;
+      const nd = node.raw;
+      const w = node.w, h = node.h;
+      const img = getNodeImgEntry(nd)?.img || null;
+
+      c.save();
+      c.translate(node.x, node.y);
+      c.scale(popScale, popScale);
+
+      const x = -w / 2, y = -h / 2;
+
+      // Soft Elevation Shadow
+      c.shadowColor = isActive ? theme.shadowFocus : theme.shadow;
+      c.shadowBlur = isActive ? 28 : 12;
+      c.shadowOffsetY = isActive ? 9 : 4;
+      rrect(c, x, y, w, h, 16);
+      c.fillStyle = theme.cardBg;
+      c.fill();
+      c.shadowBlur = 0; c.shadowOffsetY = 0;
+
+      // Top / Left Color Accent Strip
+      c.save();
+      rrect(c, x, y, w, h, 16); c.clip();
+      c.fillStyle = col;
+      if (state.dir === "topdown") c.fillRect(x, y, w, isActive ? 6 : 4);
+      else c.fillRect(x, y, isActive ? 6 : 4, h);
+      c.restore();
+
+      // Clean Border
+      rrect(c, x, y, w, h, 16);
+      c.lineWidth = isActive ? 2.6 : (isOnLineage ? 2 : 1.4);
+      c.strokeStyle = (isActive || isOnLineage) ? col : theme.cardBorder;
+      c.stroke();
+
+      // Avatar / Icon on Left Side of Node Card
+      const r = Math.min(26, Math.max(16, h * 0.30));
+      const ax = x + 14 + r;
+      const ay = 2;
+
+      c.save();
+      c.beginPath(); c.arc(ax, ay, r, 0, Math.PI * 2);
+      c.fillStyle = theme.chipBg; c.fill();
+      if (img) {
+        c.beginPath(); c.arc(ax, ay, r - 1.5, 0, Math.PI * 2); c.clip();
+        const ir = img.width / img.height;
+        let dw = r * 2, dh = r * 2;
+        if (ir > 1) dw = dh * ir; else dh = dw / ir;
+        c.drawImage(img, ax - dw / 2, ay - dh / 2, dw, dh);
+      } else {
+        c.fillStyle = col;
+        c.font = `800 ${Math.round(r * 0.72)}px system-ui, sans-serif`;
+        c.textAlign = "center"; c.textBaseline = "middle";
+        c.fillText(String(nd.name || "?").slice(0, 2).toUpperCase(), ax, ay + 1);
+      }
+      c.restore();
+
+      c.beginPath(); c.arc(ax, ay, r, 0, Math.PI * 2);
+      c.lineWidth = 2; c.strokeStyle = col; c.stroke();
+
+      // Text Area
+      const tx = ax + r + 11;
+      const tw = w - (tx - x) - 10;
+      const titleSize = Math.max(13.5, Math.min(18.5, h * 0.21));
+      const subSize = Math.max(11, Math.min(13.5, h * 0.155));
+
+      c.textAlign = "left"; c.textBaseline = "alphabetic";
+      c.fillStyle = theme.text;
+      c.font = `800 ${titleSize}px system-ui, sans-serif`;
+      const hasSub = Boolean(nd.subtext);
+      drawWrapped(c, nd.name || "", tx, hasSub ? -4 : 5, tw, titleSize + 3, hasSub ? 1 : 2, "left");
+
+      if (hasSub) {
+        c.fillStyle = theme.muted;
+        c.font = `600 ${subSize}px system-ui, sans-serif`;
+        drawWrapped(c, nd.subtext, tx, subSize + 8, tw, subSize + 3, 1, "left");
+      }
+
+      // Active Focus Pulse Ring (Subtle)
+      if (isActive) {
+        rrect(c, x - 5, y - 5, w + 10, h + 10, 20);
+        c.strokeStyle = col;
+        c.globalAlpha = 0.28;
+        c.lineWidth = 3;
+        c.stroke();
+      }
+
+      c.restore();
+    }
+
+    function drawSpotlightBar(c, activeNode, revIdx, total, isOverview, theme) {
+      if (!state.spotlight || !activeNode) return;
+      const nd = activeNode.raw;
+      const col = getBranchColor(activeNode, theme);
+      const bw = 1560, bh = 98, bx = (VW - bw) / 2, by = 946;
+
+      c.save();
+      c.shadowColor = theme.shadow; c.shadowBlur = 18; c.shadowOffsetY = 5;
+      rrect(c, bx, by, bw, bh, 18);
+      c.fillStyle = theme.cardBg; c.fill();
+      c.shadowBlur = 0; c.shadowOffsetY = 0;
+      c.lineWidth = 1.5; c.strokeStyle = theme.cardBorder; c.stroke();
+
+      c.save();
+      rrect(c, bx, by, bw, bh, 18); c.clip();
+      c.fillStyle = col; c.fillRect(bx, by, 7, bh);
+      c.restore();
+
+      // Step Counter Pill
+      rrect(c, bx + 22, by + 20, 114, 58, 12);
+      c.fillStyle = col; c.fill();
+      c.fillStyle = theme.accentText;
+      c.font = "800 22px system-ui, sans-serif";
+      c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillText(isOverview ? "ALL" : `${revIdx + 1} / ${total}`, bx + 79, by + 50);
+
+      // Headline & Fact
+      c.textAlign = "left"; c.textBaseline = "alphabetic";
+      c.fillStyle = theme.text;
+      c.font = "800 24px system-ui, sans-serif";
+      const parentTxt = activeNode.parent ? `  ←  ${activeNode.parent.raw.name}` : "  •  Root Origin";
+      const headline = isOverview
+        ? `${state.data.title || "Complete Tree"}  •  ${total} Connected Nodes`
+        : `${nd.name}${nd.subtext ? " (" + nd.subtext + ")" : ""}${parentTxt}`;
+      c.fillText(headline.slice(0, 82), bx + 154, by + 42);
+
+      c.fillStyle = theme.muted;
+      c.font = "500 19.5px system-ui, sans-serif";
+      const desc = isOverview
+        ? (state.data.subtitle || "Complete branching structure from root to final branches.")
+        : (nd.fact || "");
+      c.fillText(desc.slice(0, 108), bx + 154, by + 75);
+
+      // Right Badge Pill
+      if (!isOverview && nd.badge) {
+        c.font = "700 15px system-ui, sans-serif";
+        const pw = Math.min(230, c.measureText(nd.badge).width + 28);
+        rrect(c, bx + bw - pw - 20, by + 28, pw, 42, 11);
+        c.fillStyle = theme.chipBg; c.fill();
+        c.lineWidth = 1.2; c.strokeStyle = col; c.stroke();
+        c.fillStyle = col; c.textAlign = "center"; c.textBaseline = "middle";
+        c.fillText(String(nd.badge).slice(0, 22), bx + bw - 20 - pw / 2, by + 50);
+      }
+
+      c.restore();
+    }
+
+    function drawIntro(c, t, theme) {
+      const f = Math.min(1, t / INTRO_SEC);
+      const alpha = f > 0.8 ? 1 - (f - 0.8) / 0.2 : 1;
+      const n = state.revealOrder.length;
+
+      c.save(); c.globalAlpha = alpha;
+      c.shadowColor = theme.shadowFocus; c.shadowBlur = 32; c.shadowOffsetY = 12;
+      rrect(c, VW / 2 - 350, 325, 700, 335, 26);
+      c.fillStyle = theme.cardBg; c.fill();
+      c.shadowBlur = 0; c.shadowOffsetY = 0;
+
+      c.save();
+      rrect(c, VW / 2 - 350, 325, 700, 335, 26); c.clip();
+      c.fillStyle = theme.accent; c.fillRect(VW / 2 - 350, 325, 700, 6);
+      c.restore();
+      rrect(c, VW / 2 - 350, 325, 700, 335, 26);
+      c.lineWidth = 1.5; c.strokeStyle = theme.cardBorder; c.stroke();
+
+      // Simple minimalist tree icon
+      c.strokeStyle = theme.accent; c.lineWidth = 3;
+      c.beginPath();
+      c.moveTo(VW / 2, 392); c.lineTo(VW / 2, 434);
+      c.moveTo(VW / 2 - 58, 434); c.lineTo(VW / 2 + 58, 434);
+      c.moveTo(VW / 2 - 58, 434); c.lineTo(VW / 2 - 58, 462);
+      c.moveTo(VW / 2 + 58, 434); c.lineTo(VW / 2 + 58, 462);
+      c.stroke();
+      [[VW / 2, 386], [VW / 2 - 58, 466], [VW / 2 + 58, 466]].forEach(([px, py]) => {
+        c.beginPath(); c.arc(px, py, 11, 0, Math.PI * 2);
+        c.fillStyle = theme.accent; c.fill();
+      });
+
+      c.textAlign = "center";
+      c.fillStyle = theme.text; c.font = "800 30px system-ui, sans-serif";
+      c.fillText("BRANCHING TREE MAP", VW / 2, 536);
+
+      c.fillStyle = theme.muted; c.font = "600 21px system-ui, sans-serif";
+      c.fillText(`${n} Connected Nodes & Branches`, VW / 2, 580);
+
+      rrect(c, VW / 2 - 200, 616, 400, 8, 4);
+      c.fillStyle = theme.trackBg; c.fill();
+      rrect(c, VW / 2 - 200, 616, 400 * f, 8, 4);
+      c.fillStyle = theme.accent; c.fill();
+      c.restore();
+    }
+
+    function getLineageSet(node) {
+      const set = new Set();
+      let cur = node;
+      while (cur) {
+        set.add(cur.id);
+        cur = cur.parent;
+      }
+      return set;
+    }
+
+    function render(targetCtx, w, h, t, doSfx = false) {
+      targetCtx.setTransform(w / VW, 0, 0, h / VH, 0, 0);
+      const theme = THEMES[state.theme] || THEMES.editorial;
+      drawBackground(targetCtx, theme);
+
+      const order = state.revealOrder;
+      const intro = state.intro ? INTRO_SEC : 0;
+      const nodesEnd = intro + Math.max(1, order.length) * state.pace;
+      const isIntro = state.intro && t < intro;
+      const isOutro = state.outro && t >= nodesEnd;
+
+      // Clean Editorial Header
+      targetCtx.textAlign = "center"; targetCtx.textBaseline = "alphabetic";
+      targetCtx.fillStyle = theme.text; targetCtx.font = "800 44px system-ui, sans-serif";
+      targetCtx.fillText(state.data.title || "", VW / 2, 62);
+
+      targetCtx.fillStyle = theme.muted; targetCtx.font = "500 22px system-ui, sans-serif";
+      targetCtx.fillText(state.data.subtitle || "", VW / 2, 98);
+
+      if (isIntro) {
+        drawIntro(targetCtx, t, theme);
+      } else if (order.length) {
+        const activeT = Math.max(0, t - intro);
+        const activeIdx = isOutro ? (order.length - 1) : Math.min(order.length - 1, Math.floor(activeT / state.pace));
+        const localFrac = isOutro ? 1 : Math.min(1, (activeT - activeIdx * state.pace) / state.pace);
+        const activeNode = order[activeIdx];
+        const lineage = (state.pathGlow && !isOutro) ? getLineageSet(activeNode) : new Set();
+
+        if (doSfx && !isOutro && state.lastNodeSfx !== activeIdx) {
+          state.lastNodeSfx = activeIdx;
+          playNodeSfx(activeIdx, order.length, activeNode.depth);
+        }
+
+        // Camera Transform (Full Fit vs Dynamic Follow + Outro Zoom-Out)
+        let camScale = 1, camX = VW / 2, camY = VH / 2;
+        if (state.camMode === "follow") {
+          const prevNode = activeIdx > 0 ? order[activeIdx - 1] : activeNode;
+          const moveT = smoothstep(Math.min(1, localFrac / 0.42));
+          const focusX = prevNode.x + (activeNode.x - prevNode.x) * moveT;
+          const focusY = prevNode.y + (activeNode.y - prevNode.y) * moveT;
+
+          if (isOutro) {
+            const outP = smoothstep(Math.min(1, (t - nodesEnd) / 1.1));
+            camScale = 1.42 - 0.42 * outP;
+            camX = focusX + (VW / 2 - focusX) * outP;
+            camY = focusY + (VH / 2 - focusY) * outP;
+          } else {
+            camScale = 1.42;
+            camX = focusX;
+            camY = focusY;
+          }
+        }
+
+        targetCtx.save();
+        // Clip tree canvas area cleanly below header and above spotlight bar
+        targetCtx.beginPath();
+        targetCtx.rect(0, 114, VW, (state.spotlight ? 934 : VH - 20) - 114);
+        targetCtx.clip();
+
+        targetCtx.translate(VW / 2, VH / 2 - (state.spotlight ? 25 : 0));
+        targetCtx.scale(camScale, camScale);
+        targetCtx.translate(-camX, -camY);
+
+        // 1. Draw Branches First
+        for (let i = 0; i <= activeIdx; i++) {
+          const nd = order[i];
+          if (!nd.parent) continue;
+          const branchFrac = (i < activeIdx || isOutro) ? 1 : easeOutCubic(Math.min(1, localFrac / 0.36));
+          const isPath = isOutro || (lineage.has(nd.id) && lineage.has(nd.parent.id));
+          const col = getBranchColor(nd, theme);
+          drawAnimatedBranch(targetCtx, nd.parent, nd, branchFrac, isPath, col, theme);
+        }
+
+        // 2. Draw Nodes On Top
+        for (let i = 0; i <= activeIdx; i++) {
+          const nd = order[i];
+          let pop = 1;
+          if (i === activeIdx && !isOutro) {
+            const delay = nd.parent ? 0.28 : 0.0;
+            const span = 0.28;
+            pop = localFrac <= delay ? 0 : easeOutBack(Math.min(1, (localFrac - delay) / span));
+          }
+          const isCur = !isOutro && i === activeIdx;
+          const isLine = isOutro || lineage.has(nd.id);
+          const col = getBranchColor(nd, theme);
+          drawTreeNode(targetCtx, nd, pop, isCur, isLine, col, theme);
+        }
+
+        targetCtx.restore();
+
+        // 3. Bottom Spotlight Bar
+        drawSpotlightBar(targetCtx, activeNode, activeIdx, order.length, isOutro, theme);
+      }
+
+      // Source Credit & Bottom Progress Strip
+      if (state.data.source) {
+        targetCtx.textAlign = "right"; targetCtx.textBaseline = "alphabetic";
+        targetCtx.fillStyle = theme.muted; targetCtx.font = "500 16.5px system-ui, sans-serif";
+        targetCtx.fillText(state.data.source, VW - 26, VH - 14);
+      }
+      const p = Math.min(1, Math.max(0, t / (state.totalDur || 1)));
+      targetCtx.fillStyle = theme.trackBg;
+      targetCtx.fillRect(0, VH - 6, VW, 6);
+      targetCtx.fillStyle = theme.accent;
+      targetCtx.fillRect(0, VH - 6, VW * p, 6);
+    }
+
+    /* =========================================================
+       Playback & Export
+       ========================================================= */
+    function updateBar() {
+      $("slider").value = Math.round((state.elapsed / (state.totalDur || 1)) * 1000);
+      $("timeLabel").textContent = `${fmtTime(state.elapsed)} / ${fmtTime(state.totalDur)}`;
+    }
+
+    function resetPlayback() {
+      state.playing = false; stopBgm();
+      state.elapsed = 0; state.lastNodeSfx = -1;
+      $("btnPlay").textContent = "▶ Play Tree";
+      updateBar();
+      render(ctx, canvas.width, canvas.height, 0, false);
+    }
+
+    function loop(now) {
+      if (!state.playing) return;
+      const dt = Math.min(0.05, Math.max(0.001, (now - state.lastWall) / 1000));
+      state.lastWall = now; state.elapsed += dt;
+      if (state.elapsed >= state.totalDur) {
+        state.elapsed = state.totalDur;
+        stopBgm();
+        render(ctx, canvas.width, canvas.height, state.elapsed, false);
+        updateBar(); state.playing = false; $("btnPlay").textContent = "▶ Play Tree";
+        return;
+      }
+      updateBgmGain(state.elapsed);
+      render(ctx, canvas.width, canvas.height, state.elapsed, true);
+      updateBar();
+      requestAnimationFrame(loop);
+    }
+
+    function downloadBlob(blob, name) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+
+    async function exportVideo() {
+      if (state.exporting || !state.revealOrder.length) return;
+      state.playing = false; stopBgm();
+      state.exporting = true; state.cancel = false; state.lastNodeSfx = -1;
+
+      const res = Number($("selRes").value), fps = Number($("selFps").value);
+      const outW = res === 1080 ? 1920 : 1280, outH = res === 1080 ? 1080 : 720;
+      canvas.width = outW; canvas.height = outH;
+
+      $("progBox").classList.remove("hidden");
+      $("progFill").style.width = "0%";
+      $("progTxt").textContent = `Recording ${outW}×${outH} @ ${fps}fps... Tab khula rakhein.`;
+      $("btnExportVid").disabled = true; $("btnStop").disabled = false;
+
+      const hasAudio = state.sfx || Boolean(state.bgmBuffer);
+      if (hasAudio) ensureAudio(true, true);
+
+      const vStream = canvas.captureStream(fps);
+      const tracks = [...vStream.getVideoTracks()];
+      if (hasAudio && state.audioDest) tracks.push(...state.audioDest.stream.getAudioTracks());
+      const stream = new MediaStream(tracks);
+
+      const mimes = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm"];
+      const mimeType = mimes.find(m => MediaRecorder.isTypeSupported(m)) || "";
+      const chunks = [];
+      const rec = new MediaRecorder(stream, {
+        mimeType: mimeType || undefined,
+        videoBitsPerSecond: res === 1080 ? 8_000_000 : 4_500_000
+      });
+      rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+      const done = new Promise(r => rec.onstop = r);
+
+      if (state.bgmBuffer) startBgm(0, true);
+      rec.start(250);
+      const t0 = performance.now();
+
+      await new Promise(resolve => {
+        function step(now) {
+          if (state.cancel) return resolve();
+          const t = (now - t0) / 1000;
+          const ct = Math.min(t, state.totalDur);
+          const pct = Math.min(100, Math.round((t / state.totalDur) * 100));
+          $("progFill").style.width = pct + "%";
+          $("progTxt").textContent = `Exporting Tree Video: ${pct}% (${fmtTime(t)} / ${fmtTime(state.totalDur)})`;
+          updateBgmGain(ct);
+          render(ctx, outW, outH, ct, true);
+          state.elapsed = ct;
+          updateBar();
+          if (t >= state.totalDur) return resolve();
+          requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      });
+
+      stopBgm();
+      if (rec.state !== "inactive") rec.stop();
+      await done;
+
+      if (!state.cancel && chunks.length) {
+        const ext = mimeType.includes("mp4") ? "mp4" : "webm";
+        const blob = new Blob(chunks, { type: mimeType || "video/webm" });
+        downloadBlob(blob, `branching_tree_${res}p.${ext}`);
+        $("progTxt").textContent = `Saved! branching_tree_${res}p.${ext} (${(blob.size / 1048576).toFixed(1)} MB)`;
+      } else {
+        $("progTxt").textContent = "Export cancelled.";
+      }
+
+      canvas.width = 1280; canvas.height = 720;
+      state.exporting = false;
+      $("btnExportVid").disabled = false; $("btnStop").disabled = true;
+      render(ctx, canvas.width, canvas.height, state.elapsed, false);
+    }
+
+    function saveSnapshot() {
+      const off = document.createElement("canvas");
+      off.width = 1920; off.height = 1080;
+      render(off.getContext("2d"), 1920, 1080, state.elapsed, false);
+      off.toBlob(blob => downloadBlob(blob, `branching_tree_frame_${Math.round(state.elapsed)}s.png`), "image/png");
+    }
+
+    /* =========================================================
+       Event Bindings
+       ========================================================= */
+    document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(x => x.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(x => x.classList.remove("active"));
+      b.classList.add("active"); $("tab-" + b.dataset.tab).classList.add("active");
+    }));
+
+    $("btnPlay").addEventListener("click", () => {
+      if (state.exporting) return;
+      if (state.playing) { state.playing = false; stopBgm(); $("btnPlay").textContent = "▶ Play Tree"; }
+      else {
+        ensureAudio(false);
+        if (state.elapsed >= state.totalDur - 0.05) { state.elapsed = 0; state.lastNodeSfx = -1; }
+        state.playing = true; state.lastWall = performance.now();
+        startBgm(state.elapsed, false);
+        $("btnPlay").textContent = "⏸ Pause";
+        requestAnimationFrame(loop);
+      }
+    });
+    $("btnReset").addEventListener("click", () => { if (!state.exporting) resetPlayback(); });
+    $("slider").addEventListener("input", e => {
+      if (state.exporting) return;
+      state.elapsed = (Number(e.target.value) / 1000) * state.totalDur;
+      updateBar();
+      render(ctx, canvas.width, canvas.height, state.elapsed, false);
+    });
+    $("slider").addEventListener("change", () => {
+      if (!state.exporting && state.playing && state.bgmBuffer) startBgm(state.elapsed, false);
+    });
+
+    const redraw = () => {
+      state.data.title = $("inpTitle").value;
+      state.data.subtitle = $("inpSubtitle").value;
+      state.data.source = $("inpSource").value;
+      state.theme = $("selTheme").value;
+      state.data.theme = state.theme;
+      state.camMode = $("selCam").value;
+      state.branchColorMode = $("selBranchColor").value;
+      $("txtJson").value = JSON.stringify(state.data, null, 2);
+      if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
+    };
+    ["inpTitle", "inpSubtitle", "inpSource", "selTheme", "selCam", "selBranchColor"].forEach(id => {
+      $(id).addEventListener("input", redraw); $(id).addEventListener("change", redraw);
+    });
+
+    $("selDir").addEventListener("change", e => {
+      state.dir = e.target.value;
+      buildTreeLayout();
+      if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
+    });
+    $("selOrder").addEventListener("change", e => {
+      state.orderMode = e.target.value;
+      buildTreeLayout();
+      refreshPhotoListUI();
+      resetPlayback();
+    });
+    $("inpPace").addEventListener("input", e => {
+      state.pace = Number(e.target.value);
+      $("valPace").textContent = state.pace.toFixed(1) + "s";
+      recalcDur(); updateBar();
+    });
+    $("chkPathGlow").addEventListener("change", e => { state.pathGlow = e.target.checked; if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false); });
+    $("chkSpotlight").addEventListener("change", e => {
+      state.spotlight = e.target.checked;
+      buildTreeLayout();
+      if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
+    });
+    $("chkIntro").addEventListener("change", e => { state.intro = e.target.checked; recalcDur(); resetPlayback(); });
+    $("chkOutro").addEventListener("change", e => { state.outro = e.target.checked; recalcDur(); updateBar(); });
+    $("chkSfx").addEventListener("change", e => { state.sfx = e.target.checked; });
+
+    // Bulk Photos (IndexedDB)
+    $("inpBulkImages").addEventListener("change", async e => {
+      for (const f of Array.from(e.target.files || [])) {
+        const entry = await blobToEntry(f, f.name);
+        if (entry) {
+          const low = f.name.toLowerCase();
+          const base = low.replace(/\.[^.]+$/, "");
+          state.photoLib.set(low, entry);
+          state.photoLib.set(base, entry);
+          await savePhotoDB(low, f.name, f);
+          await savePhotoDB(base, f.name, f);
+        }
+      }
+      refreshPhotoListUI();
+      if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
+    });
+
+    $("btnClearImg").addEventListener("click", async () => {
+      state.photoLib.clear();
+      state.nodeDirectImgs.clear();
+      $("inpBulkImages").value = "";
+      await clearAllPhotosDB();
+      refreshPhotoListUI();
+      if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
+    });
+
+    // MP3 Background Music
+    $("inpBgm").addEventListener("change", async e => {
+      const f = e.target.files?.[0]; if (!f) return;
+      stopBgm();
+      $("bgmStatus").textContent = "Decoding audio...";
+      try {
+        const ac = ensureAudio(false, true);
+        if (!ac) throw new Error("Web Audio unavailable");
+        const buf = await f.arrayBuffer();
+        const decoded = await ac.decodeAudioData(buf.slice(0));
+        state.bgmBuffer = decoded;
+        const nm = f.name.length > 22 ? f.name.slice(0, 19) + "..." : f.name;
+        $("bgmStatus").textContent = `${nm} (${fmtTime(decoded.duration)})`;
+        if (state.playing) startBgm(state.elapsed, false);
+      } catch (err) {
+        state.bgmBuffer = null;
+        $("bgmStatus").textContent = "Audio decode failed";
+        alert("Valid MP3/WAV file upload karein.\n" + err.message);
+      }
+    });
+    $("btnClearBgm").addEventListener("click", () => {
+      stopBgm(); state.bgmBuffer = null; $("inpBgm").value = ""; $("bgmStatus").textContent = "No music loaded";
+    });
+    $("inpBgmVol").addEventListener("input", e => {
+      const pct = Number(e.target.value);
+      state.bgmVol = pct / 100; $("valBgmVol").textContent = `${pct}%`;
+      updateBgmGain(state.elapsed);
+    });
+    $("chkBgmLoop").addEventListener("change", e => { state.bgmLoop = e.target.checked; if (state.bgmSource) state.bgmSource.loop = state.bgmLoop; });
+    $("chkBgmFade").addEventListener("change", e => { state.bgmFade = e.target.checked; updateBgmGain(state.elapsed); });
+
+    // Presets & Data
+    $("btnPreset").addEventListener("click", () => {
+      const p = $("selPreset").value;
+      if (p === "maurya") state.data = buildMauryaTreePreset();
+      else if (p === "tech") state.data = buildTechTreePreset();
+      else state.data = buildLanguagesTreePreset();
+      syncUI();
+    });
+
+    $("btnCsv").addEventListener("click", () => {
+      const rows = $("txtCsv").value.trim().split(/\r?\n/).filter(Boolean);
+      const nodes = [];
+      for (const line of rows) {
+        const c = line.split(line.includes("\t") ? "\t" : ",").map(s => s.trim().replace(/^"|"$/g, ""));
+        if (!c[0] || c[0].toLowerCase() === "id") continue;
+        nodes.push({
+          id: c[0],
+          parentId: c[1] || "",
+          name: c[2] || c[0],
+          subtext: c[3] || "",
+          badge: c[4] || "",
+          image: c[5] || `${c[0]}.jpg`,
+          fact: c[6] || ""
+        });
+      }
+      if (!nodes.length) return alert("Valid rows nahi mile! Format: id, parentId, name, subtext, badge, image, fact");
+      state.data.nodes = nodes;
+      syncUI(); alert(nodes.length + " tree nodes loaded!");
+    });
+
+    $("btnApplyJson").addEventListener("click", () => {
+      try {
+        const obj = JSON.parse($("txtJson").value);
+        if (!Array.isArray(obj.nodes)) throw new Error("'nodes' array missing");
+        state.data = obj; syncUI();
+      } catch (err) { alert("JSON Error: " + err.message); }
+    });
+    $("btnSaveJson").addEventListener("click", () => downloadBlob(new Blob([JSON.stringify(state.data, null, 2)], { type: "application/json" }), "branching_tree_data.json"));
+    $("inpJsonFile").addEventListener("change", async e => {
+      const f = e.target.files?.[0]; if (!f) return;
+      try { state.data = JSON.parse(await f.text()); syncUI(); } catch (err) { alert("JSON Error: " + err.message); }
+    });
+
+    $("btnExportVid").addEventListener("click", exportVideo);
+    $("btnStop").addEventListener("click", () => { state.cancel = true; });
+    $("btnSnap").addEventListener("click", saveSnapshot);
+
+    syncUI();
+    restoreSavedPhotos();
+  </script>
+</body>
+</html>

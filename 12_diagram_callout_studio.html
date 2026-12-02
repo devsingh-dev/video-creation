@@ -1,0 +1,1767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Format 12: Animated Diagram &amp; Map Callout Studio (Pro)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #f4f7fb;
+      --panel: #ffffff;
+      --surface-2: #f1f5f9;
+      --card: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --success: #059669;
+      --danger: #dc2626;
+      --warn: #d97706;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+    }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+    }
+    .shell { display: grid; grid-template-columns: 1fr 405px; height: 100vh; }
+
+    /* Left Preview Stage */
+    .stage { display: flex; flex-direction: column; padding: 14px 20px; gap: 10px; min-width: 0; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+    .brand h1 { font-size: 16.5px; font-weight: 800; letter-spacing: -0.2px; }
+    .brand span {
+      font-size: 11px; background: #dbeafe; color: #1d4ed8;
+      padding: 3px 8px; border-radius: 999px; margin-left: 6px; font-weight: 700;
+    }
+    .top-right { display: flex; align-items: center; gap: 8px; }
+    .badge {
+      font-size: 12px; color: var(--muted); background: var(--panel);
+      border: 1px solid var(--border); padding: 5px 12px; border-radius: 999px; font-weight: 600;
+    }
+
+    /* Interactive Pin Mode Bar */
+    .pin-toolbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 11px;
+      padding: 8px 12px; flex-wrap: wrap;
+    }
+    .pin-toolbar.active-mode {
+      background: #eff6ff; border-color: #93c5fd;
+    }
+    .pin-mode-group { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .pin-help { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+
+    .canvas-box {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      background: #e9eef5; border: 1px solid var(--border); border-radius: 14px;
+      padding: 10px; min-height: 0; overflow: hidden; position: relative;
+    }
+    canvas {
+      max-width: 100%; max-height: 100%; aspect-ratio: 16 / 9;
+      border-radius: 10px; background: #ffffff;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.10);
+    }
+    canvas.pin-cursor { cursor: crosshair; }
+
+    .transport {
+      display: flex; align-items: center; gap: 10px; background: var(--panel);
+      border: 1px solid var(--border); border-radius: 12px; padding: 9px 14px;
+      box-shadow: var(--shadow);
+    }
+    #slider { flex: 1; accent-color: var(--accent); cursor: pointer; }
+    .time { font-family: ui-monospace, monospace; font-size: 12px; color: var(--muted); min-width: 96px; text-align: right; font-weight: 600; }
+
+    /* Right Sidebar */
+    .sidebar {
+      background: var(--panel); border-left: 1px solid var(--border);
+      display: flex; flex-direction: column; height: 100vh;
+    }
+    .tabs {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      border-bottom: 1px solid var(--border); background: var(--card);
+    }
+    .tab-btn {
+      background: transparent; color: var(--muted); border: none; padding: 13px 4px;
+      font-size: 12.5px; font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent;
+      transition: 0.15s;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); background: var(--panel); }
+
+    .panel { display: none; flex: 1; overflow-y: auto; padding: 15px; flex-direction: column; gap: 12px; }
+    .panel.active { display: flex; }
+
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label, .box > label { font-size: 12px; font-weight: 700; color: #334155; }
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%; background: #ffffff; color: var(--text); border: 1px solid var(--border-strong);
+      border-radius: 8px; padding: 7px 10px; font-size: 12.5px; font-family: inherit;
+    }
+    textarea { font-family: ui-monospace, Consolas, monospace; font-size: 11px; resize: vertical; line-height: 1.45; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+    input[type="file"] { font-size: 11.5px; color: var(--muted); margin-top: 6px; width: 100%; }
+
+    .box { background: var(--card); border: 1px solid var(--border); border-radius: 11px; padding: 12px; }
+    .hint { font-size: 11.5px; color: var(--muted); margin-top: 4px; line-height: 1.45; }
+    .hint code { background: #e2e8f0; padding: 1px 5px; border-radius: 4px; color: #1e293b; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    .inline { display: flex; gap: 8px; align-items: center; }
+    .mt { margin-top: 8px; }
+    .stat { font-size: 11.5px; color: var(--success); font-weight: 600; flex: 1; }
+    .hidden { display: none !important; }
+
+    .toggles {
+      display: flex; flex-direction: column; gap: 9px;
+      background: var(--card); border: 1px solid var(--border); padding: 12px; border-radius: 11px;
+    }
+    .chk { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #334155; cursor: pointer; }
+    .chk input { width: 15px; height: 15px; accent-color: var(--accent); }
+
+    .btn {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border-strong);
+      border-radius: 8px; padding: 7px 11px; font-size: 12px; font-weight: 600;
+      cursor: pointer; text-align: center; transition: 0.15s;
+    }
+    .btn:hover:not(:disabled) { background: #e2e8f0; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .btn.primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn.success { background: var(--success); border-color: var(--success); color: #ffffff; }
+    .btn.success:hover:not(:disabled) { background: #047857; }
+    .btn.warn { background: #fffbeb; border-color: #fcd34d; color: #b45309; }
+    .btn.danger { background: #fef2f2; border-color: #fecaca; color: var(--danger); }
+    .btn.danger:hover:not(:disabled) { background: #fee2e2; }
+    .btn.sm { padding: 5px 8px; font-size: 11.5px; }
+    .btn.full { width: 100%; }
+
+    /* Pin Manager List */
+    .pin-list {
+      display: flex; flex-direction: column; gap: 6px;
+      max-height: 220px; overflow-y: auto; padding-right: 2px;
+    }
+    .pin-row {
+      display: grid; grid-template-columns: 28px 1fr auto; gap: 8px; align-items: center;
+      background: #ffffff; border: 1.5px solid var(--border); border-radius: 9px; padding: 6px 8px;
+      cursor: pointer; transition: 0.15s;
+    }
+    .pin-row:hover { border-color: #93c5fd; }
+    .pin-row.selected { border-color: var(--accent); background: #eff6ff; }
+    .pin-num {
+      width: 26px; height: 26px; border-radius: 50%; background: var(--accent);
+      color: #ffffff; font-size: 11.5px; font-weight: 800; display: grid; place-items: center;
+    }
+    .pin-meta { min-width: 0; }
+    .pin-meta strong { display: block; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pin-meta span { font-size: 10.5px; color: var(--muted); }
+    .pin-acts { display: flex; gap: 3px; }
+
+    .editor-box {
+      background: #ffffff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 10px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+
+    .prog-box { background: var(--card); border: 1px solid var(--border); border-radius: 11px; padding: 12px; }
+    .track { height: 8px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+    .fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.15s; }
+    .prog-txt { font-size: 11.5px; color: var(--muted); margin-top: 7px; font-weight: 600; }
+
+    @media (max-width: 980px) {
+      body { height: auto; overflow: auto; }
+      .shell { grid-template-columns: 1fr; height: auto; }
+      .sidebar { height: auto; border-left: none; border-top: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <main class="stage">
+      <div class="topbar">
+        <div class="brand">
+          <span class="dot"></span>
+          <h1>Diagram &amp; Map Callout Studio <span>FORMAT 12 • PRO</span></h1>
+        </div>
+        <div class="top-right">
+          <div id="statusBadge" class="badge">Ready</div>
+        </div>
+      </div>
+
+      <!-- Click-to-Pin Toolbar -->
+      <div id="pinToolbar" class="pin-toolbar">
+        <div class="pin-mode-group">
+          <button id="btnModePreview" class="btn sm primary">🎬 Preview Mode</button>
+          <button id="btnModeMove" class="btn sm">🎯 Move Selected Pin</button>
+          <button id="btnModeAdd" class="btn sm">➕ Click Map to Add Pin</button>
+        </div>
+        <span id="pinHelpText" class="pin-help">Animation preview active</span>
+      </div>
+
+      <div class="canvas-box">
+        <canvas id="stageCanvas" width="1280" height="720"></canvas>
+      </div>
+
+      <div class="transport">
+        <button id="btnPlay" class="btn primary">▶ Play Tour</button>
+        <button id="btnReset" class="btn">⏮ Reset</button>
+        <input id="slider" type="range" min="0" max="1000" value="0" />
+        <span id="timeLabel" class="time">00:00 / 00:00</span>
+      </div>
+    </main>
+
+    <aside class="sidebar">
+      <nav class="tabs">
+        <button class="tab-btn active" data-tab="design">Design</button>
+        <button class="tab-btn" data-tab="pins">Map &amp; Pins</button>
+        <button class="tab-btn" data-tab="data">Data</button>
+        <button class="tab-btn" data-tab="export">Export</button>
+      </nav>
+
+      <!-- TAB 1: DESIGN -->
+      <section id="tab-design" class="panel active">
+        <div class="field">
+          <label>Video Title</label>
+          <input id="inpTitle" type="text" />
+        </div>
+        <div class="field">
+          <label>Subtitle</label>
+          <input id="inpSubtitle" type="text" />
+        </div>
+        <div class="field">
+          <label>Source Credit</label>
+          <input id="inpSource" type="text" />
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label>Eye-Friendly Theme</label>
+            <select id="selTheme">
+              <option value="editorial" selected>Clean White &amp; Soft Blue</option>
+              <option value="paper">Warm Cream Paper (Atlas)</option>
+              <option value="sage">Soft Sage Green</option>
+              <option value="sky">Calm Sky &amp; Mist Blue</option>
+              <option value="slate">Soft Matte Dark</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Callout Style</label>
+            <select id="selCalloutStyle">
+              <option value="leader" selected>Animated Leader Line + Tag</option>
+              <option value="pin">Map Pin + Floating Badge</option>
+              <option value="radar">Radar Ring + Target Crosshair</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label>Default Zoom: <strong id="valDefaultZoom">2.2×</strong></label>
+            <input id="inpDefaultZoom" type="range" min="1.2" max="3.8" step="0.1" value="2.2" />
+          </div>
+          <div class="field">
+            <label>Time/Pin: <strong id="valPace">3.4s</strong></label>
+            <input id="inpPace" type="range" min="1.6" max="6.0" step="0.2" value="3.4" />
+          </div>
+        </div>
+
+        <div class="toggles">
+          <label class="chk"><input id="chkTrail" type="checkbox" checked /><span>Draw Dotted Journey Trail Between Pins (1 → 2 → 3)</span></label>
+          <label class="chk"><input id="chkVignette" type="checkbox" checked /><span>Soft Focus Dimming Outside Zoomed Spot</span></label>
+          <label class="chk"><input id="chkAllPins" type="checkbox" checked /><span>Keep Previous Visited Pins Visible</span></label>
+          <label class="chk"><input id="chkSpotlight" type="checkbox" checked /><span>Show Bottom Fact Spotlight Bar</span></label>
+          <label class="chk"><input id="chkIntro" type="checkbox" checked /><span>3-Sec Clean Title Intro</span></label>
+          <label class="chk"><input id="chkOutro" type="checkbox" checked /><span>2.6-Sec Full Map Zoom-Out Hold at End</span></label>
+          <label class="chk"><input id="chkSfx" type="checkbox" checked /><span>Soft Audio SFX (Gentle Ping + Finale Chime)</span></label>
+        </div>
+      </section>
+
+      <!-- TAB 2: MAP UPLOAD, INTERACTIVE PINS & MP3 AUDIO -->
+      <section id="tab-pins" class="panel">
+        <div class="box">
+          <label>1. Upload Base Map / Diagram (Saved in Browser)</label>
+          <p class="hint">HD India Map, Brain, Machine ya koi bhi PNG/JPG ek baar upload karein — <code>IndexedDB</code> mein save rahegi.</p>
+          <input id="inpBaseImg" type="file" accept="image/*" />
+          <div class="inline mt">
+            <span id="baseImgStatus" class="stat">Using clean Atlas Grid fallback</span>
+            <button id="btnClearBaseImg" class="btn sm danger">Remove</button>
+          </div>
+        </div>
+
+        <div class="box">
+          <div class="inline" style="justify-content:space-between; margin-bottom:6px;">
+            <label>2. Callout Pins (<span id="pinCountLbl">0</span>)</label>
+            <button id="btnQuickAddPin" class="btn sm primary">+ Add Pin</button>
+          </div>
+          <div id="pinList" class="pin-list"></div>
+
+          <!-- Selected Pin Quick Editor -->
+          <div id="pinEditor" class="editor-box mt">
+            <div class="inline" style="justify-content:space-between;">
+              <strong style="font-size:12px; color:#1d4ed8;">Edit Selected Pin #<span id="edNum">1</span></strong>
+              <span id="edCoords" style="font-size:11px; color:#64748b; font-family:monospace;">x: 0.50, y: 0.50</span>
+            </div>
+            <div class="row2">
+              <div class="field"><label>Title / Place</label><input id="edName" type="text" /></div>
+              <div class="field"><label>Short Tag / Badge</label><input id="edBadge" type="text" /></div>
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label>Pin Zoom: <strong id="edZoomVal">2.2×</strong></label>
+                <input id="edZoom" type="range" min="1.1" max="4.0" step="0.1" value="2.2" />
+              </div>
+              <div class="field">
+                <label>Pin Color</label>
+                <select id="edColor">
+                  <option value="">Theme Default</option>
+                  <option value="#2563eb">Royal Blue</option>
+                  <option value="#059669">Emerald Green</option>
+                  <option value="#d97706">Warm Saffron</option>
+                  <option value="#dc2626">Crimson Red</option>
+                  <option value="#7c3aed">Indigo Violet</option>
+                  <option value="#0284c7">Sky Blue</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label>Fact / Explanation</label>
+              <textarea id="edFact" rows="2"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="box">
+          <label>3. Background Music (MP3 / WAV / OGG)</label>
+          <input id="inpBgm" type="file" accept="audio/*" />
+          <div class="inline mt">
+            <span id="bgmStatus" class="stat">No music loaded</span>
+            <button id="btnClearBgm" class="btn sm danger">Clear</button>
+          </div>
+          <div class="field mt">
+            <label>Music Volume: <strong id="valBgmVol">24%</strong></label>
+            <input id="inpBgmVol" type="range" min="0" max="100" step="2" value="24" />
+          </div>
+          <div class="row2 mt">
+            <label class="chk"><input id="chkBgmLoop" type="checkbox" checked /><span>Auto-Loop</span></label>
+            <label class="chk"><input id="chkBgmFade" type="checkbox" checked /><span>2s Fade-Out</span></label>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: DATA (PRESETS / CSV / JSON) -->
+      <section id="tab-data" class="panel">
+        <div class="box">
+          <label>Ready-Made Diagram &amp; Map Presets</label>
+          <div class="inline mt">
+            <select id="selPreset">
+              <option value="india">India Map: Key Geography &amp; Cities Tour</option>
+              <option value="brain">Human Brain: Major Functional Lobes</option>
+              <option value="jet">How a Jet Engine Works (5 Stages)</option>
+            </select>
+            <button id="btnPreset" class="btn">Load</button>
+          </div>
+          <p class="hint">India Map preset load karke <strong>Map &amp; Pins</strong> tab mein apna HD India map upload karein aur <strong>Move Selected Pin</strong> se exact city par click karke adjust kar lein.</p>
+        </div>
+
+        <div class="box">
+          <label>Excel / Google Sheets Paste</label>
+          <p class="hint">Columns: <code>name, badge, x(0-1), y(0-1), zoom, fact</code></p>
+          <textarea id="txtCsv" rows="3" placeholder="New Delhi&#9;Capital&#9;0.41&#9;0.31&#9;2.4&#9;Political capital of India on the Yamuna river."></textarea>
+          <button id="btnCsv" class="btn full mt">Load Sheet Pins</button>
+        </div>
+
+        <div class="box">
+          <label>Callout JSON Editor</label>
+          <textarea id="txtJson" rows="9" spellcheck="false"></textarea>
+          <div class="row3 mt">
+            <button id="btnApplyJson" class="btn primary sm">Apply JSON</button>
+            <button id="btnSaveJson" class="btn sm">Save .json</button>
+            <label class="btn sm" style="display:flex;align-items:center;justify-content:center;">
+              Open .json
+              <input id="inpJsonFile" type="file" accept=".json" hidden />
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: EXPORT -->
+      <section id="tab-export" class="panel">
+        <div class="box">
+          <label>Direct Video Export (Video + SFX + Music)</label>
+          <div class="row2 mt">
+            <div class="field">
+              <label>Resolution</label>
+              <select id="selRes">
+                <option value="720" selected>720p (Fast / Safe)</option>
+                <option value="1080">1080p Full HD</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>FPS</label>
+              <select id="selFps">
+                <option value="30" selected>30 FPS</option>
+                <option value="60">60 FPS</option>
+              </select>
+            </div>
+          </div>
+          <div class="inline mt">
+            <button id="btnExportVid" class="btn primary full">🎬 Export Callout Video</button>
+            <button id="btnStop" class="btn danger" disabled>Stop</button>
+          </div>
+        </div>
+
+        <div class="box">
+          <label>Instant Snapshot / Thumbnail PNG</label>
+          <p class="hint">Overview ya kisi zoomed callout frame par 1920×1080 PNG save karein.</p>
+          <button id="btnSnap" class="btn success full mt">📸 Save Current Frame (1920×1080 PNG)</button>
+        </div>
+
+        <div id="progBox" class="prog-box hidden">
+          <div class="track"><div id="progFill" class="fill"></div></div>
+          <p id="progTxt" class="prog-txt">Ready...</p>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <script>
+    const THEMES = {
+      editorial: {
+        bg1: "#f8fafc", bg2: "#eef3f9", dot: "rgba(15, 23, 42, 0.055)",
+        boardBg: "#ffffff", gridLine: "rgba(37, 99, 235, 0.08)",
+        cardBg: "rgba(255, 255, 255, 0.96)", cardBorder: "#dbe3ee", chipBg: "#f1f5f9", trackBg: "#cbd5e1",
+        accent: "#2563eb", accentText: "#ffffff",
+        text: "#0f172a", muted: "#475569", shadow: "rgba(15, 23, 42, 0.10)", shadowFocus: "rgba(37, 99, 235, 0.18)", light: true
+      },
+      paper: {
+        bg1: "#faf7f0", bg2: "#efe6d6", dot: "rgba(120, 82, 42, 0.06)",
+        boardBg: "#fffdf8", gridLine: "rgba(154, 99, 36, 0.10)",
+        cardBg: "rgba(255, 253, 249, 0.96)", cardBorder: "#e2d6c3", chipBg: "#f5efe4", trackBg: "#d5c5ac",
+        accent: "#9a6324", accentText: "#ffffff",
+        text: "#292017", muted: "#685847", shadow: "rgba(41, 32, 23, 0.10)", shadowFocus: "rgba(154, 99, 36, 0.18)", light: true
+      },
+      sage: {
+        bg1: "#f4faf6", bg2: "#e8f3ec", dot: "rgba(21, 128, 61, 0.06)",
+        boardBg: "#ffffff", gridLine: "rgba(21, 128, 61, 0.09)",
+        cardBg: "rgba(255, 255, 255, 0.96)", cardBorder: "#d2e5d9", chipBg: "#eef7f1", trackBg: "#b9d7c5",
+        accent: "#15803d", accentText: "#ffffff",
+        text: "#0f2419", muted: "#476656", shadow: "rgba(15, 36, 25, 0.09)", shadowFocus: "rgba(21, 128, 61, 0.18)", light: true
+      },
+      sky: {
+        bg1: "#f3f8fd", bg2: "#e5eff9", dot: "rgba(2, 132, 199, 0.06)",
+        boardBg: "#ffffff", gridLine: "rgba(2, 132, 199, 0.09)",
+        cardBg: "rgba(255, 255, 255, 0.96)", cardBorder: "#d0e1f2", chipBg: "#edf5fc", trackBg: "#b9d5ee",
+        accent: "#0284c7", accentText: "#ffffff",
+        text: "#0c1f33", muted: "#47627d", shadow: "rgba(12, 31, 51, 0.09)", shadowFocus: "rgba(2, 132, 199, 0.18)", light: true
+      },
+      slate: {
+        bg1: "#141923", bg2: "#1d2432", dot: "rgba(255, 255, 255, 0.05)",
+        boardBg: "#1b2230", gridLine: "rgba(148, 163, 184, 0.10)",
+        cardBg: "rgba(33, 42, 57, 0.95)", cardBorder: "#364359", chipBg: "#1a212e", trackBg: "#415069",
+        accent: "#60a5fa", accentText: "#0f172a",
+        text: "#edf2f7", muted: "#9aa8bc", shadow: "rgba(0, 0, 0, 0.32)", shadowFocus: "rgba(0, 0, 0, 0.52)", light: false
+      }
+    };
+
+    function buildIndiaPreset() {
+      return {
+        title: "Explore India: Iconic Geography & Heritage Tour",
+        subtitle: "Upload an HD India Map & Zoom Through Key Regions (North to South)",
+        source: "Source: Indian Geography & Heritage Archives",
+        theme: "paper",
+        pins: [
+          { name: "Ladakh & Himalayas", badge: "Northern Frontier", x: 0.42, y: 0.15, zoom: 2.3, color: "#0284c7", fact: "High-altitude Himalayan passes, glaciers, and the headwaters of major northern rivers." },
+          { name: "New Delhi", badge: "National Capital", x: 0.43, y: 0.31, zoom: 2.4, color: "#2563eb", fact: "Historic seat of Indian dynasties and modern republic capital along the Yamuna plains." },
+          { name: "Thar Desert & Jaipur", badge: "Western Heritage", x: 0.33, y: 0.38, zoom: 2.3, color: "#d97706", fact: "Known for golden desert dunes, hill forts, and centuries-old Rajputana architecture." },
+          { name: "Varanasi & Ganga Basin", badge: "Gangetic Plain", x: 0.55, y: 0.40, zoom: 2.4, color: "#d97706", fact: "One of the world's oldest continuously inhabited cities situated on the fertile Ganga river." },
+          { name: "Central India & Deccan", badge: "Heart of India", x: 0.50, y: 0.54, zoom: 2.2, color: "#059669", fact: "Rich in dense forests, ancient rock shelters, mineral plateaus, and river valleys." },
+          { name: "Mumbai & Western Ghats", badge: "Financial Hub", x: 0.35, y: 0.60, zoom: 2.4, color: "#7c3aed", fact: "India's premier Arabian Sea port bordered by the biodiversity-rich Western Ghats." },
+          { name: "Hyderabad & Eastern Coast", badge: "Deccan Tech Hub", x: 0.48, y: 0.67, zoom: 2.4, color: "#2563eb", fact: "Blends centuries-old Qutb Shahi heritage with one of Asia's fastest-growing technology centers." },
+          { name: "Kanyakumari", badge: "Southernmost Tip", x: 0.44, y: 0.87, zoom: 2.5, color: "#dc2626", fact: "Mainland India's southern tip where the Arabian Sea, Indian Ocean, and Bay of Bengal meet." }
+        ]
+      };
+    }
+
+    function buildBrainPreset() {
+      return {
+        title: "Human Brain: Major Lobes & Functions",
+        subtitle: "Upload a Side-View Brain Diagram to Animate Every Region",
+        source: "Source: Neuroscience & Human Anatomy",
+        theme: "editorial",
+        pins: [
+          { name: "Frontal Lobe", badge: "Decision & Planning", x: 0.30, y: 0.38, zoom: 2.3, color: "#2563eb", fact: "Controls executive reasoning, problem-solving, voluntary movement, and emotional regulation." },
+          { name: "Parietal Lobe", badge: "Touch & Space", x: 0.54, y: 0.28, zoom: 2.3, color: "#059669", fact: "Processes sensory signals such as touch, temperature, pain, and spatial navigation." },
+          { name: "Occipital Lobe", badge: "Visual Cortex", x: 0.74, y: 0.46, zoom: 2.4, color: "#7c3aed", fact: "Located at the back of the brain; decodes colors, shapes, depth, and motion from the eyes." },
+          { name: "Temporal Lobe", badge: "Memory & Hearing", x: 0.48, y: 0.56, zoom: 2.4, color: "#d97706", fact: "Handles auditory processing, language comprehension, and long-term memory encoding." },
+          { name: "Cerebellum", badge: "Balance & Precision", x: 0.66, y: 0.68, zoom: 2.5, color: "#0284c7", fact: "Coordinates fine motor control, posture, timing, and smooth physical balance." },
+          { name: "Brainstem", badge: "Vital Autonomics", x: 0.52, y: 0.78, zoom: 2.5, color: "#dc2626", fact: "Connects brain to spinal cord, regulating breathing, heart rate, and sleep cycles." }
+        ]
+      };
+    }
+
+    function buildJetPreset() {
+      return {
+        title: "How a Jet Engine Works (5 Core Stages)",
+        subtitle: "Upload a Jet Engine Cutaway & Follow Airflow From Intake to Thrust",
+        source: "Source: Aerospace Propulsion Fundamentals",
+        theme: "slate",
+        pins: [
+          { name: "1. Air Intake Fan", badge: "Suck", x: 0.16, y: 0.50, zoom: 2.4, color: "#0284c7", fact: "Large front blades draw massive volumes of cold ambient air smoothly into the engine core." },
+          { name: "2. Multi-Stage Compressor", badge: "Squeeze", x: 0.34, y: 0.50, zoom: 2.5, color: "#2563eb", fact: "Spinning rotor blades compress air up to 40× atmospheric pressure, dramatically raising its temperature." },
+          { name: "3. Combustion Chamber", badge: "Bang", x: 0.53, y: 0.50, zoom: 2.5, color: "#d97706", fact: "Atomized aviation fuel mixes with compressed air and burns continuously at extreme heat." },
+          { name: "4. High-Speed Turbine", badge: "Drive", x: 0.69, y: 0.50, zoom: 2.5, color: "#dc2626", fact: "Expanding hot gases spin turbine blades linked by a shaft to keep the front fan and compressor turning." },
+          { name: "5. Exhaust Nozzle", badge: "Blow / Thrust", x: 0.85, y: 0.50, zoom: 2.4, color: "#059669", fact: "High-velocity exhaust exits rearward, generating forward Newton-third-law thrust to propel the aircraft." }
+        ]
+      };
+    }
+
+    const VW = 1920, VH = 1080;
+    const INTRO_SEC = 3.0;
+    const OUTRO_SEC = 2.6;
+
+    const state = {
+      data: buildIndiaPreset(),
+      baseImg: null,
+      baseImgLabel: "",
+
+      // Interactive Mode: "preview" | "move" | "add"
+      editMode: "preview",
+      selectedPinIdx: 0,
+
+      theme: "paper",
+      calloutStyle: "leader", // "leader" | "pin" | "radar"
+      defaultZoom: 2.2,
+      pace: 3.4,
+      showTrail: true,
+      vignette: true,
+      showAllVisited: true,
+      spotlight: true,
+      intro: true,
+      outro: true,
+      sfx: true,
+
+      // MP3 Audio
+      bgmBuffer: null,
+      bgmSource: null,
+      bgmGain: null,
+      bgmVol: 0.24,
+      bgmLoop: true,
+      bgmFade: true,
+
+      playing: false,
+      exporting: false,
+      cancel: false,
+      elapsed: 0,
+      totalDur: 30,
+      lastWall: 0,
+      lastPinSfx: -1,
+      audioCtx: null,
+      audioDest: null
+    };
+
+    const $ = id => document.getElementById(id);
+    const canvas = $("stageCanvas");
+    const ctx = canvas.getContext("2d");
+
+    /* =========================================================
+       IndexedDB Persistent Base Map / Diagram Storage
+       ========================================================= */
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error("No IndexedDB"));
+        const req = indexedDB.open("DiagramCalloutMediaDB_v1", 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains("meta")) db.createObjectStore("meta", { keyPath: "id" });
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveBaseImgDB(label, blob) {
+      try {
+        const db = await openDB();
+        db.transaction("meta", "readwrite").objectStore("meta").put({ id: "baseDiagram", label, blob });
+      } catch (_) {}
+    }
+
+    async function clearBaseImgDB() {
+      try {
+        const db = await openDB();
+        db.transaction("meta", "readwrite").objectStore("meta").delete("baseDiagram");
+      } catch (_) {}
+    }
+
+    function blobToImage(blob) {
+      return new Promise((resolve) => {
+        const url = URL.createObjectURL(blob);
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = url;
+      });
+    }
+
+    async function restoreBaseImg() {
+      try {
+        const db = await openDB();
+        const req = db.transaction("meta", "readonly").objectStore("meta").get("baseDiagram");
+        req.onsuccess = async () => {
+          const rec = req.result;
+          if (rec && rec.blob) {
+            const img = await blobToImage(rec.blob);
+            if (img) {
+              state.baseImg = img;
+              state.baseImgLabel = rec.label || "Saved Diagram";
+              $("baseImgStatus").textContent = `Saved: ${state.baseImgLabel.slice(0, 24)}`;
+              if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
+            }
+          }
+        };
+      } catch (_) {}
+    }
+
+    /* =========================================================
+       Audio Engine (Soft SFX + MP3 BGM Mixer)
+       ========================================================= */
+    function ensureAudio(forExport = false, forceCreate = false) {
+      if (!forceCreate && !state.sfx && !state.bgmBuffer) return null;
+      if (!state.audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) state.audioCtx = new AC();
+      }
+      if (state.audioCtx && state.audioCtx.state === "suspended") state.audioCtx.resume();
+      if (forExport && state.audioCtx) state.audioDest = state.audioCtx.createMediaStreamDestination();
+      return state.audioCtx;
+    }
+
+    function stopBgm() {
+      if (state.bgmSource) {
+        try { state.bgmSource.stop(); } catch (_) {}
+        try { state.bgmSource.disconnect(); } catch (_) {}
+        state.bgmSource = null;
+      }
+      if (state.bgmGain) {
+        try { state.bgmGain.disconnect(); } catch (_) {}
+        state.bgmGain = null;
+      }
+    }
+
+    function computeBgmGain(t) {
+      let v = state.bgmVol;
+      if (state.bgmFade && state.totalDur > 2.6) {
+        const rem = Math.max(0, state.totalDur - t);
+        if (rem < 2.2) v = state.bgmVol * (rem / 2.2);
+      }
+      return Math.max(0, v);
+    }
+
+    function updateBgmGain(t) {
+      if (!state.bgmGain || !state.audioCtx) return;
+      state.bgmGain.gain.setTargetAtTime(computeBgmGain(t), state.audioCtx.currentTime, 0.04);
+    }
+
+    function startBgm(offsetSec = 0, forExport = false) {
+      stopBgm();
+      if (!state.bgmBuffer || !state.audioCtx) return;
+      const ac = state.audioCtx;
+      const dur = state.bgmBuffer.duration || 1;
+      if (!state.bgmLoop && offsetSec >= dur) return;
+
+      const src = ac.createBufferSource();
+      src.buffer = state.bgmBuffer;
+      src.loop = state.bgmLoop;
+      const gain = ac.createGain();
+      gain.gain.setValueAtTime(computeBgmGain(offsetSec), ac.currentTime);
+
+      src.connect(gain);
+      gain.connect(ac.destination);
+      if (forExport && state.audioDest) gain.connect(state.audioDest);
+
+      src.start(0, Math.max(0, state.bgmLoop ? (offsetSec % dur) : offsetSec));
+      state.bgmSource = src;
+      state.bgmGain = gain;
+    }
+
+    function playPinSfx(idx, total) {
+      if (!state.sfx || !state.audioCtx) return;
+      const ac = state.audioCtx, now = ac.currentTime;
+      const out = state.exporting && state.audioDest ? state.audioDest : ac.destination;
+      const isLast = idx === total - 1;
+      const notes = isLast ? [392.0, 493.88, 587.33, 783.99] : [330 + Math.min(idx, 8) * 32, 495 + Math.min(idx, 8) * 24];
+      notes.forEach((f, i) => {
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = "sine"; o.frequency.setValueAtTime(f, now + i * 0.045);
+        g.gain.setValueAtTime(0.0001, now + i * 0.045);
+        g.gain.exponentialRampToValueAtTime(isLast ? 0.052 : 0.034, now + i * 0.045 + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.045 + (isLast ? 0.48 : 0.14));
+        o.connect(g); g.connect(out);
+        if (state.exporting && state.audioDest) g.connect(ac.destination);
+        o.start(now + i * 0.045); o.stop(now + i * 0.045 + (isLast ? 0.52 : 0.16));
+      });
+    }
+
+    /* =========================================================
+       Geometry, Fit Rect & Pin UI Helpers
+       ========================================================= */
+    function easeOutCubic(x) { const c = Math.max(0, Math.min(1, x)); return 1 - Math.pow(1 - c, 3); }
+    function smoothstep(x) { const c = Math.max(0, Math.min(1, x)); return c * c * (3 - 2 * c); }
+
+    // Safe inner bounding box where the unzoomed base diagram sits
+    function getStageViewport() {
+      const top = 118;
+      const bottom = state.spotlight ? 934 : VH - 28;
+      return { x: 75, y: top, w: VW - 150, h: bottom - top, cy: (top + bottom) / 2 };
+    }
+
+    function computeFitRect() {
+      const vp = getStageViewport();
+      const pad = 16;
+      const maxW = vp.w - pad * 2;
+      const maxH = vp.h - pad * 2;
+      let ar = 16 / 10;
+      if (state.baseImg && state.baseImg.width && state.baseImg.height) {
+        ar = state.baseImg.width / state.baseImg.height;
+      }
+      let w = maxW, h = maxW / ar;
+      if (h > maxH) { h = maxH; w = maxH * ar; }
+      return {
+        x: vp.x + (vp.w - w) / 2,
+        y: vp.y + (vp.h - h) / 2,
+        w, h
+      };
+    }
+
+    function pinToWorld(pin, fit) {
+      return {
+        x: fit.x + (Number(pin.x) || 0.5) * fit.w,
+        y: fit.y + (Number(pin.y) || 0.5) * fit.h
+      };
+    }
+
+    function recalcDur() {
+      const n = (state.data.pins || []).length;
+      const intro = state.intro ? INTRO_SEC : 0;
+      const outro = state.outro ? OUTRO_SEC : 1.0;
+      state.totalDur = intro + Math.max(1, n) * state.pace + outro;
+      $("statusBadge").textContent = `${n} Pins • ${fmtTime(state.totalDur)}`;
+    }
+
+    function fmtTime(s) {
+      const n = Math.max(0, Math.floor(s));
+      return `${String(Math.floor(n / 60)).padStart(2, "0")}:${String(n % 60).padStart(2, "0")}`;
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function setEditMode(mode) {
+      state.editMode = mode;
+      $("btnModePreview").classList.toggle("primary", mode === "preview");
+      $("btnModeMove").classList.toggle("primary", mode === "move");
+      $("btnModeAdd").classList.toggle("primary", mode === "add");
+      $("pinToolbar").classList.toggle("active-mode", mode !== "preview");
+      canvas.classList.toggle("pin-cursor", mode !== "preview");
+
+      if (mode === "preview") {
+        $("pinHelpText").textContent = "Animation preview active";
+      } else if (mode === "move") {
+        state.playing = false; stopBgm(); $("btnPlay").textContent = "▶ Play Tour";
+        const p = state.data.pins[state.selectedPinIdx];
+        $("pinHelpText").textContent = p
+          ? `Click map to place Pin #${state.selectedPinIdx + 1} (${p.name})`
+          : "Select a pin first";
+      } else {
+        state.playing = false; stopBgm(); $("btnPlay").textContent = "▶ Play Tour";
+        $("pinHelpText").textContent = "Click anywhere on the map/diagram to drop a new pin";
+      }
+
+      render(ctx, canvas.width, canvas.height, state.elapsed, false);
+    }
+
+    function refreshPinListUI() {
+      const pins = state.data.pins || [];
+      if (state.selectedPinIdx >= pins.length) state.selectedPinIdx = Math.max(0, pins.length - 1);
+      $("pinCountLbl").textContent = String(pins.length);
+
+      const list = $("pinList");
+      list.innerHTML = "";
+
+      pins.forEach((pin, idx) => {
+        const row = document.createElement("div");
+        row.className = "pin-row" + (idx === state.selectedPinIdx ? " selected" : "");
+        const col = pin.color || (THEMES[state.theme] || THEMES.editorial).accent;
+
+        row.innerHTML = `
+          <div class="pin-num" style="background:${col}">${idx + 1}</div>
+          <div class="pin-meta">
+            <strong>${escapeHtml(pin.name || `Pin #${idx + 1}`)}</strong>
+            <span>${escapeHtml(pin.badge || "Callout")} • ${Number(pin.zoom || state.defaultZoom).toFixed(1)}×</span>
+          </div>
+          <div class="pin-acts">
+            <button class="btn sm up-btn" title="Move Up">↑</button>
+            <button class="btn sm dn-btn" title="Move Down">↓</button>
+            <button class="btn sm danger del-btn" title="Delete">✕</button>
+          </div>
+        `;
+
+        row.addEventListener("click", () => {
+          state.selectedPinIdx = idx;
+          refreshPinListUI();
+          if (state.editMode === "preview") jumpToPin(idx);
+          else {
+            setEditMode("move");
+          }
+        });
+
+        row.querySelector(".up-btn").addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (idx === 0) return;
+          [pins[idx - 1], pins[idx]] = [pins[idx], pins[idx - 1]];
+          state.selectedPinIdx = idx - 1;
+          syncJsonAndRedraw();
+        });
+        row.querySelector(".dn-btn").addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (idx >= pins.length - 1) return;
+          [pins[idx + 1], pins[idx]] = [pins[idx], pins[idx + 1]];
+          state.selectedPinIdx = idx + 1;
+          syncJsonAndRedraw();
+        });
+        row.querySelector(".del-btn").addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (pins.length <= 1) return alert("Kam se kam 1 pin rehna chahiye.");
+          pins.splice(idx, 1);
+          state.selectedPinIdx = Math.max(0, idx - 1);
+          recalcDur();
+          syncJsonAndRedraw();
+        });
+
+        list.appendChild(row);
+      });
+
+      const cur = pins[state.selectedPinIdx];
+      $("pinEditor").classList.toggle("hidden", !cur);
+      if (cur) {
+        $("edNum").textContent = String(state.selectedPinIdx + 1);
+        $("edCoords").textContent = `x: ${Number(cur.x).toFixed(2)}, y: ${Number(cur.y).toFixed(2)}`;
+        $("edName").value = cur.name || "";
+        $("edBadge").value = cur.badge || "";
+        const z = Number(cur.zoom || state.defaultZoom);
+        $("edZoom").value = z;
+        $("edZoomVal").textContent = `${z.toFixed(1)}×`;
+        $("edColor").value = cur.color || "";
+        $("edFact").value = cur.fact || "";
+      }
+    }
+
+    function syncJsonAndRedraw() {
+      $("txtJson").value = JSON.stringify(state.data, null, 2);
+      refreshPinListUI();
+      if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
+    }
+
+    function jumpToPin(idx) {
+      if (state.exporting) return;
+      state.playing = false; stopBgm();
+      $("btnPlay").textContent = "▶ Play Tour";
+      const intro = state.intro ? INTRO_SEC : 0;
+      state.elapsed = Math.min(state.totalDur, intro + idx * state.pace + state.pace * 0.62);
+      updateBar();
+      render(ctx, canvas.width, canvas.height, state.elapsed, false);
+    }
+
+    function syncUI() {
+      $("inpTitle").value = state.data.title || "";
+      $("inpSubtitle").value = state.data.subtitle || "";
+      $("inpSource").value = state.data.source || "";
+      if (THEMES[state.data.theme]) { state.theme = state.data.theme; $("selTheme").value = state.theme; }
+      $("txtJson").value = JSON.stringify(state.data, null, 2);
+      state.selectedPinIdx = 0;
+      recalcDur();
+      refreshPinListUI();
+      resetPlayback();
+    }
+
+    /* =========================================================
+       Canvas Drawing Helpers
+       ========================================================= */
+    function rrect(c, x, y, w, h, r) {
+      const rr = Math.min(r, w / 2, h / 2);
+      c.beginPath();
+      c.moveTo(x + rr, y);
+      c.arcTo(x + w, y, x + w, y + h, rr);
+      c.arcTo(x + w, y + h, x, y + h, rr);
+      c.arcTo(x, y + h, x, y, rr);
+      c.arcTo(x, y, x + w, y, rr);
+      c.closePath();
+    }
+
+    function drawWrapped(c, text, x, y, maxW, lineH, maxLines = 2, align = "left") {
+      c.textAlign = align;
+      const words = String(text || "").split(/\s+/);
+      const lines = [];
+      let cur = "";
+      for (const w of words) {
+        const test = cur ? `${cur} ${w}` : w;
+        if (c.measureText(test).width > maxW && cur) {
+          lines.push(cur); cur = w;
+          if (lines.length === maxLines - 1) break;
+        } else cur = test;
+      }
+      if (cur) lines.push(cur);
+      lines.slice(0, maxLines).forEach((ln, i) => {
+        let out = ln;
+        if (i === maxLines - 1 && c.measureText(out).width > maxW) {
+          while (out.length > 3 && c.measureText(out + "...").width > maxW) out = out.slice(0, -1);
+          out += "...";
+        }
+        c.fillText(out, x, y + i * lineH);
+      });
+    }
+
+    function drawBackground(c, theme) {
+      const bg = c.createLinearGradient(0, 0, 0, VH);
+      bg.addColorStop(0, theme.bg1); bg.addColorStop(1, theme.bg2);
+      c.fillStyle = bg; c.fillRect(0, 0, VW, VH);
+
+      const step = 48;
+      c.fillStyle = theme.dot;
+      for (let x = 24; x < VW; x += step) {
+        for (let y = 24; y < VH; y += step) {
+          c.beginPath(); c.arc(x, y, 1.6, 0, Math.PI * 2); c.fill();
+        }
+      }
+    }
+
+    // Clean Cartographic / Blueprint Fallback Board (when user hasn't uploaded their Map/Diagram yet)
+    function drawFallbackDiagram(c, fit, theme) {
+      c.save();
+      c.shadowColor = theme.shadow; c.shadowBlur = 22; c.shadowOffsetY = 6;
+      rrect(c, fit.x, fit.y, fit.w, fit.h, 20);
+      c.fillStyle = theme.boardBg; c.fill();
+      c.shadowBlur = 0; c.shadowOffsetY = 0;
+      c.lineWidth = 1.5; c.strokeStyle = theme.cardBorder; c.stroke();
+
+      c.save();
+      rrect(c, fit.x, fit.y, fit.w, fit.h, 20); c.clip();
+
+      // Subtle latitude / longitude grid
+      c.strokeStyle = theme.gridLine;
+      c.lineWidth = 1.2;
+      const cols = 10, rows = 6;
+      for (let i = 1; i < cols; i++) {
+        const gx = fit.x + (fit.w / cols) * i;
+        c.beginPath(); c.moveTo(gx, fit.y); c.lineTo(gx, fit.y + fit.h); c.stroke();
+      }
+      for (let j = 1; j < rows; j++) {
+        const gy = fit.y + (fit.h / rows) * j;
+        c.beginPath(); c.moveTo(fit.x, gy); c.lineTo(fit.x + fit.w, gy); c.stroke();
+      }
+
+      // Minimalist Compass Rose in Top-Right Corner
+      const rx = fit.x + fit.w - 64, ry = fit.y + 64;
+      c.strokeStyle = theme.muted; c.globalAlpha = 0.32; c.lineWidth = 1.5;
+      c.beginPath(); c.arc(rx, ry, 26, 0, Math.PI * 2); c.stroke();
+      c.beginPath();
+      c.moveTo(rx, ry - 32); c.lineTo(rx, ry + 32);
+      c.moveTo(rx - 32, ry); c.lineTo(rx + 32, ry);
+      c.stroke();
+      c.fillStyle = theme.muted; c.font = "800 13px system-ui, sans-serif";
+      c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillText("N", rx, ry - 40);
+
+      // Clean Hint Watermark
+      c.globalAlpha = 0.24;
+      c.fillStyle = theme.muted;
+      c.font = "700 26px system-ui, sans-serif";
+      c.fillText("ATLAS & DIAGRAM STAGE", fit.x + fit.w / 2, fit.y + fit.h / 2 - 12);
+      c.font = "500 18px system-ui, sans-serif";
+      c.fillText("Upload your India Map or Diagram PNG/JPG in the 'Map & Pins' tab", fit.x + fit.w / 2, fit.y + fit.h / 2 + 22);
+      c.restore();
+      c.restore();
+    }
+
+    function drawBaseDiagram(c, fit, theme) {
+      if (state.baseImg) {
+        c.save();
+        c.shadowColor = theme.shadow; c.shadowBlur = 24; c.shadowOffsetY = 8;
+        rrect(c, fit.x, fit.y, fit.w, fit.h, 18);
+        c.fillStyle = theme.boardBg; c.fill();
+        c.shadowBlur = 0; c.shadowOffsetY = 0;
+
+        c.save();
+        rrect(c, fit.x, fit.y, fit.w, fit.h, 18); c.clip();
+        c.drawImage(state.baseImg, fit.x, fit.y, fit.w, fit.h);
+        c.restore();
+
+        rrect(c, fit.x, fit.y, fit.w, fit.h, 18);
+        c.lineWidth = 1.5; c.strokeStyle = theme.cardBorder; c.stroke();
+        c.restore();
+      } else {
+        drawFallbackDiagram(c, fit, theme);
+      }
+    }
+
+    // Crisp Screen-Space Target Pin & Animated Callout Card
+    function drawScreenPin(c, pin, idx, sx, sy, isActive, revealFrac, t, theme) {
+      const col = pin.color || theme.accent;
+      c.save();
+
+      if (isActive) {
+        // Animated Pulsing Ring
+        const pulse = 18 + Math.sin(t * 4.2) * 5;
+        c.beginPath(); c.arc(sx, sy, pulse, 0, Math.PI * 2);
+        c.fillStyle = col; c.globalAlpha = 0.20; c.fill();
+        c.globalAlpha = 1;
+
+        if (state.calloutStyle === "radar") {
+          c.strokeStyle = col; c.lineWidth = 2; c.globalAlpha = 0.65;
+          c.beginPath(); c.arc(sx, sy, 32, 0, Math.PI * 2); c.stroke();
+          c.beginPath();
+          c.moveTo(sx - 44, sy); c.lineTo(sx - 18, sy);
+          c.moveTo(sx + 18, sy); c.lineTo(sx + 44, sy);
+          c.moveTo(sx, sy - 44); c.lineTo(sx, sy - 18);
+          c.moveTo(sx, sy + 18); c.lineTo(sx, sy + 44);
+          c.stroke();
+          c.globalAlpha = 1;
+        }
+      }
+
+      if (state.calloutStyle === "pin" && !isActive) {
+        // Teardrop mini pin
+        c.beginPath(); c.arc(sx, sy - 12, 13, 0, Math.PI * 2);
+        c.fillStyle = col; c.fill();
+        c.beginPath();
+        c.moveTo(sx - 8, sy - 5); c.lineTo(sx + 8, sy - 5); c.lineTo(sx, sy + 4);
+        c.closePath(); c.fill();
+        c.fillStyle = "#ffffff"; c.font = "800 13px system-ui, sans-serif";
+        c.textAlign = "center"; c.textBaseline = "middle";
+        c.fillText(String(idx + 1), sx, sy - 11);
+      } else {
+        const r = isActive ? 17 : 13;
+        c.shadowColor = theme.shadowFocus; c.shadowBlur = 12; c.shadowOffsetY = 3;
+        c.beginPath(); c.arc(sx, sy, r, 0, Math.PI * 2);
+        c.fillStyle = isActive ? col : theme.cardBg;
+        c.fill();
+        c.shadowBlur = 0; c.shadowOffsetY = 0;
+        c.lineWidth = isActive ? 3 : 2.5;
+        c.strokeStyle = isActive ? "#ffffff" : col;
+        c.stroke();
+
+        c.fillStyle = isActive ? "#ffffff" : col;
+        c.font = `800 ${isActive ? 16 : 13}px system-ui, sans-serif`;
+        c.textAlign = "center"; c.textBaseline = "middle";
+        c.fillText(String(idx + 1), sx, sy + 1);
+      }
+
+      // Floating Callout Tag + Animated Leader Line (Only for Active Pin in Preview Mode)
+      if (isActive && revealFrac > 0.02 && state.editMode === "preview") {
+        const lineP = easeOutCubic(Math.min(1, revealFrac / 0.55));
+        const cardP = easeOutCubic(Math.min(1, Math.max(0, (revealFrac - 0.35) / 0.65)));
+
+        const goRight = sx < VW * 0.60;
+        const goUp = sy > 320;
+        const dx = goRight ? 118 : -118;
+        const dy = goUp ? -86 : 86;
+        const elbowX = sx + dx * 0.55;
+        const elbowY = sy + dy;
+        const endX = sx + dx;
+        const endY = elbowY;
+
+        // Animated 2-Segment Leader Line
+        c.strokeStyle = col;
+        c.lineWidth = 3;
+        c.lineCap = "round";
+        c.beginPath();
+        c.moveTo(sx, sy);
+        if (lineP <= 0.6) {
+          const f = lineP / 0.6;
+          c.lineTo(sx + (elbowX - sx) * f, sy + (elbowY - sy) * f);
+        } else {
+          const f = (lineP - 0.6) / 0.4;
+          c.lineTo(elbowX, elbowY);
+          c.lineTo(elbowX + (endX - elbowX) * f, elbowY);
+        }
+        c.stroke();
+
+        // Floating Crisp Callout Label Card
+        if (cardP > 0.02) {
+          c.save();
+          c.globalAlpha = cardP;
+          const title = String(pin.name || `Pin #${idx + 1}`);
+          const badge = String(pin.badge || "");
+          c.font = "800 24px system-ui, sans-serif";
+          const tw = c.measureText(title).width;
+          c.font = "700 15px system-ui, sans-serif";
+          const bw = badge ? c.measureText(badge).width : 0;
+
+          const cw = Math.min(430, Math.max(210, Math.max(tw, bw) + 46));
+          const ch = badge ? 82 : 56;
+          const cx = goRight ? endX : (endX - cw);
+          const cy = endY - ch / 2;
+
+          c.shadowColor = theme.shadowFocus; c.shadowBlur = 22; c.shadowOffsetY = 6;
+          rrect(c, cx, cy, cw, ch, 14);
+          c.fillStyle = theme.cardBg; c.fill();
+          c.shadowBlur = 0; c.shadowOffsetY = 0;
+
+          c.save();
+          rrect(c, cx, cy, cw, ch, 14); c.clip();
+          c.fillStyle = col;
+          c.fillRect(goRight ? cx : (cx + cw - 6), cy, 6, ch);
+          c.restore();
+
+          rrect(c, cx, cy, cw, ch, 14);
+          c.lineWidth = 1.8; c.strokeStyle = col; c.stroke();
+
+          c.textAlign = "left"; c.textBaseline = "alphabetic";
+          c.fillStyle = theme.text; c.font = "800 23px system-ui, sans-serif";
+          c.fillText(title.slice(0, 32), cx + 18, cy + (badge ? 36 : 36));
+          if (badge) {
+            c.fillStyle = col; c.font = "700 15.5px system-ui, sans-serif";
+            c.fillText(badge.slice(0, 40), cx + 18, cy + 63);
+          }
+          c.restore();
+        }
+      }
+
+      // In Edit Mode (Move/Add), show mini label below every pin so user can see all pins easily
+      if (state.editMode !== "preview") {
+        const lbl = String(pin.name || `#${idx + 1}`).slice(0, 18);
+        c.font = "700 13.5px system-ui, sans-serif";
+        const lw = c.measureText(lbl).width + 16;
+        rrect(c, sx - lw / 2, sy + 18, lw, 24, 6);
+        c.fillStyle = idx === state.selectedPinIdx ? col : theme.cardBg;
+        c.fill();
+        c.lineWidth = 1; c.strokeStyle = col; c.stroke();
+        c.fillStyle = idx === state.selectedPinIdx ? "#ffffff" : theme.text;
+        c.textAlign = "center"; c.textBaseline = "middle";
+        c.fillText(lbl, sx, sy + 31);
+      }
+
+      c.restore();
+    }
+
+    function drawSpotlightBar(c, pin, idx, total, isOverview, theme) {
+      if (!state.spotlight || !pin) return;
+      const col = pin.color || theme.accent;
+      const bw = 1560, bh = 96, bx = (VW - bw) / 2, by = 948;
+
+      c.save();
+      c.shadowColor = theme.shadow; c.shadowBlur = 18; c.shadowOffsetY = 5;
+      rrect(c, bx, by, bw, bh, 18);
+      c.fillStyle = theme.cardBg; c.fill();
+      c.shadowBlur = 0; c.shadowOffsetY = 0;
+      c.lineWidth = 1.5; c.strokeStyle = theme.cardBorder; c.stroke();
+
+      c.save();
+      rrect(c, bx, by, bw, bh, 18); c.clip();
+      c.fillStyle = col; c.fillRect(bx, by, 7, bh);
+      c.restore();
+
+      rrect(c, bx + 22, by + 19, 110, 58, 12);
+      c.fillStyle = col; c.fill();
+      c.fillStyle = "#ffffff"; c.font = "800 22px system-ui, sans-serif";
+      c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillText(isOverview ? "MAP" : `${idx + 1} / ${total}`, bx + 77, by + 49);
+
+      c.textAlign = "left"; c.textBaseline = "alphabetic";
+      c.fillStyle = theme.text; c.font = "800 24px system-ui, sans-serif";
+      const head = isOverview
+        ? `${state.data.title || "Complete Overview"}  •  ${total} Highlighted Spots`
+        : `${pin.name}${pin.badge ? "  •  " + pin.badge : ""}`;
+      c.fillText(head.slice(0, 78), bx + 150, by + 42);
+
+      c.fillStyle = theme.muted; c.font = "500 19.5px system-ui, sans-serif";
+      const desc = isOverview
+        ? (state.data.subtitle || "Full diagram overview of all callout points.")
+        : (pin.fact || "");
+      c.fillText(desc.slice(0, 106), bx + 150, by + 74);
+      c.restore();
+    }
+
+    function drawIntro(c, t, theme) {
+      const f = Math.min(1, t / INTRO_SEC);
+      const alpha = f > 0.8 ? 1 - (f - 0.8) / 0.2 : 1;
+      const n = (state.data.pins || []).length;
+
+      c.save(); c.globalAlpha = alpha;
+      c.shadowColor = theme.shadowFocus; c.shadowBlur = 32; c.shadowOffsetY = 12;
+      rrect(c, VW / 2 - 350, 325, 700, 335, 26);
+      c.fillStyle = theme.cardBg; c.fill();
+      c.shadowBlur = 0; c.shadowOffsetY = 0;
+
+      c.save();
+      rrect(c, VW / 2 - 350, 325, 700, 335, 26); c.clip();
+      c.fillStyle = theme.accent; c.fillRect(VW / 2 - 350, 325, 700, 6);
+      c.restore();
+      rrect(c, VW / 2 - 350, 325, 700, 335, 26);
+      c.lineWidth = 1.5; c.strokeStyle = theme.cardBorder; c.stroke();
+
+      c.textAlign = "center";
+      c.fillStyle = theme.accent; c.font = "800 68px system-ui, sans-serif";
+      c.fillText(`${n} SPOTS`, VW / 2, 456);
+
+      c.fillStyle = theme.text; c.font = "800 28px system-ui, sans-serif";
+      c.fillText("INTERACTIVE DIAGRAM TOUR", VW / 2, 526);
+
+      c.fillStyle = theme.muted; c.font = "600 20px system-ui, sans-serif";
+      c.fillText(state.data.title || "", VW / 2, 574);
+
+      rrect(c, VW / 2 - 200, 616, 400, 8, 4);
+      c.fillStyle = theme.trackBg; c.fill();
+      rrect(c, VW / 2 - 200, 616, 400 * f, 8, 4);
+      c.fillStyle = theme.accent; c.fill();
+      c.restore();
+    }
+
+    function render(targetCtx, w, h, t, doSfx = false) {
+      targetCtx.setTransform(w / VW, 0, 0, h / VH, 0, 0);
+      const theme = THEMES[state.theme] || THEMES.editorial;
+      const vp = getStageViewport();
+      const fit = computeFitRect();
+      const pins = state.data.pins || [];
+
+      drawBackground(targetCtx, theme);
+
+      // Header
+      targetCtx.textAlign = "center"; targetCtx.textBaseline = "alphabetic";
+      targetCtx.fillStyle = theme.text; targetCtx.font = "800 42px system-ui, sans-serif";
+      targetCtx.fillText(state.data.title || "", VW / 2, 58);
+
+      targetCtx.fillStyle = theme.muted; targetCtx.font = "500 21px system-ui, sans-serif";
+      targetCtx.fillText(state.data.subtitle || "", VW / 2, 92);
+
+      // EDIT MODE (Unzoomed Overview for 1:1 Click-to-Pin Accuracy)
+      if (state.editMode !== "preview") {
+        drawBaseDiagram(targetCtx, fit, theme);
+
+        // Connecting trail preview
+        if (state.showTrail && pins.length > 1) {
+          targetCtx.save();
+          targetCtx.setLineDash([8, 8]);
+          targetCtx.strokeStyle = theme.accent;
+          targetCtx.globalAlpha = 0.45;
+          targetCtx.lineWidth = 3;
+          targetCtx.beginPath();
+          pins.forEach((p, i) => {
+            const pt = pinToWorld(p, fit);
+            if (i === 0) targetCtx.moveTo(pt.x, pt.y);
+            else targetCtx.lineTo(pt.x, pt.y);
+          });
+          targetCtx.stroke();
+          targetCtx.restore();
+        }
+
+        pins.forEach((p, i) => {
+          const pt = pinToWorld(p, fit);
+          drawScreenPin(targetCtx, p, i, pt.x, pt.y, i === state.selectedPinIdx, 0, t, theme);
+        });
+
+        drawSpotlightBar(targetCtx, pins[state.selectedPinIdx] || pins[0], state.selectedPinIdx, pins.length, false, theme);
+        return;
+      }
+
+      // PREVIEW / EXPORT ANIMATION MODE
+      const intro = state.intro ? INTRO_SEC : 0;
+      const pinsEnd = intro + Math.max(1, pins.length) * state.pace;
+      const isIntro = state.intro && t < intro;
+      const isOutro = state.outro && t >= pinsEnd;
+
+      // Calculate Camera Position & Zoom
+      let camX = VW / 2, camY = vp.cy, camZoom = 1;
+      let activeIdx = 0, localFrac = 0, revealFrac = 0;
+
+      if (pins.length && !isIntro) {
+        const activeT = Math.max(0, t - intro);
+        activeIdx = isOutro ? (pins.length - 1) : Math.min(pins.length - 1, Math.floor(activeT / state.pace));
+        localFrac = isOutro ? 1 : Math.min(1, (activeT - activeIdx * state.pace) / state.pace);
+
+        const curPin = pins[activeIdx];
+        const curW = pinToWorld(curPin, fit);
+        const curZ = Math.max(1.05, Number(curPin.zoom) || state.defaultZoom);
+
+        if (isOutro) {
+          const outP = smoothstep(Math.min(1, (t - pinsEnd) / 1.15));
+          camX = curW.x + (VW / 2 - curW.x) * outP;
+          camY = curW.y + (vp.cy - curW.y) * outP;
+          camZoom = curZ + (1 - curZ) * outP;
+        } else {
+          const moveP = smoothstep(Math.min(1, localFrac / 0.36));
+          const prevW = activeIdx > 0 ? pinToWorld(pins[activeIdx - 1], fit) : { x: VW / 2, y: vp.cy };
+          const prevZ = activeIdx > 0 ? Math.max(1.05, Number(pins[activeIdx - 1].zoom) || state.defaultZoom) : 1.0;
+
+          camX = prevW.x + (curW.x - prevW.x) * moveP;
+          camY = prevW.y + (curW.y - prevW.y) * moveP;
+          camZoom = prevZ + (curZ - prevZ) * moveP;
+          revealFrac = Math.max(0, Math.min(1, (localFrac - 0.28) / 0.34));
+
+          if (doSfx && state.lastPinSfx !== activeIdx) {
+            state.lastPinSfx = activeIdx;
+            playPinSfx(activeIdx, pins.length);
+          }
+        }
+      }
+
+      // 1. Draw Zoomed/Panned Base Map + Dotted Trail Inside Viewport Clip
+      targetCtx.save();
+      targetCtx.beginPath();
+      targetCtx.rect(0, vp.y, VW, vp.h);
+      targetCtx.clip();
+
+      targetCtx.translate(VW / 2, vp.cy);
+      targetCtx.scale(camZoom, camZoom);
+      targetCtx.translate(-camX, -camY);
+
+      drawBaseDiagram(targetCtx, fit, theme);
+
+      // Animated Connecting Trail Between Visited Pins
+      if (!isIntro && state.showTrail && pins.length > 1) {
+        const lastDrawn = isOutro ? pins.length - 1 : activeIdx;
+        targetCtx.save();
+        targetCtx.setLineDash([10 / camZoom, 8 / camZoom]);
+        targetCtx.strokeStyle = theme.accent;
+        targetCtx.lineWidth = 3.5 / camZoom;
+        targetCtx.globalAlpha = 0.72;
+        targetCtx.beginPath();
+        for (let i = 0; i <= lastDrawn; i++) {
+          const pt = pinToWorld(pins[i], fit);
+          if (i === 0) targetCtx.moveTo(pt.x, pt.y);
+          else if (i === activeIdx && !isOutro) {
+            const prev = pinToWorld(pins[i - 1], fit);
+            const segP = smoothstep(Math.min(1, localFrac / 0.36));
+            targetCtx.lineTo(prev.x + (pt.x - prev.x) * segP, prev.y + (pt.y - prev.y) * segP);
+          } else {
+            targetCtx.lineTo(pt.x, pt.y);
+          }
+        }
+        targetCtx.stroke();
+        targetCtx.restore();
+      }
+      targetCtx.restore();
+
+      // 2. Soft Focus Vignette Around Active Zoomed Pin
+      if (!isIntro && !isOutro && state.vignette && pins.length && camZoom > 1.08) {
+        const curW = pinToWorld(pins[activeIdx], fit);
+        const sx = VW / 2 + (curW.x - camX) * camZoom;
+        const sy = vp.cy + (curW.y - camY) * camZoom;
+        const alphaStrength = Math.min(0.32, (camZoom - 1) * 0.24);
+
+        targetCtx.save();
+        targetCtx.beginPath(); targetCtx.rect(0, vp.y, VW, vp.h); targetCtx.clip();
+        const vg = targetCtx.createRadialGradient(sx, sy, 130, sx, sy, 680);
+        vg.addColorStop(0, "rgba(0, 0, 0, 0)");
+        vg.addColorStop(1, `rgba(15, 23, 42, ${alphaStrength})`);
+        targetCtx.fillStyle = vg;
+        targetCtx.fillRect(0, vp.y, VW, vp.h);
+        targetCtx.restore();
+      }
+
+      // 3. Draw Crisp Screen-Space Pins & Floating Callout
+      if (isIntro) {
+        drawIntro(targetCtx, t, theme);
+      } else if (pins.length) {
+        const maxIdx = isOutro ? (pins.length - 1) : activeIdx;
+        targetCtx.save();
+        targetCtx.beginPath(); targetCtx.rect(0, vp.y, VW, vp.h); targetCtx.clip();
+
+        for (let i = 0; i <= maxIdx; i++) {
+          if (!state.showAllVisited && !isOutro && i !== activeIdx) continue;
+          if (!isOutro && i === activeIdx) continue; // draw active last on top
+          const pt = pinToWorld(pins[i], fit);
+          const sx = VW / 2 + (pt.x - camX) * camZoom;
+          const sy = vp.cy + (pt.y - camY) * camZoom;
+          drawScreenPin(targetCtx, pins[i], i, sx, sy, false, 0, t, theme);
+        }
+
+        if (!isOutro) {
+          const pt = pinToWorld(pins[activeIdx], fit);
+          const sx = VW / 2 + (pt.x - camX) * camZoom;
+          const sy = vp.cy + (pt.y - camY) * camZoom;
+          drawScreenPin(targetCtx, pins[activeIdx], activeIdx, sx, sy, true, revealFrac, t, theme);
+        }
+        targetCtx.restore();
+
+        drawSpotlightBar(targetCtx, pins[activeIdx], activeIdx, pins.length, isOutro, theme);
+      }
+
+      // 4. Source Credit & Progress Bar
+      if (state.data.source) {
+        targetCtx.textAlign = "right"; targetCtx.textBaseline = "alphabetic";
+        targetCtx.fillStyle = theme.muted; targetCtx.font = "500 16.5px system-ui, sans-serif";
+        targetCtx.fillText(state.data.source, VW - 26, VH - 14);
+      }
+      const p = Math.min(1, Math.max(0, t / (state.totalDur || 1)));
+      targetCtx.fillStyle = theme.trackBg;
+      targetCtx.fillRect(0, VH - 6, VW, 6);
+      targetCtx.fillStyle = theme.accent;
+      targetCtx.fillRect(0, VH - 6, VW * p, 6);
+    }
+
+    /* =========================================================
+       Canvas Click Handler (Move / Add Pin Directly on Map)
+       ========================================================= */
+    canvas.addEventListener("click", (e) => {
+      if (state.exporting || state.editMode === "preview") return;
+      const rect = canvas.getBoundingClientRect();
+      const vx = ((e.clientX - rect.left) / rect.width) * VW;
+      const vy = ((e.clientY - rect.top) / rect.height) * VH;
+      const fit = computeFitRect();
+
+      const nx = Math.max(0.02, Math.min(0.98, (vx - fit.x) / fit.w));
+      const ny = Math.max(0.02, Math.min(0.98, (vy - fit.y) / fit.h));
+      const rx = Math.round(nx * 1000) / 1000;
+      const ry = Math.round(ny * 1000) / 1000;
+
+      if (state.editMode === "move") {
+        const pin = state.data.pins[state.selectedPinIdx];
+        if (pin) {
+          pin.x = rx;
+          pin.y = ry;
+          syncJsonAndRedraw();
+        }
+      } else if (state.editMode === "add") {
+        const nextNum = (state.data.pins || []).length + 1;
+        state.data.pins.push({
+          name: `Location #${nextNum}`,
+          badge: "Key Point",
+          x: rx,
+          y: ry,
+          zoom: state.defaultZoom,
+          color: "",
+          fact: "Add a short interesting explanation for this spot."
+        });
+        state.selectedPinIdx = state.data.pins.length - 1;
+        recalcDur();
+        syncJsonAndRedraw();
+      }
+    });
+
+    /* =========================================================
+       Playback & Export
+       ========================================================= */
+    function updateBar() {
+      $("slider").value = Math.round((state.elapsed / (state.totalDur || 1)) * 1000);
+      $("timeLabel").textContent = `${fmtTime(state.elapsed)} / ${fmtTime(state.totalDur)}`;
+    }
+
+    function resetPlayback() {
+      state.playing = false; stopBgm();
+      state.elapsed = 0; state.lastPinSfx = -1;
+      $("btnPlay").textContent = "▶ Play Tour";
+      updateBar();
+      render(ctx, canvas.width, canvas.height, 0, false);
+    }
+
+    function loop(now) {
+      if (!state.playing) return;
+      const dt = Math.min(0.05, Math.max(0.001, (now - state.lastWall) / 1000));
+      state.lastWall = now; state.elapsed += dt;
+      if (state.elapsed >= state.totalDur) {
+        state.elapsed = state.totalDur;
+        stopBgm();
+        render(ctx, canvas.width, canvas.height, state.elapsed, false);
+        updateBar(); state.playing = false; $("btnPlay").textContent = "▶ Play Tour";
+        return;
+      }
+      updateBgmGain(state.elapsed);
+      render(ctx, canvas.width, canvas.height, state.elapsed, true);
+      updateBar();
+      requestAnimationFrame(loop);
+    }
+
+    function downloadBlob(blob, name) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+
+    async function exportVideo() {
+      if (state.exporting || !(state.data.pins || []).length) return;
+      setEditMode("preview");
+      state.playing = false; stopBgm();
+      state.exporting = true; state.cancel = false; state.lastPinSfx = -1;
+
+      const res = Number($("selRes").value), fps = Number($("selFps").value);
+      const outW = res === 1080 ? 1920 : 1280, outH = res === 1080 ? 1080 : 720;
+      canvas.width = outW; canvas.height = outH;
+
+      $("progBox").classList.remove("hidden");
+      $("progFill").style.width = "0%";
+      $("progTxt").textContent = `Recording ${outW}×${outH} @ ${fps}fps... Tab khula rakhein.`;
+      $("btnExportVid").disabled = true; $("btnStop").disabled = false;
+
+      const hasAudio = state.sfx || Boolean(state.bgmBuffer);
+      if (hasAudio) ensureAudio(true, true);
+
+      const vStream = canvas.captureStream(fps);
+      const tracks = [...vStream.getVideoTracks()];
+      if (hasAudio && state.audioDest) tracks.push(...state.audioDest.stream.getAudioTracks());
+      const stream = new MediaStream(tracks);
+
+      const mimes = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm"];
+      const mimeType = mimes.find(m => MediaRecorder.isTypeSupported(m)) || "";
+      const chunks = [];
+      const rec = new MediaRecorder(stream, {
+        mimeType: mimeType || undefined,
+        videoBitsPerSecond: res === 1080 ? 8_000_000 : 4_500_000
+      });
+      rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+      const done = new Promise(r => rec.onstop = r);
+
+      if (state.bgmBuffer) startBgm(0, true);
+      rec.start(250);
+      const t0 = performance.now();
+
+      await new Promise(resolve => {
+        function step(now) {
+          if (state.cancel) return resolve();
+          const t = (now - t0) / 1000;
+          const ct = Math.min(t, state.totalDur);
+          const pct = Math.min(100, Math.round((t / state.totalDur) * 100));
+          $("progFill").style.width = pct + "%";
+          $("progTxt").textContent = `Exporting Callout Video: ${pct}% (${fmtTime(t)} / ${fmtTime(state.totalDur)})`;
+          updateBgmGain(ct);
+          render(ctx, outW, outH, ct, true);
+          state.elapsed = ct;
+          updateBar();
+          if (t >= state.totalDur) return resolve();
+          requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      });
+
+      stopBgm();
+      if (rec.state !== "inactive") rec.stop();
+      await done;
+
+      if (!state.cancel && chunks.length) {
+        const ext = mimeType.includes("mp4") ? "mp4" : "webm";
+        const blob = new Blob(chunks, { type: mimeType || "video/webm" });
+        downloadBlob(blob, `diagram_callout_${res}p.${ext}`);
+        $("progTxt").textContent = `Saved! diagram_callout_${res}p.${ext} (${(blob.size / 1048576).toFixed(1)} MB)`;
+      } else {
+        $("progTxt").textContent = "Export cancelled.";
+      }
+
+      canvas.width = 1280; canvas.height = 720;
+      state.exporting = false;
+      $("btnExportVid").disabled = false; $("btnStop").disabled = true;
+      render(ctx, canvas.width, canvas.height, state.elapsed, false);
+    }
+
+    function saveSnapshot() {
+      const prevMode = state.editMode;
+      state.editMode = "preview";
+      const off = document.createElement("canvas");
+      off.width = 1920; off.height = 1080;
+      render(off.getContext("2d"), 1920, 1080, state.elapsed, false);
+      state.editMode = prevMode;
+      off.toBlob(blob => downloadBlob(blob, `diagram_callout_${Math.round(state.elapsed)}s.png`), "image/png");
+    }
+
+    /* =========================================================
+       Event Listeners
+       ========================================================= */
+    document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(x => x.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(x => x.classList.remove("active"));
+      b.classList.add("active"); $("tab-" + b.dataset.tab).classList.add("active");
+    }));
+
+    $("btnModePreview").addEventListener("click", () => setEditMode("preview"));
+    $("btnModeMove").addEventListener("click", () => setEditMode("move"));
+    $("btnModeAdd").addEventListener("click", () => setEditMode("add"));
+
+    $("btnPlay").addEventListener("click", () => {
+      if (state.exporting) return;
+      if (state.editMode !== "preview") setEditMode("preview");
+      if (state.playing) { state.playing = false; stopBgm(); $("btnPlay").textContent = "▶ Play Tour"; }
+      else {
+        ensureAudio(false);
+        if (state.elapsed >= state.totalDur - 0.05) { state.elapsed = 0; state.lastPinSfx = -1; }
+        state.playing = true; state.lastWall = performance.now();
+        startBgm(state.elapsed, false);
+        $("btnPlay").textContent = "⏸ Pause";
+        requestAnimationFrame(loop);
+      }
+    });
+    $("btnReset").addEventListener("click", () => { if (!state.exporting) resetPlayback(); });
+    $("slider").addEventListener("input", e => {
+      if (state.exporting) return;
+      if (state.editMode !== "preview") setEditMode("preview");
+      state.elapsed = (Number(e.target.value) / 1000) * state.totalDur;
+      updateBar();
+      render(ctx, canvas.width, canvas.height, state.elapsed, false);
+    });
+    $("slider").addEventListener("change", () => {
+      if (!state.exporting && state.playing && state.bgmBuffer) startBgm(state.elapsed, false);
+    });
+
+    const redraw = () => {
+      state.data.title = $("inpTitle").value;
+      state.data.subtitle = $("inpSubtitle").value;
+      state.data.source = $("inpSource").value;
+      state.theme = $("selTheme").value;
+      state.data.theme = state.theme;
+      state.calloutStyle = $("selCalloutStyle").value;
+      $("txtJson").value = JSON.stringify(state.data, null, 2);
+      if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
+    };
+    ["inpTitle", "inpSubtitle", "inpSource", "selTheme", "selCalloutStyle"].forEach(id => {
+      $(id).addEventListener("input", redraw); $(id).addEventListener("change", redraw);
+    });
+
+    $("inpDefaultZoom").addEventListener("input", e => {
+      state.defaultZoom = Number(e.target.value);
+      $("valDefaultZoom").textContent = `${state.defaultZoom.toFixed(1)}×`;
+      if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
+    });
+    $("inpPace").addEventListener("input", e => {
+      state.pace = Number(e.target.value);
+      $("valPace").textContent = `${state.pace.toFixed(1)}s`;
+      recalcDur(); updateBar();
+    });
+    $("chkTrail").addEventListener("change", e => { state.showTrail = e.target.checked; if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false); });
+    $("chkVignette").addEventListener("change", e => { state.vignette = e.target.checked; if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false); });
+    $("chkAllPins").addEventListener("change", e => { state.showAllVisited = e.target.checked; if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false); });
+    $("chkSpotlight").addEventListener("change", e => { state.spotlight = e.target.checked; if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false); });
+    $("chkIntro").addEventListener("change", e => { state.intro = e.target.checked; recalcDur(); resetPlayback(); });
+    $("chkOutro").addEventListener("change", e => { state.outro = e.target.checked; recalcDur(); updateBar(); });
+    $("chkSfx").addEventListener("change", e => { state.sfx = e.target.checked; });
+
+    // Base Map / Diagram Upload (Persistent IndexedDB)
+    $("inpBaseImg").addEventListener("change", async e => {
+      const f = e.target.files?.[0]; if (!f) return;
+      const img = await blobToImage(f);
+      if (img) {
+        state.baseImg = img;
+        state.baseImgLabel = f.name;
+        await saveBaseImgDB(f.name, f);
+        $("baseImgStatus").textContent = `Saved: ${f.name.slice(0, 24)}`;
+        if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
+      }
+    });
+    $("btnClearBaseImg").addEventListener("click", async () => {
+      state.baseImg = null; state.baseImgLabel = "";
+      $("inpBaseImg").value = "";
+      await clearBaseImgDB();
+      $("baseImgStatus").textContent = "Using clean Atlas Grid fallback";
+      if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
+    });
+
+    // Selected Pin Editor Bindings
+    const updateSelectedPin = () => {
+      const pin = state.data.pins[state.selectedPinIdx];
+      if (!pin) return;
+      pin.name = $("edName").value;
+      pin.badge = $("edBadge").value;
+      pin.zoom = Number($("edZoom").value);
+      $("edZoomVal").textContent = `${pin.zoom.toFixed(1)}×`;
+      pin.color = $("edColor").value;
+      pin.fact = $("edFact").value;
+      syncJsonAndRedraw();
+    };
+    ["edName", "edBadge", "edZoom", "edColor", "edFact"].forEach(id => {
+      $(id).addEventListener("input", updateSelectedPin);
+      $(id).addEventListener("change", updateSelectedPin);
+    });
+
+    $("btnQuickAddPin").addEventListener("click", () => {
+      setEditMode("add");
+    });
+
+    // MP3 Background Music
+    $("inpBgm").addEventListener("change", async e => {
+      const f = e.target.files?.[0]; if (!f) return;
+      stopBgm();
+      $("bgmStatus").textContent = "Decoding audio...";
+      try {
+        const ac = ensureAudio(false, true);
+        if (!ac) throw new Error("Web Audio unavailable");
+        const buf = await f.arrayBuffer();
+        const decoded = await ac.decodeAudioData(buf.slice(0));
+        state.bgmBuffer = decoded;
+        const nm = f.name.length > 22 ? f.name.slice(0, 19) + "..." : f.name;
+        $("bgmStatus").textContent = `${nm} (${fmtTime(decoded.duration)})`;
+        if (state.playing) startBgm(state.elapsed, false);
+      } catch (err) {
+        state.bgmBuffer = null;
+        $("bgmStatus").textContent = "Audio decode failed";
+        alert("Valid MP3/WAV file upload karein.\n" + err.message);
+      }
+    });
+    $("btnClearBgm").addEventListener("click", () => {
+      stopBgm(); state.bgmBuffer = null; $("inpBgm").value = ""; $("bgmStatus").textContent = "No music loaded";
+    });
+    $("inpBgmVol").addEventListener("input", e => {
+      const pct = Number(e.target.value);
+      state.bgmVol = pct / 100; $("valBgmVol").textContent = `${pct}%`;
+      updateBgmGain(state.elapsed);
+    });
+    $("chkBgmLoop").addEventListener("change", e => { state.bgmLoop = e.target.checked; if (state.bgmSource) state.bgmSource.loop = state.bgmLoop; });
+    $("chkBgmFade").addEventListener("change", e => { state.bgmFade = e.target.checked; updateBgmGain(state.elapsed); });
+
+    // Presets, CSV & JSON
+    $("btnPreset").addEventListener("click", () => {
+      const p = $("selPreset").value;
+      if (p === "brain") state.data = buildBrainPreset();
+      else if (p === "jet") state.data = buildJetPreset();
+      else state.data = buildIndiaPreset();
+      syncUI();
+    });
+
+    $("btnCsv").addEventListener("click", () => {
+      const rows = $("txtCsv").value.trim().split(/\r?\n/).filter(Boolean);
+      const pins = [];
+      for (const line of rows) {
+        const c = line.split(line.includes("\t") ? "\t" : ",").map(s => s.trim().replace(/^"|"$/g, ""));
+        if (!c[0] || c[0].toLowerCase() === "name") continue;
+        pins.push({
+          name: c[0],
+          badge: c[1] || "",
+          x: Math.max(0.02, Math.min(0.98, Number(c[2]) || 0.5)),
+          y: Math.max(0.02, Math.min(0.98, Number(c[3]) || 0.5)),
+          zoom: Math.max(1.1, Math.min(4.0, Number(c[4]) || state.defaultZoom)),
+          color: "",
+          fact: c[5] || ""
+        });
+      }
+      if (!pins.length) return alert("Valid rows nahi mile! Format: name, badge, x(0-1), y(0-1), zoom, fact");
+      state.data.pins = pins;
+      syncUI(); alert(pins.length + " callout pins loaded!");
+    });
+
+    $("btnApplyJson").addEventListener("click", () => {
+      try {
+        const obj = JSON.parse($("txtJson").value);
+        if (!Array.isArray(obj.pins)) throw new Error("'pins' array missing");
+        state.data = obj; syncUI();
+      } catch (err) { alert("JSON Error: " + err.message); }
+    });
+    $("btnSaveJson").addEventListener("click", () => downloadBlob(new Blob([JSON.stringify(state.data, null, 2)], { type: "application/json" }), "diagram_callout_data.json"));
+    $("inpJsonFile").addEventListener("change", async e => {
+      const f = e.target.files?.[0]; if (!f) return;
+      try { state.data = JSON.parse(await f.text()); syncUI(); } catch (err) { alert("JSON Error: " + err.message); }
+    });
+
+    $("btnExportVid").addEventListener("click", exportVideo);
+    $("btnStop").addEventListener("click", () => { state.cancel = true; });
+    $("btnSnap").addEventListener("click", saveSnapshot);
+
+    syncUI();
+    restoreBaseImg();
+  </script>
+</body>
+</html>

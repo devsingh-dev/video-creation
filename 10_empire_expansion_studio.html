@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Format 10: Empire Expansion Map Studio</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #f4f7fb;
+      --panel: #ffffff;
+      --surface-2: #f1f5f9;
+      --card: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --success: #059669;
+      --danger: #dc2626;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+    }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+    }
+    .shell { display: grid; grid-template-columns: 1fr 390px; height: 100vh; }
+
+    /* Left Preview Stage */
+    .stage { display: flex; flex-direction: column; padding: 16px 20px; gap: 12px; min-width: 0; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+    .brand h1 { font-size: 16.5px; font-weight: 800; letter-spacing: -0.2px; }
+    .brand span {
+      font-size: 11px; background: #dbeafe; color: #1d4ed8;
+      padding: 3px 8px; border-radius: 999px; margin-left: 6px; font-weight: 700;
+    }
+    .badge {
+      font-size: 12px; color: var(--muted); background: var(--panel);
+      border: 1px solid var(--border); padding: 5px 13px; border-radius: 999px; font-weight: 600;
+    }
+
+    .canvas-box {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      background: #e9eef5; border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px; min-height: 0; overflow: hidden;
+    }
+    canvas {
+      max-width: 100%; max-height: 100%; aspect-ratio: 16 / 9;
+      border-radius: 10px; background: #ffffff;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.10);
+    }
+
+    .transport {
+      display: flex; align-items: center; gap: 10px; background: var(--panel);
+      border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px;
+      box-shadow: var(--shadow);
+    }
+    #slider { flex: 1; accent-color: var(--accent); cursor: pointer; }
+    .time { font-family: ui-monospace, monospace; font-size: 12px; color: var(--muted); min-width: 96px; text-align: right; font-weight: 600; }
+
+    /* Right Sidebar */
+    .sidebar {
+      background: var(--panel); border-left: 1px solid var(--border);
+      display: flex; flex-direction: column; height: 100vh;
+    }
+    .tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      border-bottom: 1px solid var(--border); background: var(--card);
+    }
+    .tab-btn {
+      background: transparent; color: var(--muted); border: none; padding: 13px 6px;
+      font-size: 13px; font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent;
+      transition: 0.15s;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); background: var(--panel); }
+
+    .panel { display: none; flex: 1; overflow-y: auto; padding: 16px; flex-direction: column; gap: 13px; }
+    .panel.active { display: flex; }
+
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label, .box > label { font-size: 12px; font-weight: 700; color: #334155; }
+    input[type="text"], select, textarea {
+      width: 100%; background: #ffffff; color: var(--text); border: 1px solid var(--border-strong);
+      border-radius: 8px; padding: 8px 10px; font-size: 12.5px; font-family: inherit;
+    }
+    textarea { font-family: ui-monospace, Consolas, monospace; font-size: 11px; resize: vertical; line-height: 1.45; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+
+    .box { background: var(--card); border: 1px solid var(--border); border-radius: 11px; padding: 12px; }
+    .hint { font-size: 11.5px; color: var(--muted); margin-top: 4px; line-height: 1.45; }
+    .hint code { background: #e2e8f0; padding: 1px 5px; border-radius: 4px; color: #1e293b; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    .inline { display: flex; gap: 8px; align-items: center; }
+    .mt { margin-top: 8px; }
+
+    .toggles {
+      display: flex; flex-direction: column; gap: 9px;
+      background: var(--card); border: 1px solid var(--border); padding: 12px; border-radius: 11px;
+    }
+    .chk { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #334155; cursor: pointer; }
+    .chk input { width: 15px; height: 15px; accent-color: var(--accent); }
+
+    .btn {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border-strong);
+      border-radius: 8px; padding: 8px 12px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; text-align: center; transition: 0.15s;
+    }
+    .btn:hover:not(:disabled) { background: #e2e8f0; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .btn.primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn.success { background: var(--success); border-color: var(--success); color: #ffffff; }
+    .btn.success:hover:not(:disabled) { background: #047857; }
+    .btn.danger { background: #fef2f2; border-color: #fecaca; color: var(--danger); }
+    .btn.danger:hover:not(:disabled) { background: #fee2e2; }
+    .btn.sm { padding: 6px 8px; font-size: 11.5px; }
+    .btn.full { width: 100%; }
+
+    .prog-box { background: var(--card); border: 1px solid var(--border); border-radius: 11px; padding: 12px; }
+    .prog-box.hidden { display: none; }
+    .track { height: 8px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+    .fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.15s; }
+    .prog-txt { font-size: 11.5px; color: var(--muted); margin-top: 7px; font-weight: 600; }
+
+    @media (max-width: 960px) {
+      body { height: auto; overflow: auto; }
+      .shell { grid-template-columns: 1fr; height: auto; }
+      .sidebar { height: auto; border-left: none; border-top: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <main class="stage">
+      <div class="topbar">
+        <div class="brand">
+          <span class="dot"></span>
+          <h1>Empire Expansion Studio <span>FORMAT 10 • CLEAN</span></h1>
+        </div>
+        <div id="statusBadge" class="badge">Ready</div>
+      </div>
+      <div class="canvas-box">
+        <canvas id="stageCanvas" width="1280" height="720"></canvas>
+      </div>
+      <div class="transport">
+        <button id="btnPlay" class="btn primary">▶ Play</button>
+        <button id="btnReset" class="btn">⏮ Reset</button>
+        <input id="slider" type="range" min="0" max="1000" value="0" />
+        <span id="timeLabel" class="time">00:00 / 00:00</span>
+      </div>
+    </main>
+
+    <aside class="sidebar">
+      <nav class="tabs">
+        <button class="tab-btn active" data-tab="design">Design</button>
+        <button class="tab-btn" data-tab="data">Timeline Data</button>
+        <button class="tab-btn" data-tab="export">Export</button>
+      </nav>
+
+      <!-- DESIGN TAB -->
+      <section id="tab-design" class="panel active">
+        <div class="field">
+          <label>Main Title</label>
+          <input id="inpTitle" type="text" />
+        </div>
+        <div class="field">
+          <label>Subtitle</label>
+          <input id="inpSubtitle" type="text" />
+        </div>
+        <div class="field">
+          <label>Source Credit</label>
+          <input id="inpSource" type="text" />
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label>Eye-Friendly Theme</label>
+            <select id="selTheme">
+              <option value="paper" selected>Warm Cream Paper (Atlas)</option>
+              <option value="editorial">Clean White & Soft Blue</option>
+              <option value="sage">Soft Sage Green</option>
+              <option value="sky">Calm Sky & Mist Blue</option>
+              <option value="slate">Soft Matte Dark</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Time Per Step: <strong id="valPace">2.8s</strong></label>
+            <input id="inpPace" type="range" min="1.4" max="5.5" step="0.2" value="2.8" />
+          </div>
+        </div>
+
+        <div class="toggles">
+          <label class="chk"><input id="chkIntro" type="checkbox" checked /><span>3-Sec Clean Title Intro</span></label>
+          <label class="chk"><input id="chkSfx" type="checkbox" checked /><span>Soft Audio SFX (Gentle Step + Chime)</span></label>
+        </div>
+      </section>
+
+      <!-- TIMELINE DATA TAB -->
+      <section id="tab-data" class="panel">
+        <div class="box">
+          <label>Quick Empire Expansion Presets</label>
+          <div class="inline mt">
+            <select id="selPreset">
+              <option value="maurya_guptas">Indian Subcontinent Expansion Phases</option>
+              <option value="silk_steppe">Eurasian & Silk Corridor Phases</option>
+              <option value="roman_med">Mediterranean & Near East Phases</option>
+            </select>
+            <button id="btnPreset" class="btn">Load</button>
+          </div>
+        </div>
+
+        <div class="box">
+          <label>Excel / Google Sheets Paste</label>
+          <p class="hint">Available zone keys: <code>north, west, central, east, south, coast, island</code><br/>Columns: <code>year, zone, regionName, fact</code></p>
+          <textarea id="txtCsv" rows="3" placeholder="320 BCE&#9;north&#9;Magadha & Gangetic Plain&#9;Initial core consolidated along the Ganga basin."></textarea>
+          <button id="btnCsv" class="btn full mt">Load Sheet Steps</button>
+        </div>
+
+        <div class="box">
+          <label>Empire JSON Editor</label>
+          <textarea id="txtJson" rows="9" spellcheck="false"></textarea>
+          <div class="row3 mt">
+            <button id="btnApplyJson" class="btn primary sm">Apply JSON</button>
+            <button id="btnSaveJson" class="btn sm">Save .json</button>
+            <label class="btn sm" style="display:flex;align-items:center;justify-content:center;">
+              Open .json
+              <input id="inpJsonFile" type="file" accept=".json" hidden />
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- EXPORT TAB -->
+      <section id="tab-export" class="panel">
+        <div class="box">
+          <label>Direct Video Export (No OBS Needed)</label>
+          <div class="row2 mt">
+            <div class="field">
+              <label>Resolution</label>
+              <select id="selRes">
+                <option value="720" selected>720p (Fast / Safe)</option>
+                <option value="1080">1080p Full HD</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>FPS</label>
+              <select id="selFps">
+                <option value="30" selected>30 FPS</option>
+                <option value="60">60 FPS</option>
+              </select>
+            </div>
+          </div>
+          <div class="inline mt">
+            <button id="btnExportVid" class="btn primary full">🎬 Export Video</button>
+            <button id="btnStop" class="btn danger" disabled>Stop</button>
+          </div>
+        </div>
+
+        <div class="box">
+          <label>Instant Snapshot / Thumbnail PNG</label>
+          <button id="btnSnap" class="btn success full mt">📸 Save Current Frame (1920×1080 PNG)</button>
+        </div>
+
+        <div id="progBox" class="prog-box hidden">
+          <div class="track"><div id="progFill" class="fill"></div></div>
+          <p id="progTxt" class="prog-txt">Ready...</p>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <script>
+    const THEMES = {
+      paper: {
+        bg1: "#faf7f0", bg2: "#efe6d6", dot: "rgba(120, 82, 42, 0.06)",
+        mapSea: "#e7eef5", mapBase: "#e5decb", mapBorder: "#b8aa8e",
+        cardBg: "#fffdf9", cardBorder: "#e2d6c3", chipBg: "#f5efe4", trackBg: "#dfd2be",
+        accent: "#15803d", accent2: "#22c55e", accentText: "#ffffff",
+        text: "#292017", muted: "#685847", shadow: "rgba(41, 32, 23, 0.08)", shadowFocus: "rgba(21, 128, 61, 0.16)"
+      },
+      editorial: {
+        bg1: "#f8fafc", bg2: "#eef3f9", dot: "rgba(15, 23, 42, 0.06)",
+        mapSea: "#e6eff8", mapBase: "#e2e8f0", mapBorder: "#94a3b8",
+        cardBg: "#ffffff", cardBorder: "#dbe3ee", chipBg: "#f1f5f9", trackBg: "#dbe3ee",
+        accent: "#2563eb", accent2: "#60a5fa", accentText: "#ffffff",
+        text: "#0f172a", muted: "#475569", shadow: "rgba(15, 23, 42, 0.08)", shadowFocus: "rgba(37, 99, 235, 0.16)"
+      },
+      sage: {
+        bg1: "#f4faf6", bg2: "#e8f3ec", dot: "rgba(21, 128, 61, 0.065)",
+        mapSea: "#e3f0ee", mapBase: "#dce8df", mapBorder: "#8fb39b",
+        cardBg: "#ffffff", cardBorder: "#d2e5d9", chipBg: "#eef7f1", trackBg: "#cfe3d7",
+        accent: "#15803d", accent2: "#4ade80", accentText: "#ffffff",
+        text: "#0f2419", muted: "#476656", shadow: "rgba(15, 36, 25, 0.08)", shadowFocus: "rgba(21, 128, 61, 0.16)"
+      },
+      sky: {
+        bg1: "#f3f8fd", bg2: "#e5eff9", dot: "rgba(2, 132, 199, 0.065)",
+        mapSea: "#dcecf9", mapBase: "#e2e8f0", mapBorder: "#94a3b8",
+        cardBg: "#ffffff", cardBorder: "#d0e1f2", chipBg: "#edf5fc", trackBg: "#cce0f2",
+        accent: "#0284c7", accent2: "#38bdf8", accentText: "#ffffff",
+        text: "#0c1f33", muted: "#47627d", shadow: "rgba(12, 31, 51, 0.08)", shadowFocus: "rgba(2, 132, 199, 0.16)"
+      },
+      slate: {
+        bg1: "#181d26", bg2: "#202734", dot: "rgba(255, 255, 255, 0.05)",
+        mapSea: "#141d2b", mapBase: "#2b3548", mapBorder: "#475569",
+        cardBg: "#252e3d", cardBorder: "#364359", chipBg: "#1e2532", trackBg: "#364359",
+        accent: "#34d399", accent2: "#60a5fa", accentText: "#0f172a",
+        text: "#edf2f7", muted: "#9aa8bc", shadow: "rgba(0, 0, 0, 0.28)", shadowFocus: "rgba(0, 0, 0, 0.45)"
+      }
+    };
+
+    // Normalized regional zones inside map box (x, y, w, h in [0..1] of map interior)
+    const ZONES = {
+      north:   { x: 0.20, y: 0.14, w: 0.48, h: 0.20, label: "North" },
+      west:    { x: 0.12, y: 0.34, w: 0.26, h: 0.30, label: "West" },
+      central: { x: 0.38, y: 0.34, w: 0.30, h: 0.26, label: "Central" },
+      east:    { x: 0.68, y: 0.26, w: 0.22, h: 0.28, label: "East" },
+      south:   { x: 0.28, y: 0.60, w: 0.34, h: 0.26, label: "South" },
+      coast:   { x: 0.14, y: 0.64, w: 0.16, h: 0.22, label: "Coast" },
+      island:  { x: 0.48, y: 0.87, w: 0.12, h: 0.08, label: "Southern Tip" }
+    };
+
+    function buildSubcontinentPreset() {
+      return {
+        title: "Regional Territory Expansion Phases",
+        subtitle: "Chronological Spread Across Historical Eras",
+        source: "Source: Historical Atlas & Chronology",
+        theme: "paper",
+        steps: [
+          { year: "320 BCE", zone: "north", regionName: "Northern Plains & Core", fact: "Early political consolidation centered along the fertile northern river plains." },
+          { year: "265 BCE", zone: "west", regionName: "Western Frontier & Trade", fact: "Expansion toward western trade routes connecting inland towns and ports." },
+          { year: "250 BCE", zone: "central", regionName: "Central Plateau", fact: "Influence extended across central highlands and key crossroads." },
+          { year: "240 BCE", zone: "east", regionName: "Eastern Delta & Corridor", fact: "Eastern river valleys and deltaic routes integrated into the network." },
+          { year: "225 BCE", zone: "south", regionName: "Southern Peninsula", fact: "Reach extended further south across peninsular trade corridors." },
+          { year: "180 BCE", zone: "coast", regionName: "Maritime Littoral", fact: "Coastal hubs linked maritime commerce with interior markets." },
+          { year: "120 BCE", zone: "island", regionName: "Southernmost Reach", fact: "Marked the farthest southern extent of the phase chronology." }
+        ]
+      };
+    }
+
+    function buildSilkSteppePreset() {
+      return {
+        title: "Corridor & Steppe Expansion Phases",
+        subtitle: "Year-by-Year Reach Across Trade & Steppe Zones",
+        source: "Source: Historical Trade & Empire Chronology",
+        theme: "sage",
+        steps: [
+          { year: "1206", zone: "north", regionName: "Northern Steppe Heart", fact: "Initial unification of northern nomadic confederations." },
+          { year: "1215", zone: "east", regionName: "Eastern Frontiers", fact: "Expanded into eastern agricultural and walled urban centers." },
+          { year: "1221", zone: "west", regionName: "Western Oasis Routes", fact: "Linked Transoxiana and western caravan oases." },
+          { year: "1241", zone: "central", regionName: "Central Crossroads", fact: "Controlled major central corridors linking Europe and Asia." },
+          { year: "1258", zone: "south", regionName: "Southern Approaches", fact: "Advanced toward southern highland and riverine frontiers." },
+          { year: "1279", zone: "coast", regionName: "Eastern Sea Coast", fact: "Reached major eastern seaports and maritime trade links." }
+        ]
+      };
+    }
+
+    function buildRomanMedPreset() {
+      return {
+        title: "Mediterranean Expansion Chronology",
+        subtitle: "Sequential Territorial Growth Across Phases",
+        source: "Source: Classical Historical Chronology",
+        theme: "sky",
+        steps: [
+          { year: "264 BCE", zone: "central", regionName: "Central Italian Core", fact: "Consolidated control across central peninsula and allied cities." },
+          { year: "201 BCE", zone: "west", regionName: "Western Mediterranean", fact: "Expanded into western islands and Iberian coastal provinces." },
+          { year: "146 BCE", zone: "south", regionName: "North African Coast", fact: "Secured key southern maritime bases opposite the central sea." },
+          { year: "129 BCE", zone: "east", regionName: "Aegean & Anatolia", fact: "Extended influence into eastern Mediterranean provinces." },
+          { year: "50 BCE", zone: "north", regionName: "Northern Continental Reach", fact: "Pushed frontiers northward into continental interior lands." },
+          { year: "106 CE", zone: "coast", regionName: "Eastern & Coastal Frontiers", fact: "Reached near-maximum territorial span across trade routes." }
+        ]
+      };
+    }
+
+    const VW = 1920, VH = 1080;
+    const INTRO_SEC = 3.0, END_HOLD = 2.4;
+
+    const state = {
+      data: buildSubcontinentPreset(),
+      theme: "paper",
+      pace: 2.8,
+      intro: true,
+      sfx: true,
+      playing: false,
+      exporting: false,
+      cancel: false,
+      elapsed: 0,
+      totalDur: 24,
+      lastWall: 0,
+      lastStepSfx: -1,
+      audioCtx: null,
+      audioDest: null
+    };
+
+    const $ = id => document.getElementById(id);
+    const canvas = $("stageCanvas");
+    const ctx = canvas.getContext("2d");
+
+    function ensureAudio(forExport = false) {
+      if (!state.sfx) return;
+      if (!state.audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) state.audioCtx = new AC();
+      }
+      if (state.audioCtx && state.audioCtx.state === "suspended") state.audioCtx.resume();
+      if (forExport && state.audioCtx) state.audioDest = state.audioCtx.createMediaStreamDestination();
+    }
+
+    function playStepSfx(idx, total) {
+      if (!state.sfx || !state.audioCtx) return;
+      const ac = state.audioCtx, now = ac.currentTime;
+      const out = state.exporting && state.audioDest ? state.audioDest : ac.destination;
+      const isFinal = idx === total - 1;
+      const notes = isFinal ? [392.0, 493.88, 587.33, 783.99] : [300 + idx * 28];
+      notes.forEach((f, i) => {
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = "sine"; o.frequency.setValueAtTime(f, now + i * 0.05);
+        g.gain.setValueAtTime(0.0001, now + i * 0.05);
+        g.gain.exponentialRampToValueAtTime(isFinal ? 0.055 : 0.038, now + i * 0.05 + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.05 + (isFinal ? 0.48 : 0.11));
+        o.connect(g); g.connect(out);
+        if (state.exporting && state.audioDest) g.connect(ac.destination);
+        o.start(now + i * 0.05); o.stop(now + i * 0.05 + (isFinal ? 0.52 : 0.13));
+      });
+    }
+
+    function recalcDur() {
+      const n = (state.data.steps || []).length;
+      const intro = state.intro ? INTRO_SEC : 0;
+      state.totalDur = intro + Math.max(1, n) * state.pace + END_HOLD;
+      $("statusBadge").textContent = `${n} Phases • ${fmtTime(state.totalDur)}`;
+    }
+
+    function fmtTime(s) {
+      const n = Math.max(0, Math.floor(s));
+      return `${String(Math.floor(n / 60)).padStart(2, "0")}:${String(n % 60).padStart(2, "0")}`;
+    }
+
+    function syncUI() {
+      $("inpTitle").value = state.data.title || "";
+      $("inpSubtitle").value = state.data.subtitle || "";
+      $("inpSource").value = state.data.source || "";
+      if (THEMES[state.data.theme]) { state.theme = state.data.theme; $("selTheme").value = state.theme; }
+      $("txtJson").value = JSON.stringify(state.data, null, 2);
+      recalcDur();
+      resetPlayback();
+    }
+
+    function rrect(c, x, y, w, h, r) {
+      const rr = Math.min(r, w / 2, h / 2);
+      c.beginPath();
+      c.moveTo(x + rr, y);
+      c.arcTo(x + w, y, x + w, y + h, rr);
+      c.arcTo(x + w, y + h, x, y + h, rr);
+      c.arcTo(x, y + h, x, y, rr);
+      c.arcTo(x, y, x + w, y, rr);
+      c.closePath();
+    }
+
+    function drawWrapped(c, text, x, y, maxW, lineH, maxLines = 4, align = "left") {
+      c.textAlign = align;
+      const words = String(text || "").split(/\s+/);
+      const lines = [];
+      let cur = "";
+      for (const w of words) {
+        const test = cur ? `${cur} ${w}` : w;
+        if (c.measureText(test).width > maxW && cur) {
+          lines.push(cur); cur = w;
+          if (lines.length === maxLines - 1) break;
+        } else cur = test;
+      }
+      if (cur) lines.push(cur);
+      lines.slice(0, maxLines).forEach((ln, i) => {
+        let out = ln;
+        if (i === maxLines - 1 && c.measureText(out).width > maxW) {
+          while (out.length > 3 && c.measureText(out + "...").width > maxW) out = out.slice(0, -1);
+          out += "...";
+        }
+        c.fillText(out, x, y + i * lineH);
+      });
+    }
+
+    function drawBackground(c, theme) {
+      const bg = c.createLinearGradient(0, 0, 0, VH);
+      bg.addColorStop(0, theme.bg1); bg.addColorStop(1, theme.bg2);
+      c.fillStyle = bg; c.fillRect(0, 0, VW, VH);
+
+      const step = 48;
+      c.fillStyle = theme.dot;
+      for (let x = 24; x < VW; x += step) {
+        for (let y = 24; y < VH; y += step) {
+          c.beginPath(); c.arc(x, y, 1.7, 0, Math.PI * 2); c.fill();
+        }
+      }
+    }
+
+    function drawMapCanvas(c, steps, activeIdx, theme) {
+      const mx = 95, my = 155, mw = 960, mh = 765;
+
+      c.save();
+      c.shadowColor = theme.shadow; c.shadowBlur = 22; c.shadowOffsetY = 6;
+      rrect(c, mx, my, mw, mh, 22);
+      c.fillStyle = theme.mapSea; c.fill();
+      c.shadowBlur = 0; c.shadowOffsetY = 0;
+      c.lineWidth = 1.5; c.strokeStyle = theme.cardBorder; c.stroke();
+
+      // Subtle coordinate grid lines inside map
+      c.strokeStyle = theme.dot;
+      c.lineWidth = 1;
+      for (let gx = mx + 120; gx < mx + mw - 40; gx += 120) {
+        c.beginPath(); c.moveTo(gx, my + 16); c.lineTo(gx, my + mh - 16); c.stroke();
+      }
+      for (let gy = my + 120; gy < my + mh - 40; gy += 120) {
+        c.beginPath(); c.moveTo(mx + 16, gy); c.lineTo(mx + mw - 16, gy); c.stroke();
+      }
+
+      const pad = 42;
+      const ix = mx + pad, iy = my + pad, iw = mw - pad * 2, ih = mh - pad * 2;
+
+      // Draw all possible regional blocks softly first
+      Object.entries(ZONES).forEach(([key, z]) => {
+        const zx = ix + z.x * iw;
+        const zy = iy + z.y * ih;
+        const zw = z.w * iw;
+        const zh = z.h * ih;
+
+        rrect(c, zx, zy, zw, zh, 16);
+        c.fillStyle = theme.mapBase; c.fill();
+        c.lineWidth = 1.5; c.strokeStyle = theme.mapBorder; c.stroke();
+      });
+
+      // Highlight territory up to activeIdx
+      for (let i = 0; i <= Math.min(activeIdx, steps.length - 1); i++) {
+        const st = steps[i];
+        const key = String(st.zone || "north").toLowerCase();
+        const z = ZONES[key] || ZONES.north;
+        const zx = ix + z.x * iw;
+        const zy = iy + z.y * ih;
+        const zw = z.w * iw;
+        const zh = z.h * ih;
+        const isCurrent = i === activeIdx;
+
+        rrect(c, zx, zy, zw, zh, 16);
+        c.fillStyle = theme.accent;
+        c.globalAlpha = isCurrent ? 0.34 : 0.18;
+        c.fill();
+        c.globalAlpha = 1;
+
+        c.lineWidth = isCurrent ? 3 : 2;
+        c.strokeStyle = theme.accent;
+        c.stroke();
+
+        // Year marker pill inside highlighted zone
+        const yrTxt = String(st.year || "");
+        c.font = `800 ${isCurrent ? 20 : 16}px system-ui, sans-serif`;
+        const pw = Math.max(88, c.measureText(yrTxt).width + 24);
+        const ph = isCurrent ? 34 : 28;
+        const px = zx + zw / 2 - pw / 2;
+        const py = zy + zh / 2 - ph / 2;
+
+        rrect(c, px, py, pw, ph, 9);
+        c.fillStyle = isCurrent ? theme.accent : theme.cardBg;
+        c.fill();
+        c.lineWidth = 1.5; c.strokeStyle = theme.accent; c.stroke();
+
+        c.fillStyle = isCurrent ? theme.accentText : theme.text;
+        c.textAlign = "center"; c.textBaseline = "middle";
+        c.fillText(yrTxt, px + pw / 2, py + ph / 2 + 1);
+      }
+
+      c.restore();
+    }
+
+    function drawRightPanel(c, steps, activeIdx, theme) {
+      const px = 1090, py = 155, pw = 735, ph = 765;
+      const cur = steps[activeIdx];
+
+      c.save();
+      c.shadowColor = theme.shadow; c.shadowBlur = 22; c.shadowOffsetY = 6;
+      rrect(c, px, py, pw, ph, 22);
+      c.fillStyle = theme.cardBg; c.fill();
+      c.shadowBlur = 0; c.shadowOffsetY = 0;
+      c.lineWidth = 1.5; c.strokeStyle = theme.cardBorder; c.stroke();
+
+      const pad = 28, ix = px + pad, iw = pw - pad * 2;
+
+      // Active Phase Card at Top
+      const topCardH = 265;
+      rrect(c, ix, py + pad, iw, topCardH, 16);
+      c.fillStyle = theme.chipBg; c.fill();
+      c.lineWidth = 1.5; c.strokeStyle = theme.accent; c.stroke();
+
+      const pillTxt = `PHASE ${activeIdx + 1} OF ${steps.length}  •  ${cur?.year || ""}`;
+      c.font = "800 15px system-ui, sans-serif";
+      const tagW = c.measureText(pillTxt).width + 26;
+      rrect(c, ix + 20, py + pad + 18, tagW, 32, 8);
+      c.fillStyle = theme.accent; c.fill();
+      c.fillStyle = theme.accentText;
+      c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillText(pillTxt, ix + 20 + tagW / 2, py + pad + 35);
+
+      c.textBaseline = "alphabetic";
+      c.fillStyle = theme.text; c.font = "800 32px system-ui, sans-serif";
+      drawWrapped(c, cur?.regionName || "", ix + 20, py + pad + 88, iw - 40, 38, 2, "left");
+
+      c.fillStyle = theme.muted; c.font = "500 20px system-ui, sans-serif";
+      drawWrapped(c, cur?.fact || "", ix + 20, py + pad + 168, iw - 40, 28, 3, "left");
+
+      // Chronology List Below
+      const listY = py + pad + topCardH + 20;
+      c.textAlign = "left";
+      c.fillStyle = theme.muted; c.font = "700 14px system-ui, sans-serif";
+      c.fillText("EXPANSION TIMELINE", ix, listY);
+
+      const listTop = listY + 12;
+      const listH = py + ph - pad - listTop;
+      const rowStep = listH / Math.max(1, steps.length);
+
+      steps.forEach((st, i) => {
+        const ry = listTop + i * rowStep;
+        const rh = Math.max(28, rowStep - 6);
+        const isCur = i === activeIdx;
+        const isDone = i < activeIdx;
+
+        rrect(c, ix, ry, iw, rh, 10);
+        c.fillStyle = isCur ? theme.chipBg : "transparent";
+        c.fill();
+        if (isCur) {
+          c.lineWidth = 1.5; c.strokeStyle = theme.accent; c.stroke();
+        }
+
+        c.textAlign = "left"; c.textBaseline = "middle";
+        c.fillStyle = (isCur || isDone) ? theme.accent : theme.muted;
+        c.font = "800 16px system-ui, sans-serif";
+        c.fillText(String(st.year || ""), ix + 14, ry + rh / 2 + 1);
+
+        c.fillStyle = isCur ? theme.text : (isDone ? theme.text : theme.muted);
+        c.font = `${isCur ? "700" : "500"} 17px system-ui, sans-serif`;
+        c.fillText(String(st.regionName || "").slice(0, 38), ix + 135, ry + rh / 2 + 1);
+      });
+
+      c.restore();
+    }
+
+    function drawIntro(c, t, theme) {
+      const f = Math.min(1, t / INTRO_SEC);
+      const alpha = f > 0.8 ? 1 - (f - 0.8) / 0.2 : 1;
+      const n = (state.data.steps || []).length;
+
+      c.save(); c.globalAlpha = alpha;
+      c.shadowColor = theme.shadowFocus; c.shadowBlur = 32; c.shadowOffsetY = 12;
+      rrect(c, VW / 2 - 340, 325, 680, 330, 26);
+      c.fillStyle = theme.cardBg; c.fill();
+      c.shadowBlur = 0; c.shadowOffsetY = 0;
+
+      c.save();
+      rrect(c, VW / 2 - 340, 325, 680, 330, 26); c.clip();
+      c.fillStyle = theme.accent; c.fillRect(VW / 2 - 340, 325, 680, 6);
+      c.restore();
+      rrect(c, VW / 2 - 340, 325, 680, 330, 26);
+      c.lineWidth = 1.5; c.strokeStyle = theme.cardBorder; c.stroke();
+
+      c.textAlign = "center";
+      c.fillStyle = theme.accent; c.font = "800 66px system-ui, sans-serif";
+      c.fillText(`${n} PHASES`, VW / 2, 456);
+
+      c.fillStyle = theme.text; c.font = "800 28px system-ui, sans-serif";
+      c.fillText("TERRITORY EXPANSION MAP", VW / 2, 526);
+
+      c.fillStyle = theme.muted; c.font = "600 20px system-ui, sans-serif";
+      c.fillText(state.data.title || "", VW / 2, 574);
+
+      rrect(c, VW / 2 - 200, 616, 400, 8, 4);
+      c.fillStyle = theme.trackBg; c.fill();
+      rrect(c, VW / 2 - 200, 616, 400 * f, 8, 4);
+      c.fillStyle = theme.accent; c.fill();
+      c.restore();
+    }
+
+    function render(targetCtx, w, h, t, doSfx = false) {
+      targetCtx.setTransform(w / VW, 0, 0, h / VH, 0, 0);
+      const theme = THEMES[state.theme] || THEMES.paper;
+      drawBackground(targetCtx, theme);
+
+      targetCtx.textAlign = "center"; targetCtx.textBaseline = "alphabetic";
+      targetCtx.fillStyle = theme.text; targetCtx.font = "800 44px system-ui, sans-serif";
+      targetCtx.fillText(state.data.title || "", VW / 2, 64);
+
+      targetCtx.fillStyle = theme.muted; targetCtx.font = "500 22px system-ui, sans-serif";
+      targetCtx.fillText(state.data.subtitle || "", VW / 2, 102);
+
+      const steps = state.data.steps || [];
+      const intro = state.intro ? INTRO_SEC : 0;
+
+      if (state.intro && t < intro) {
+        drawIntro(targetCtx, t, theme);
+      } else if (steps.length) {
+        const activeT = Math.max(0, t - intro);
+        const idx = Math.min(steps.length - 1, Math.floor(activeT / state.pace));
+
+        if (doSfx && state.lastStepSfx !== idx) {
+          state.lastStepSfx = idx;
+          playStepSfx(idx, steps.length);
+        }
+
+        drawMapCanvas(targetCtx, steps, idx, theme);
+        drawRightPanel(targetCtx, steps, idx, theme);
+      }
+
+      if (state.data.source) {
+        targetCtx.textAlign = "right"; targetCtx.fillStyle = theme.muted;
+        targetCtx.font = "500 17px system-ui, sans-serif";
+        targetCtx.fillText(state.data.source, VW - 28, VH - 18);
+      }
+      const p = Math.min(1, Math.max(0, t / (state.totalDur || 1)));
+      targetCtx.fillStyle = theme.trackBg;
+      targetCtx.fillRect(0, VH - 6, VW, 6);
+      targetCtx.fillStyle = theme.accent;
+      targetCtx.fillRect(0, VH - 6, VW * p, 6);
+    }
+
+    function updateBar() {
+      $("slider").value = Math.round((state.elapsed / (state.totalDur || 1)) * 1000);
+      $("timeLabel").textContent = `${fmtTime(state.elapsed)} / ${fmtTime(state.totalDur)}`;
+    }
+
+    function resetPlayback() {
+      state.playing = false; state.elapsed = 0; state.lastStepSfx = -1;
+      $("btnPlay").textContent = "▶ Play";
+      updateBar();
+      render(ctx, canvas.width, canvas.height, 0, false);
+    }
+
+    function loop(now) {
+      if (!state.playing) return;
+      const dt = Math.min(0.05, Math.max(0.001, (now - state.lastWall) / 1000));
+      state.lastWall = now; state.elapsed += dt;
+      if (state.elapsed >= state.totalDur) {
+        state.elapsed = state.totalDur;
+        render(ctx, canvas.width, canvas.height, state.elapsed, false);
+        updateBar(); state.playing = false; $("btnPlay").textContent = "▶ Play";
+        return;
+      }
+      render(ctx, canvas.width, canvas.height, state.elapsed, true);
+      updateBar();
+      requestAnimationFrame(loop);
+    }
+
+    function downloadBlob(blob, name) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+
+    async function exportVideo() {
+      if (state.exporting || !(state.data.steps || []).length) return;
+      state.playing = false; state.exporting = true; state.cancel = false; state.lastStepSfx = -1;
+
+      const res = Number($("selRes").value), fps = Number($("selFps").value);
+      const outW = res === 1080 ? 1920 : 1280, outH = res === 1080 ? 1080 : 720;
+      canvas.width = outW; canvas.height = outH;
+
+      $("progBox").classList.remove("hidden");
+      $("progFill").style.width = "0%";
+      $("progTxt").textContent = `Recording ${outW}×${outH} @ ${fps}fps... Tab khula rakhein.`;
+      $("btnExportVid").disabled = true; $("btnStop").disabled = false;
+
+      ensureAudio(true);
+      const vStream = canvas.captureStream(fps);
+      const tracks = [...vStream.getVideoTracks()];
+      if (state.sfx && state.audioDest) tracks.push(...state.audioDest.stream.getAudioTracks());
+      const stream = new MediaStream(tracks);
+
+      const mimes = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm"];
+      const mimeType = mimes.find(m => MediaRecorder.isTypeSupported(m)) || "";
+      const chunks = [];
+      const rec = new MediaRecorder(stream, {
+        mimeType: mimeType || undefined,
+        videoBitsPerSecond: res === 1080 ? 8_000_000 : 4_500_000
+      });
+      rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+      const done = new Promise(r => rec.onstop = r);
+
+      rec.start(250);
+      const t0 = performance.now();
+
+      await new Promise(resolve => {
+        function step(now) {
+          if (state.cancel) return resolve();
+          const t = (now - t0) / 1000;
+          const pct = Math.min(100, Math.round((t / state.totalDur) * 100));
+          $("progFill").style.width = pct + "%";
+          $("progTxt").textContent = `Exporting Video: ${pct}% (${fmtTime(t)} / ${fmtTime(state.totalDur)})`;
+          render(ctx, outW, outH, Math.min(t, state.totalDur), true);
+          state.elapsed = Math.min(t, state.totalDur);
+          updateBar();
+          if (t >= state.totalDur) return resolve();
+          requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      });
+
+      if (rec.state !== "inactive") rec.stop();
+      await done;
+
+      if (!state.cancel && chunks.length) {
+        const ext = mimeType.includes("mp4") ? "mp4" : "webm";
+        const blob = new Blob(chunks, { type: mimeType || "video/webm" });
+        downloadBlob(blob, `empire_expansion_${res}p.${ext}`);
+        $("progTxt").textContent = `Saved! empire_expansion_${res}p.${ext} (${(blob.size / 1048576).toFixed(1)} MB)`;
+      } else {
+        $("progTxt").textContent = "Export cancelled.";
+      }
+
+      canvas.width = 1280; canvas.height = 720;
+      state.exporting = false;
+      $("btnExportVid").disabled = false; $("btnStop").disabled = true;
+      render(ctx, canvas.width, canvas.height, state.elapsed, false);
+    }
+
+    function saveSnapshot() {
+      const off = document.createElement("canvas");
+      off.width = 1920; off.height = 1080;
+      render(off.getContext("2d"), 1920, 1080, state.elapsed, false);
+      off.toBlob(blob => downloadBlob(blob, `empire_frame_${Math.round(state.elapsed)}s.png`), "image/png");
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(x => x.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(x => x.classList.remove("active"));
+      b.classList.add("active"); $("tab-" + b.dataset.tab).classList.add("active");
+    }));
+
+    $("btnPlay").addEventListener("click", () => {
+      if (state.exporting) return;
+      if (state.playing) { state.playing = false; $("btnPlay").textContent = "▶ Play"; }
+      else {
+        ensureAudio(false);
+        if (state.elapsed >= state.totalDur - 0.05) { state.elapsed = 0; state.lastStepSfx = -1; }
+        state.playing = true; state.lastWall = performance.now();
+        $("btnPlay").textContent = "⏸ Pause";
+        requestAnimationFrame(loop);
+      }
+    });
+    $("btnReset").addEventListener("click", () => { if (!state.exporting) resetPlayback(); });
+    $("slider").addEventListener("input", e => {
+      if (state.exporting) return;
+      state.elapsed = (Number(e.target.value) / 1000) * state.totalDur;
+      updateBar();
+      render(ctx, canvas.width, canvas.height, state.elapsed, false);
+    });
+
+    const redraw = () => {
+      state.data.title = $("inpTitle").value;
+      state.data.subtitle = $("inpSubtitle").value;
+      state.data.source = $("inpSource").value;
+      state.theme = $("selTheme").value;
+      state.data.theme = state.theme;
+      $("txtJson").value = JSON.stringify(state.data, null, 2);
+      if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
+    };
+    ["inpTitle", "inpSubtitle", "inpSource", "selTheme"].forEach(id => {
+      $(id).addEventListener("input", redraw); $(id).addEventListener("change", redraw);
+    });
+
+    $("inpPace").addEventListener("input", e => {
+      state.pace = Number(e.target.value);
+      $("valPace").textContent = state.pace.toFixed(1) + "s";
+      recalcDur(); updateBar();
+    });
+    $("chkIntro").addEventListener("change", e => { state.intro = e.target.checked; recalcDur(); resetPlayback(); });
+    $("chkSfx").addEventListener("change", e => { state.sfx = e.target.checked; });
+
+    $("btnPreset").addEventListener("click", () => {
+      const p = $("selPreset").value;
+      if (p === "silk_steppe") state.data = buildSilkSteppePreset();
+      else if (p === "roman_med") state.data = buildRomanMedPreset();
+      else state.data = buildSubcontinentPreset();
+      syncUI();
+    });
+
+    $("btnCsv").addEventListener("click", () => {
+      const rows = $("txtCsv").value.trim().split(/\r?\n/).filter(Boolean);
+      const steps = [];
+      for (const line of rows) {
+        const c = line.split(line.includes("\t") ? "\t" : ",").map(s => s.trim().replace(/^"|"$/g, ""));
+        if (!c[0] && !c[1]) continue;
+        steps.push({
+          year: c[0] || "", zone: (c[1] || "north").toLowerCase(),
+          regionName: c[2] || "", fact: c[3] || ""
+        });
+      }
+      if (!steps.length) return alert("Valid rows nahi mile!");
+      state.data.steps = steps;
+      syncUI(); alert(steps.length + " steps loaded!");
+    });
+
+    $("btnApplyJson").addEventListener("click", () => {
+      try {
+        const obj = JSON.parse($("txtJson").value);
+        if (!Array.isArray(obj.steps)) throw new Error("'steps' array missing");
+        state.data = obj; syncUI();
+      } catch (err) { alert("JSON Error: " + err.message); }
+    });
+    $("btnSaveJson").addEventListener("click", () => downloadBlob(new Blob([JSON.stringify(state.data, null, 2)], { type: "application/json" }), "empire_expansion.json"));
+    $("inpJsonFile").addEventListener("change", async e => {
+      const f = e.target.files?.[0]; if (!f) return;
+      try { state.data = JSON.parse(await f.text()); syncUI(); } catch (err) { alert("JSON Error: " + err.message); }
+    });
+
+    $("btnExportVid").addEventListener("click", exportVideo);
+    $("btnStop").addEventListener("click", () => { state.cancel = true; });
+    $("btnSnap").addEventListener("click", saveSnapshot);
+
+    syncUI();
+  </script>
+</body>
+</html>
