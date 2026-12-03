@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Format 3: Minimalist Bar Chart Race Studio</title>
+  <title>Format 3 PRO: Bar Chart Race Studio (16:9 + 9:16 Shorts + 5–10 Min Engine)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
@@ -28,21 +28,35 @@
       height: 100vh;
       overflow: hidden;
     }
-    .shell { display: grid; grid-template-columns: 1fr 380px; height: 100vh; }
+    .shell { display: grid; grid-template-columns: 1fr 410px; height: 100vh; }
 
     /* Left Preview Stage */
-    .stage { display: flex; flex-direction: column; padding: 16px 20px; gap: 12px; min-width: 0; }
-    .topbar { display: flex; align-items: center; justify-content: space-between; }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
-    .brand h1 { font-size: 16.5px; font-weight: 800; letter-spacing: -0.2px; }
+    .stage { display: flex; flex-direction: column; padding: 14px 18px; gap: 10px; min-width: 0; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 9px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+    .brand h1 { font-size: 16px; font-weight: 800; letter-spacing: -0.2px; }
     .brand span {
-      font-size: 11px; background: #dbeafe; color: #1d4ed8;
-      padding: 3px 8px; border-radius: 999px; margin-left: 6px; font-weight: 700;
+      font-size: 10.5px; background: #dbeafe; color: #1d4ed8;
+      padding: 3px 8px; border-radius: 999px; margin-left: 4px; font-weight: 700;
     }
+    .top-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* Instant 16:9 / 9:16 Switch */
+    .ratio-switch {
+      display: inline-flex; background: var(--panel); border: 1px solid var(--border-strong);
+      border-radius: 10px; padding: 3px; gap: 3px;
+    }
+    .ratio-btn {
+      border: none; background: transparent; color: var(--muted);
+      padding: 5px 11px; border-radius: 7px; font-size: 12px; font-weight: 700;
+      cursor: pointer; transition: 0.15s;
+    }
+    .ratio-btn.active { background: var(--accent); color: #ffffff; }
+
     .badge {
-      font-size: 12px; color: var(--muted); background: var(--panel);
-      border: 1px solid var(--border); padding: 5px 13px; border-radius: 999px; font-weight: 600;
+      font-size: 11.5px; color: var(--muted); background: var(--panel);
+      border: 1px solid var(--border); padding: 5px 11px; border-radius: 999px; font-weight: 600;
     }
 
     .canvas-box {
@@ -51,45 +65,44 @@
       padding: 12px; min-height: 0; overflow: hidden;
     }
     canvas {
-      max-width: 100%; max-height: 100%; aspect-ratio: 16 / 9;
+      max-width: 100%; max-height: 100%;
       border-radius: 10px; background: #ffffff;
       box-shadow: 0 10px 30px rgba(15, 23, 42, 0.10);
     }
 
     .transport {
       display: flex; align-items: center; gap: 10px; background: var(--panel);
-      border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px;
+      border: 1px solid var(--border); border-radius: 12px; padding: 9px 14px;
       box-shadow: var(--shadow);
     }
-    #slider { flex: 1; accent-color: var(--accent); cursor: pointer; }
+    #slider { flex: 1; accent-color: var(--accent); cursor: pointer; min-width: 80px; }
     .time { font-family: ui-monospace, monospace; font-size: 12px; color: var(--muted); min-width: 96px; text-align: right; font-weight: 600; }
 
-    /* Right Minimalist Sidebar */
+    /* Right Sidebar */
     .sidebar {
       background: var(--panel); border-left: 1px solid var(--border);
       display: flex; flex-direction: column; height: 100vh;
     }
     .tabs {
-      display: grid; grid-template-columns: repeat(3, 1fr);
+      display: grid; grid-template-columns: repeat(4, 1fr);
       border-bottom: 1px solid var(--border); background: var(--card);
     }
     .tab-btn {
-      background: transparent; color: var(--muted); border: none; padding: 13px 6px;
-      font-size: 13px; font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent;
+      background: transparent; color: var(--muted); border: none; padding: 13px 4px;
+      font-size: 12.5px; font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent;
       transition: 0.15s;
     }
     .tab-btn:hover { color: var(--text); }
     .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); background: var(--panel); }
 
-    .panel { display: none; flex: 1; overflow-y: auto; padding: 16px; flex-direction: column; gap: 13px; }
+    .panel { display: none; flex: 1; overflow-y: auto; padding: 15px; flex-direction: column; gap: 12px; }
     .panel.active { display: flex; }
 
     .field { display: flex; flex-direction: column; gap: 5px; }
     .field label, .box > label { font-size: 12px; font-weight: 700; color: #334155; }
-    input[type="text"], select, textarea {
+    input[type="text"], input[type="number"], select, textarea {
       width: 100%; background: #ffffff; color: var(--text); border: 1px solid var(--border-strong);
       border-radius: 8px; padding: 8px 10px; font-size: 12.5px; font-family: inherit;
-      transition: border-color 0.15s;
     }
     textarea { font-family: ui-monospace, Consolas, monospace; font-size: 11px; resize: vertical; line-height: 1.45; }
     input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
@@ -100,18 +113,23 @@
     .hint code { background: #e2e8f0; padding: 1px 5px; border-radius: 4px; color: #1e293b; }
     .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
     .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    .dur-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+    .part-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
     .inline { display: flex; gap: 8px; align-items: center; }
     .mt { margin-top: 8px; }
     .stat { font-size: 11.5px; color: var(--success); font-weight: 600; flex: 1; }
+    .hidden { display: none !important; }
 
     .toggles {
       display: flex; flex-direction: column; gap: 9px;
       background: var(--card); border: 1px solid var(--border); padding: 12px; border-radius: 11px;
     }
     .chk { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #334155; cursor: pointer; }
-    .chk input { width: 15px; height: 15px; accent-color: var(--accent); }
+    .chk input { width: 15px; height: 15px; accent-color: var(--accent); flex-shrink: 0; }
 
     .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      text-decoration: none;
       background: var(--surface-2); color: var(--text); border: 1px solid var(--border-strong);
       border-radius: 8px; padding: 8px 12px; font-size: 12.5px; font-weight: 600;
       cursor: pointer; text-align: center; transition: 0.15s;
@@ -124,18 +142,42 @@
     .btn.success:hover:not(:disabled) { background: #047857; }
     .btn.danger { background: #fef2f2; border-color: #fecaca; color: var(--danger); }
     .btn.danger:hover:not(:disabled) { background: #fee2e2; }
-    .btn.sm { padding: 6px 8px; font-size: 11.5px; }
+    .btn.sm { padding: 6px 6px; font-size: 11.5px; }
     .btn.full { width: 100%; }
 
+    .lib-tags {
+      display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px;
+      max-height: 115px; overflow-y: auto;
+    }
+    .lib-chip {
+      font-size: 11px; font-weight: 600; background: #ffffff;
+      border: 1px solid var(--border); color: #334155;
+      padding: 3px 8px; border-radius: 999px;
+    }
+
+    .warn-pill {
+      background: #fffbeb; border: 1px solid #fcd34d; color: #92400e;
+      font-size: 11.5px; padding: 8px 10px; border-radius: 8px; line-height: 1.45;
+    }
+
     .prog-box { background: var(--card); border: 1px solid var(--border); border-radius: 11px; padding: 12px; }
-    .prog-box.hidden { display: none; }
     .track { height: 8px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
     .fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.15s; }
     .prog-txt { font-size: 11.5px; color: var(--muted); margin-top: 7px; font-weight: 600; }
 
+    .download-ready {
+      background: #ecfdf5; border: 1.5px solid #6ee7b7; border-radius: 11px;
+      padding: 12px; display: flex; flex-direction: column; gap: 9px;
+    }
+    .download-ready strong { font-size: 12.5px; color: #065f46; }
+    .download-ready video {
+      width: 100%; max-height: 210px; border-radius: 8px; background: #0f172a;
+    }
+
     @media (max-width: 960px) {
       body { height: auto; overflow: auto; }
       .shell { grid-template-columns: 1fr; height: auto; }
+      .canvas-box { min-height: 250px; max-height: 62vh; }
       .sidebar { height: auto; border-left: none; border-top: 1px solid var(--border); }
     }
   </style>
@@ -146,13 +188,21 @@
       <div class="topbar">
         <div class="brand">
           <span class="dot"></span>
-          <h1>Bar Chart Race Studio <span>FORMAT 3 • CLEAN</span></h1>
+          <h1>Bar Chart Race Pro <span>16:9 + 9:16 • 10-MIN</span></h1>
         </div>
-        <div id="statusBadge" class="badge">Ready</div>
+        <div class="top-controls">
+          <div class="ratio-switch" role="group" aria-label="Aspect Ratio">
+            <button id="btnRatio16" class="ratio-btn active" data-ratio="16:9">📺 16:9 Video</button>
+            <button id="btnRatio9" class="ratio-btn" data-ratio="9:16">📱 9:16 Shorts</button>
+          </div>
+          <div id="statusBadge" class="badge">Ready</div>
+        </div>
       </div>
+
       <div class="canvas-box">
         <canvas id="stageCanvas" width="1280" height="720"></canvas>
       </div>
+
       <div class="transport">
         <button id="btnPlay" class="btn primary">▶ Play Race</button>
         <button id="btnReset" class="btn">⏮ Reset</button>
@@ -163,20 +213,58 @@
 
     <aside class="sidebar">
       <nav class="tabs">
-        <button class="tab-btn active" data-tab="design">Design</button>
-        <button class="tab-btn" data-tab="data">Data & Logos</button>
+        <button class="tab-btn active" data-tab="design">Design &amp; Time</button>
+        <button class="tab-btn" data-tab="media">Media &amp; Audio</button>
+        <button class="tab-btn" data-tab="data">Data</button>
         <button class="tab-btn" data-tab="export">Export</button>
       </nav>
 
-      <!-- DESIGN TAB -->
+      <!-- TAB 1: DESIGN & 5-10 MIN TIMING -->
       <section id="tab-design" class="panel active">
+        <div class="box">
+          <label>Video Format / Aspect Ratio</label>
+          <select id="selAspectDesign" class="mt">
+            <option value="16:9" selected>16:9 Landscape — YouTube Full Video</option>
+            <option value="9:16">9:16 Vertical — YouTube Shorts / Reels</option>
+          </select>
+        </div>
+
+        <!-- 5–10 Minute Target Duration Engine -->
+        <div class="box">
+          <label>Target Video Duration (45s Short se 10 Min Long)</label>
+          <p class="hint">1 click mein exact duration set karein — speed apne aap smooth adjust ho jayegi:</p>
+          <div class="dur-grid mt">
+            <button class="btn sm dur-btn" data-sec="45">45s</button>
+            <button class="btn sm dur-btn" data-sec="60">1m</button>
+            <button class="btn sm dur-btn" data-sec="180">3m</button>
+            <button class="btn sm dur-btn" data-sec="300">5m</button>
+            <button class="btn sm dur-btn" data-sec="480">8m</button>
+            <button class="btn sm dur-btn" data-sec="600">10m</button>
+          </div>
+          <div class="field mt">
+            <label>Seconds Per Year/Period: <strong id="valSecPerPeriod">2.0s</strong></label>
+            <input id="inpSecPerPeriod" type="range" min="0.4" max="30" step="0.2" value="2.0" />
+          </div>
+        </div>
+
         <div class="field">
-          <label>Race Title</label>
+          <label>Main Title</label>
           <input id="inpTitle" type="text" />
         </div>
         <div class="field">
           <label>Subtitle</label>
           <input id="inpSubtitle" type="text" />
+        </div>
+        <div class="row3">
+          <div class="field"><label>Prefix ($)</label><input id="inpPrefix" type="text" /></div>
+          <div class="field"><label>Unit (B / M)</label><input id="inpUnit" type="text" /></div>
+          <div class="field"><label>Decimals</label>
+            <select id="selDec">
+              <option value="0" selected>0 (1,250)</option>
+              <option value="1">1 (12.4)</option>
+              <option value="2">2 (3.45)</option>
+            </select>
+          </div>
         </div>
         <div class="field">
           <label>Source Credit</label>
@@ -187,80 +275,106 @@
           <div class="field">
             <label>Eye-Friendly Theme</label>
             <select id="selTheme">
-              <option value="editorial" selected>Clean White & Soft Blue</option>
+              <option value="editorial" selected>Clean White &amp; Soft Blue</option>
               <option value="sage">Soft Sage Green</option>
-              <option value="sky">Calm Sky & Mist Blue</option>
+              <option value="sky">Calm Sky &amp; Mist Blue</option>
               <option value="paper">Warm Cream Paper</option>
-              <option value="slate">Soft Matte Dark (No Neon)</option>
+              <option value="slate">Soft Matte Dark</option>
             </select>
           </div>
           <div class="field">
-            <label>Top Bars Shown</label>
+            <label>Visible Top Bars</label>
             <select id="selTopN">
-              <option value="8">Top 8 (Big Bars)</option>
+              <option value="8">Top 8 (Big Shorts)</option>
               <option value="10" selected>Top 10 (Classic)</option>
-              <option value="12">Top 12 (Dense)</option>
+              <option value="12">Top 12 (Detailed)</option>
+              <option value="15">Top 15 (Mega Race)</option>
             </select>
           </div>
         </div>
 
         <div class="row2">
           <div class="field">
-            <label>Value Prefix</label>
-            <input id="inpPrefix" type="text" placeholder="$" />
+            <label>Bar Color Mode</label>
+            <select id="selColorMode">
+              <option value="category" selected>By Category (Legend)</option>
+              <option value="item">Unique Color Per Bar</option>
+            </select>
           </div>
           <div class="field">
-            <label>Value Suffix / Unit</label>
-            <input id="inpUnit" type="text" placeholder="M or B" />
+            <label>Audio SFX Mode</label>
+            <select id="selSfxMode">
+              <option value="overtake" selected>Leader #1 Overtake Chime</option>
+              <option value="tick">Soft Period Tick</option>
+              <option value="off">Silent (No SFX)</option>
+            </select>
           </div>
-        </div>
-
-        <div class="field">
-          <label>Duration Per Step: <strong id="valStepSec">2.4 sec</strong></label>
-          <input id="inpStepSec" type="range" min="0.8" max="5.0" step="0.2" value="2.4" />
         </div>
 
         <div class="toggles">
           <label class="chk"><input id="chkLegend" type="checkbox" checked /><span>Show Category Color Legend</span></label>
-          <label class="chk"><input id="chkTotal" type="checkbox" checked /><span>Show Live Top-N Total Below Year</span></label>
-          <label class="chk"><input id="chkIntro" type="checkbox" checked /><span>2.5-Sec Clean Title Intro</span></label>
-          <label class="chk"><input id="chkSfx" type="checkbox" checked /><span>Soft Audio SFX on #1 Lead Change</span></label>
+          <label class="chk"><input id="chkTotal" type="checkbox" checked /><span>Show Live Combined Total Counter</span></label>
+          <label class="chk"><input id="chkTicker" type="checkbox" checked /><span>Show Era Milestone / Leader Ticker Bar</span></label>
+          <label class="chk"><input id="chkIntro" type="checkbox" checked /><span>3-Sec Clean Title Intro (Untick for Fast Shorts)</span></label>
         </div>
       </section>
 
-      <!-- DATA TAB -->
+      <!-- TAB 2: PERSISTENT LOGOS/FLAGS & MP3 AUDIO -->
+      <section id="tab-media" class="panel">
+        <div class="box">
+          <label>1. Bulk Flags / Logos / Avatars (Saved in Browser)</label>
+          <p class="hint">Naam rakhein item ke naam par (jaise <code>india.png</code>, <code>usa.jpg</code>, <code>apple.png</code>). Browser (<code>IndexedDB</code>) mein permanently save ho jayengi.</p>
+          <input id="inpBulkPhotos" type="file" accept="image/*" multiple />
+          <div class="inline mt">
+            <span id="libPhotoCount" class="stat">0 saved icons</span>
+            <button id="btnClearPhotos" class="btn sm danger">Clear All</button>
+          </div>
+          <div id="libTags" class="lib-tags"></div>
+        </div>
+
+        <div class="box">
+          <label>2. Background Music (MP3 / WAV / OGG)</label>
+          <p class="hint">5–10 minute video ke liye <strong>Auto-Loop</strong> ON rakhein taaki music poori race mein seamlessly chalta rahe.</p>
+          <input id="inpBgm" type="file" accept="audio/*" />
+          <div class="inline mt">
+            <span id="bgmStatus" class="stat">No music loaded</span>
+            <button id="btnClearBgm" class="btn sm danger">Clear</button>
+          </div>
+          <div class="field mt">
+            <label>Music Volume: <strong id="valBgmVol">26%</strong></label>
+            <input id="inpBgmVol" type="range" min="0" max="100" step="2" value="26" />
+          </div>
+          <div class="row2 mt">
+            <label class="chk"><input id="chkBgmLoop" type="checkbox" checked /><span>Auto-Loop</span></label>
+            <label class="chk"><input id="chkBgmFade" type="checkbox" checked /><span>2.5s Fade-Out</span></label>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: DATA (PRESETS / FLOURISH EXCEL PASTE / JSON) -->
       <section id="tab-data" class="panel">
         <div class="box">
-          <label>Quick Ready-Made Race Presets</label>
+          <label>Ready Multi-Decade Race Presets</label>
           <div class="inline mt">
             <select id="selPreset">
-              <option value="population">World Population Race (1960–2026)</option>
-              <option value="tech">Top Tech Giants Market Cap (2005–2026)</option>
+              <option value="gdp">World Largest Economies GDP ($B: 1960–2026)</option>
+              <option value="population">Most Populous Countries (Millions: 1950–2026)</option>
+              <option value="tech">Most Valuable Companies ($B: 2000–2026)</option>
             </select>
             <button id="btnPreset" class="btn">Load</button>
           </div>
         </div>
 
         <div class="box">
-          <label>1. Bulk Local Flags / Logos (Offline)</label>
-          <p class="hint">File ka naam entity ke naam par rakhein (jaise <code>india.png</code>, <code>china.jpg</code>, <code>apple.png</code>).</p>
-          <input id="inpImages" type="file" accept="image/*" multiple />
-          <div class="inline mt">
-            <span id="imgStatus" class="stat">0 logos loaded</span>
-            <button id="btnClearImg" class="btn sm danger">Clear</button>
-          </div>
+          <label>Excel / Google Sheets Paste (Flourish Wide Format)</label>
+          <p class="hint">Row 1 headers: <code>Name, Category, Image, 1960, 1970, 1980, ...</code><br/>Optional milestone notes ke liye row ka naam <code>_NOTE</code> rakhein.</p>
+          <textarea id="txtCsv" rows="4" placeholder="Name&#9;Category&#9;Image&#9;2000&#9;2010&#9;2020&#9;2026&#10;India&#9;Asia&#9;india.png&#9;468&#9;1675&#9;2670&#9;4300&#10;USA&#9;Americas&#9;usa.png&#9;10250&#9;15048&#9;21322&#9;29200"></textarea>
+          <button id="btnCsv" class="btn full mt">Load Sheet Race Data</button>
         </div>
 
         <div class="box">
-          <label>2. Excel / Google Sheets Wide Table Paste</label>
-          <p class="hint">Row 1 header: <code>Name, Category, Image, 2000, 2005, 2010...</code><br/>Uske neeche har item ka yearly data paste karein.</p>
-          <textarea id="txtCsv" rows="4" placeholder="Name&#9;Category&#9;Image&#9;2015&#9;2020&#9;2026&#10;India&#9;Asia&#9;india.png&#9;1322&#9;1396&#9;1475&#10;China&#9;Asia&#9;china.png&#9;1393&#9;1424&#9;1410"></textarea>
-          <button id="btnCsv" class="btn full mt">Convert Sheet Table → Load Race</button>
-        </div>
-
-        <div class="box">
-          <label>3. Race JSON Editor</label>
-          <textarea id="txtJson" rows="7" spellcheck="false"></textarea>
+          <label>Race JSON Editor</label>
+          <textarea id="txtJson" rows="8" spellcheck="false"></textarea>
           <div class="row3 mt">
             <button id="btnApplyJson" class="btn primary sm">Apply JSON</button>
             <button id="btnSaveJson" class="btn sm">Save .json</button>
@@ -272,290 +386,340 @@
         </div>
       </section>
 
-      <!-- EXPORT TAB -->
+      <!-- TAB 4: EXPORT (16:9 / 9:16 + 5-10 MIN SAFE + BATCH SPLIT) -->
       <section id="tab-export" class="panel">
         <div class="box">
-          <label>Year Range Filter (Split Long Races)</label>
-          <p class="hint">Lambi race (jaise 1950–2026) ko alag-alag era parts mein export kar sakte hain.</p>
+          <label>1. Choose Export Aspect Ratio</label>
+          <select id="selAspectExport" class="mt">
+            <option value="16:9" selected>16:9 Landscape (YouTube — 1280×720 / 1920×1080)</option>
+            <option value="9:16">9:16 Vertical (Shorts / Reels — 720×1280 / 1080×1920)</option>
+          </select>
+        </div>
+
+        <!-- Period Range / Multi-Part Split for Safe 5-10 Minute Export -->
+        <div class="box">
+          <label>2. Period Range / Crash-Free Multi-Part Split</label>
+          <p class="hint">5–10 min video ko aap ek saath (Light Bitrate) ya 2–3 seamless parts mein export karke Clipchamp/VN mein jod sakte hain.</p>
           <div class="row2 mt">
-            <div class="field"><label>Start Year</label><select id="selStartYr"></select></div>
-            <div class="field"><label>End Year</label><select id="selEndYr"></select></div>
+            <div class="field"><label>Start Period</label><select id="selFromPeriod"></select></div>
+            <div class="field"><label>End Period</label><select id="selToPeriod"></select></div>
+          </div>
+          <div class="part-grid mt">
+            <button class="btn sm part-btn" data-mode="all">Full Race</button>
+            <button class="btn sm part-btn" data-mode="p1">Part 1/2</button>
+            <button class="btn sm part-btn" data-mode="p2">Part 2/2</button>
+            <button class="btn sm part-btn" data-mode="last10">Last 10</button>
           </div>
         </div>
 
         <div class="box">
-          <label>Direct Video Export (No OBS Needed)</label>
+          <label>3. Mobile &amp; Long-Video Safe Export</label>
           <div class="row2 mt">
             <div class="field">
-              <label>Resolution</label>
+              <label>Quality</label>
               <select id="selRes">
-                <option value="720" selected>720p (Fast / Safe)</option>
-                <option value="1080">1080p Full HD</option>
+                <option value="720" selected>720p HD (Fast / 10-Min Safe)</option>
+                <option value="1080">1080p Full HD (Laptop)</option>
               </select>
             </div>
             <div class="field">
               <label>FPS</label>
               <select id="selFps">
-                <option value="30" selected>30 FPS</option>
-                <option value="60">60 FPS (Butter Smooth)</option>
+                <option value="30" selected>30 FPS (Recommended)</option>
+                <option value="60">60 FPS</option>
               </select>
             </div>
           </div>
+          <div class="row2 mt">
+            <div class="field">
+              <label>Bitrate (RAM Control)</label>
+              <select id="selBitrate">
+                <option value="2500000" selected>Light 2.5 Mbps (5–10 Min Safe)</option>
+                <option value="4200000">Balanced 4.2 Mbps</option>
+                <option value="7200000">High 7.2 Mbps (Short Clips)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Container Format</label>
+              <select id="selFormat">
+                <option value="auto" selected>Auto (MP4 / Patched WebM)</option>
+                <option value="mp4">MP4 Preferred</option>
+                <option value="webm">WebM (Header Patched)</option>
+              </select>
+            </div>
+          </div>
+          <label class="chk mt">
+            <input id="chkExportAudio" type="checkbox" checked />
+            <span>Include Audio (Untick for Ultra-Safe Silent Export on Mobile)</span>
+          </label>
+          <div id="ramWarn" class="warn-pill mt hidden"></div>
           <div class="inline mt">
-            <button id="btnExportVid" class="btn primary full">🎬 Export Race Video</button>
+            <button id="btnExportVid" class="btn primary full">🎬 Export Bar Race Video</button>
             <button id="btnStop" class="btn danger" disabled>Stop</button>
           </div>
-        </div>
-
-        <div class="box">
-          <label>Instant Thumbnail / Frame PNG</label>
-          <p class="hint">Slider ko overtake moment par set karke 1080p PNG save karein.</p>
-          <button id="btnSnap" class="btn success full mt">📸 Save Current Frame (1920×1080 PNG)</button>
         </div>
 
         <div id="progBox" class="prog-box hidden">
           <div class="track"><div id="progFill" class="fill"></div></div>
           <p id="progTxt" class="prog-txt">Ready...</p>
         </div>
+
+        <!-- Mobile-Safe Manual Download Box -->
+        <div id="downloadReadyBox" class="download-ready hidden">
+          <strong id="readyInfo">✅ Video Ready!</strong>
+          <video id="exportPreviewVid" controls playsinline></video>
+          <a id="btnManualDownload" class="btn success full" href="#" download>⬇️ Tap to Save Video to Device</a>
+          <p class="hint" style="margin-top:0;">Agar browser auto-save na kare, toh upar green button par tap karein.</p>
+        </div>
+
+        <div class="box">
+          <label>Instant Snapshot / Thumbnail PNG</label>
+          <p class="hint">Active ratio ke hisaab se <code>1920×1080</code> (16:9) ya <code>1080×1920</code> (9:16) PNG save hoga.</p>
+          <button id="btnSnap" class="btn success full mt">📸 Save Current Frame PNG</button>
+        </div>
       </section>
     </aside>
   </div>
 
   <script>
-    // Soft, Minimalist, Zero-Neon Themes for Comfortable Long Viewing
     const THEMES = {
       editorial: {
-        bg1: "#f8fafc", bg2: "#eef3f9", grid: "rgba(15, 23, 42, 0.085)",
-        text: "#0f172a", muted: "#475569", yearCol: "rgba(15, 23, 42, 0.14)",
-        accent: "#2563eb", alertBg: "#2563eb", alertText: "#ffffff",
-        cardBg: "#ffffff", cardBorder: "#dbe3ee", trackBg: "#e8eef6",
-        shadow: "rgba(15, 23, 42, 0.08)", shadowFocus: "rgba(37, 99, 235, 0.14)", light: true
+        bg1: "#f8fafc", bg2: "#eef3f9", dot: "rgba(15, 23, 42, 0.05)",
+        gridLine: "rgba(15, 23, 42, 0.09)", axisTxt: "#64748b",
+        cardBg: "rgba(255, 255, 255, 0.96)", cardBorder: "#dbe3ee", chipBg: "#f1f5f9", trackBg: "#cbd5e1",
+        accent: "#2563eb", accentText: "#ffffff", watermark: "rgba(15, 23, 42, 0.10)",
+        text: "#0f172a", muted: "#475569", shadow: "rgba(15, 23, 42, 0.09)", shadowFocus: "rgba(37, 99, 235, 0.16)", light: true
       },
       sage: {
-        bg1: "#f4faf6", bg2: "#e8f3ec", grid: "rgba(21, 128, 61, 0.09)",
-        text: "#0f2419", muted: "#476656", yearCol: "rgba(21, 128, 61, 0.16)",
-        accent: "#15803d", alertBg: "#15803d", alertText: "#ffffff",
-        cardBg: "#ffffff", cardBorder: "#d2e5d9", trackBg: "#e4f0e8",
-        shadow: "rgba(15, 36, 25, 0.07)", shadowFocus: "rgba(21, 128, 61, 0.14)", light: true
+        bg1: "#f4faf6", bg2: "#e8f3ec", dot: "rgba(21, 128, 61, 0.055)",
+        gridLine: "rgba(21, 128, 61, 0.10)", axisTxt: "#4b6b5a",
+        cardBg: "rgba(255, 255, 255, 0.96)", cardBorder: "#d2e5d9", chipBg: "#eef7f1", trackBg: "#b9d7c5",
+        accent: "#15803d", accentText: "#ffffff", watermark: "rgba(15, 36, 25, 0.10)",
+        text: "#0f2419", muted: "#476656", shadow: "rgba(15, 36, 25, 0.08)", shadowFocus: "rgba(21, 128, 61, 0.16)", light: true
       },
       sky: {
-        bg1: "#f3f8fd", bg2: "#e5eff9", grid: "rgba(2, 132, 199, 0.09)",
-        text: "#0c1f33", muted: "#47627d", yearCol: "rgba(2, 132, 199, 0.16)",
-        accent: "#0284c7", alertBg: "#0284c7", alertText: "#ffffff",
-        cardBg: "#ffffff", cardBorder: "#d0e1f2", trackBg: "#e2edf8",
-        shadow: "rgba(12, 31, 51, 0.07)", shadowFocus: "rgba(2, 132, 199, 0.14)", light: true
+        bg1: "#f3f8fd", bg2: "#e5eff9", dot: "rgba(2, 132, 199, 0.055)",
+        gridLine: "rgba(2, 132, 199, 0.10)", axisTxt: "#4b6782",
+        cardBg: "rgba(255, 255, 255, 0.96)", cardBorder: "#d0e1f2", chipBg: "#edf5fc", trackBg: "#b9d5ee",
+        accent: "#0284c7", accentText: "#ffffff", watermark: "rgba(12, 31, 51, 0.10)",
+        text: "#0c1f33", muted: "#47627d", shadow: "rgba(12, 31, 51, 0.08)", shadowFocus: "rgba(2, 132, 199, 0.16)", light: true
       },
       paper: {
-        bg1: "#faf7f0", bg2: "#f0e8da", grid: "rgba(120, 82, 42, 0.09)",
-        text: "#292017", muted: "#685847", yearCol: "rgba(120, 82, 42, 0.15)",
-        accent: "#9a6324", alertBg: "#9a6324", alertText: "#ffffff",
-        cardBg: "#fffdf9", cardBorder: "#e2d6c3", trackBg: "#efe6d8",
-        shadow: "rgba(41, 32, 23, 0.07)", shadowFocus: "rgba(154, 99, 36, 0.14)", light: true
+        bg1: "#faf7f0", bg2: "#f0e8da", dot: "rgba(120, 82, 42, 0.055)",
+        gridLine: "rgba(120, 82, 42, 0.10)", axisTxt: "#7a6855",
+        cardBg: "rgba(255, 253, 249, 0.96)", cardBorder: "#e2d6c3", chipBg: "#f5efe4", trackBg: "#d5c5ac",
+        accent: "#9a6324", accentText: "#ffffff", watermark: "rgba(41, 32, 23, 0.10)",
+        text: "#292017", muted: "#685847", shadow: "rgba(41, 32, 23, 0.08)", shadowFocus: "rgba(154, 99, 36, 0.16)", light: true
       },
       slate: {
-        bg1: "#181d26", bg2: "#202734", grid: "rgba(255, 255, 255, 0.075)",
-        text: "#edf2f7", muted: "#9aa8bc", yearCol: "rgba(255, 255, 255, 0.13)",
-        accent: "#60a5fa", alertBg: "#60a5fa", alertText: "#0f172a",
-        cardBg: "#252e3d", cardBorder: "#364359", trackBg: "#1d2431",
-        shadow: "rgba(0, 0, 0, 0.25)", shadowFocus: "rgba(0, 0, 0, 0.40)", light: false
+        bg1: "#141923", bg2: "#1d2433", dot: "rgba(255, 255, 255, 0.05)",
+        gridLine: "rgba(255, 255, 255, 0.09)", axisTxt: "#94a3b8",
+        cardBg: "rgba(33, 42, 57, 0.95)", cardBorder: "#364359", chipBg: "#1a212e", trackBg: "#415069",
+        accent: "#60a5fa", accentText: "#0f172a", watermark: "rgba(255, 255, 255, 0.11)",
+        text: "#f1f5f9", muted: "#9aa8bc", shadow: "rgba(0, 0, 0, 0.30)", shadowFocus: "rgba(0, 0, 0, 0.48)", light: false
       }
     };
 
-    // Calm, Matte Editorial Category Palette (Zero Harsh Neon)
-    const CAT_COLORS = [
-      "#2563eb", // Soft Royal Blue
-      "#0d9488", // Calm Teal
-      "#16a34a", // Sage Forest Green
-      "#d97706", // Warm Ochre
-      "#4f46e5", // Muted Indigo
-      "#0284c7", // Sky Ocean
-      "#64748b", // Editorial Slate
-      "#b45309", // Terracotta Amber
-      "#059669", // Deep Mint
-      "#7c3aed"  // Soft Plum
+    const BAR_PALETTE = [
+      "#2563eb", "#059669", "#d97706", "#7c3aed",
+      "#0284c7", "#dc2626", "#0d9488", "#ea580c",
+      "#4f46e5", "#16a34a", "#be185d", "#64748b"
     ];
+
+    function buildGdpRacePreset() {
+      return {
+        title: "World's Largest Economies (1960–2026)",
+        subtitle: "Nominal GDP in Billion USD — Historical Growth Race",
+        source: "Source: World Bank & IMF Historical Estimates",
+        prefix: "$",
+        unit: "B",
+        decimals: 0,
+        theme: "editorial",
+        periods: ["1960","1965","1970","1975","1980","1985","1990","1995","2000","2005","2008","2010","2013","2016","2019","2021","2023","2025","2026"],
+        notes: {
+          "1960": "Post-WWII boom: USA dominates global manufacturing and output.",
+          "1970": "Japan surges past West Germany to become the #2 Western economy.",
+          "1980": "Global oil shocks reshape industrial economies; Japan keeps accelerating.",
+          "1990": "Japan reaches peak bubble valuation; Germany reunifies.",
+          "1995": "Post-1991 liberalization begins India's long-term economic acceleration.",
+          "2000": "Dot-com era pushes USA past $10 Trillion; China enters WTO soon after.",
+          "2008": "Global Financial Crisis hits Western banks; China expands infrastructure rapidly.",
+          "2010": "Historic Shift: China overtakes Japan to become the World's #2 Economy.",
+          "2016": "India climbs steadily into the global Top 7 with strong services growth.",
+          "2019": "India surpasses UK & France to break into the World's Top 5.",
+          "2023": "Post-pandemic rebound: USA tops $27T while India stays fastest-growing major economy.",
+          "2026": "India crosses $4.3T, competing closely with Japan & Germany for #3."
+        },
+        items: [
+          { name: "United States", category: "Americas", image: "usa.png", values: [543,743,1073,1685,2857,4339,5963,7640,10251,13039,14770,15049,16881,18805,21540,23681,27721,29200,30300] },
+          { name: "China", category: "Asia", image: "china.png", values: [60,70,93,163,191,309,361,735,1211,2286,4594,6087,9570,11233,14280,17820,17795,18800,19500] },
+          { name: "Germany", category: "Europe", image: "germany.png", values: [85,122,216,490,950,732,1772,2586,1948,2847,3745,3400,3734,3470,3889,4279,4526,4700,4850] },
+          { name: "India", category: "Asia", image: "india.png", values: [37,60,62,98,186,233,321,360,468,820,1199,1676,1857,2295,2836,3167,3568,4270,4550] },
+          { name: "Japan", category: "Asia", image: "japan.png", values: [44,91,213,522,1105,1399,3133,5546,4968,4831,5107,5759,5212,5004,5118,5035,4213,4110,4250] },
+          { name: "United Kingdom", category: "Europe", image: "uk.png", values: [73,101,131,242,565,489,1093,1347,1665,2544,2939,2491,2786,2699,2851,3142,3381,3640,3780] },
+          { name: "France", category: "Europe", image: "france.png", values: [62,102,149,361,701,553,1269,1601,1366,2196,2918,2645,2812,2473,2729,2959,3052,3200,3310] },
+          { name: "Italy", category: "Europe", image: "italy.png", values: [40,68,113,227,476,451,1177,1171,1144,1858,2408,2136,2142,1877,2011,2155,2301,2380,2450] },
+          { name: "Brazil", category: "Americas", image: "brazil.png", values: [17,22,42,124,235,223,462,769,655,892,1696,2209,2473,1796,1873,1671,2174,2280,2380] },
+          { name: "Canada", category: "Americas", image: "canada.png", values: [41,54,88,171,274,365,594,604,745,1173,1553,1617,1847,1528,1744,2007,2142,2240,2340] },
+          { name: "Russia / USSR", category: "Europe", image: "russia.png", values: [260,330,433,685,1212,914,517,396,260,764,1661,1525,2292,1277,1693,1836,2021,2150,2210] },
+          { name: "South Korea", category: "Asia", image: "southkorea.png", values: [4,3,9,22,65,101,283,569,576,935,1047,1144,1371,1500,1651,1818,1713,1870,1950] },
+          { name: "Australia", category: "Oceania", image: "australia.png", values: [19,26,41,97,150,180,311,369,416,695,1055,1149,1576,1207,1392,1559,1728,1790,1860] },
+          { name: "Mexico", category: "Americas", image: "mexico.png", values: [13,21,36,88,205,197,263,360,708,877,1110,1058,1274,1078,1269,1313,1789,1850,1920] }
+        ]
+      };
+    }
 
     function buildPopulationPreset() {
       return {
-        title: "Most Populous Countries in the World (1960–2026)",
-        subtitle: "Population in Millions — Watch India Overtake China",
+        title: "Most Populous Countries (1950–2026)",
+        subtitle: "Total Population in Millions — UN Historical & Projected Data",
         source: "Source: UN World Population Prospects",
-        theme: "editorial",
         prefix: "",
         unit: "M",
-        years: ["1960", "1970", "1980", "1990", "2000", "2010", "2020", "2023", "2026"],
+        decimals: 0,
+        theme: "sage",
+        periods: ["1950","1955","1960","1965","1970","1975","1980","1985","1990","1995","2000","2005","2010","2015","2020","2023","2026"],
+        notes: {
+          "1950": "China leads at 554M, followed by India (357M) and the United States (154M).",
+          "1970": "Global population accelerates rapidly across Asia and Latin America.",
+          "1980": "China crosses 980 Million; India approaches 700 Million.",
+          "1990": "China passes 1.15 Billion while Indonesia climbs to #4 globally.",
+          "2000": "India officially crosses the 1 Billion population milestone.",
+          "2010": "Nigeria and Pakistan emerge as the fastest-growing large nations.",
+          "2020": "China peaks around 1.42 Billion while India steadily closes the gap.",
+          "2023": "Historic Milestone: India overtakes China as the World's Most Populous Nation.",
+          "2026": "India leads near 1.47 Billion; Nigeria crosses 240 Million."
+        },
         items: [
-          { name: "China", category: "Asia", image: "china.png", values: [667, 822, 982, 1153, 1264, 1348, 1424, 1425, 1412] },
-          { name: "India", category: "Asia", image: "india.png", values: [445, 555, 696, 870, 1059, 1240, 1396, 1438, 1478] },
-          { name: "United States", category: "Americas", image: "usa.png", values: [180, 205, 227, 250, 282, 311, 336, 343, 349] },
-          { name: "Russia", category: "Europe", image: "russia.png", values: [119, 130, 139, 148, 146, 143, 145, 144, 143] },
-          { name: "Japan", category: "Asia", image: "japan.png", values: [94, 105, 117, 123, 126, 128, 125, 124, 122] },
-          { name: "Indonesia", category: "Asia", image: "indonesia.png", values: [88, 115, 148, 182, 214, 244, 272, 281, 288] },
-          { name: "Germany", category: "Europe", image: "germany.png", values: [73, 78, 78, 79, 82, 81, 83, 84, 84] },
-          { name: "Brazil", category: "Americas", image: "brazil.png", values: [72, 95, 122, 150, 175, 196, 213, 211, 214] },
-          { name: "Bangladesh", category: "Asia", image: "bangladesh.png", values: [50, 67, 84, 107, 129, 148, 167, 171, 177] },
-          { name: "Pakistan", category: "Asia", image: "pakistan.png", values: [46, 59, 80, 115, 154, 194, 227, 247, 260] },
-          { name: "Nigeria", category: "Africa", image: "nigeria.png", values: [45, 55, 73, 95, 122, 160, 208, 227, 242] },
-          { name: "Mexico", category: "Americas", image: "mexico.png", values: [37, 50, 68, 82, 98, 112, 126, 129, 133] },
-          { name: "Ethiopia", category: "Africa", image: "ethiopia.png", values: [22, 28, 35, 48, 67, 89, 117, 128, 138] }
+          { name: "India", category: "Asia", image: "india.png", values: [357,390,446,495,554,621,696,781,870,964,1059,1154,1240,1322,1396,1438,1472] },
+          { name: "China", category: "Asia", image: "china.png", values: [554,609,660,722,822,920,982,1060,1153,1218,1264,1304,1348,1393,1424,1422,1414] },
+          { name: "United States", category: "Americas", image: "usa.png", values: [154,167,181,194,205,216,227,238,248,266,282,296,311,324,335,343,348] },
+          { name: "Indonesia", category: "Asia", image: "indonesia.png", values: [70,78,88,100,115,131,148,165,182,199,214,228,244,259,272,281,288] },
+          { name: "Pakistan", category: "Asia", image: "pakistan.png", values: [38,41,46,52,59,68,81,97,115,133,154,174,194,211,227,247,260] },
+          { name: "Nigeria", category: "Africa", image: "nigeria.png", values: [37,41,45,50,56,63,73,83,95,108,123,140,161,184,208,228,242] },
+          { name: "Brazil", category: "Americas", image: "brazil.png", values: [54,62,73,84,96,108,122,136,150,164,176,187,196,205,213,211,214] },
+          { name: "Bangladesh", category: "Asia", image: "bangladesh.png", values: [40,44,50,58,67,74,84,96,107,118,129,141,148,158,167,171,176] },
+          { name: "Russia", category: "Europe", image: "russia.png", values: [103,111,120,127,130,134,139,143,148,148,147,144,143,145,146,145,143] },
+          { name: "Ethiopia", category: "Africa", image: "ethiopia.png", values: [18,20,22,25,28,33,35,40,48,57,67,77,89,102,117,128,138] },
+          { name: "Mexico", category: "Americas", image: "mexico.png", values: [28,32,37,43,50,59,68,75,82,90,98,105,113,120,126,130,133] },
+          { name: "Japan", category: "Asia", image: "japan.png", values: [84,90,94,99,105,112,117,121,124,126,127,128,128,127,125,124,122] }
         ]
       };
     }
 
-    function buildTechPreset() {
+    function buildTechCapPreset() {
       return {
-        title: "World's Most Valuable Tech Giants (2005–2026)",
-        subtitle: "Approximate Market Capitalization (in Billion USD)",
-        source: "Source: Market Data / Public Filings",
-        theme: "sky",
+        title: "World's Most Valuable Companies (2000–2026)",
+        subtitle: "Approximate Market Capitalization (Billion USD)",
+        source: "Source: Public Market Archives & Annual Estimates",
         prefix: "$",
         unit: "B",
-        years: ["2005", "2008", "2011", "2014", "2017", "2020", "2022", "2024", "2026"],
+        decimals: 0,
+        theme: "slate",
+        periods: ["2000","2002","2004","2006","2008","2010","2012","2014","2016","2018","2020","2022","2024","2025","2026"],
+        notes: {
+          "2000": "Dot-com peak: Microsoft and General Electric lead global markets.",
+          "2006": "Energy boom sends ExxonMobil past $440B to claim the #1 spot.",
+          "2010": "iPhone era accelerates Apple into the global Top 3.",
+          "2012": "Apple overtakes ExxonMobil to become the world's most valuable company.",
+          "2018": "Apple becomes the first US public company to reach $1 Trillion.",
+          "2020": "Cloud, e-commerce, and digital surge push Big Tech past $2 Trillion.",
+          "2024": "AI Chip Revolution: NVIDIA rockets past $3 Trillion alongside Apple & Microsoft.",
+          "2026": "AI infrastructure & cloud ecosystems dominate the multi-trillion leaderboard."
+        },
         items: [
-          { name: "Microsoft", category: "Software/AI", image: "microsoft.png", values: [280, 175, 218, 382, 659, 1680, 1790, 3150, 3650] },
-          { name: "IBM", category: "Enterprise", image: "ibm.png", values: [130, 113, 216, 159, 142, 112, 127, 205, 245] },
-          { name: "Intel", category: "Chips", image: "intel.png", values: [148, 82, 123, 175, 216, 204, 109, 95, 118] },
-          { name: "Google / Alphabet", category: "Internet/AI", image: "google.png", values: [122, 97, 209, 360, 729, 1185, 1145, 2320, 2950] },
-          { name: "Apple", category: "Hardware", image: "apple.png", values: [60, 76, 376, 647, 868, 2255, 2066, 3750, 3920] },
-          { name: "Samsung", category: "Hardware", image: "samsung.png", values: [92, 65, 142, 185, 315, 485, 280, 260, 340] },
-          { name: "Amazon", category: "Cloud/Retail", image: "amazon.png", values: [20, 22, 79, 144, 563, 1634, 856, 2350, 2820] },
-          { name: "Meta", category: "Social/AI", image: "meta.png", values: [2, 10, 45, 217, 512, 778, 319, 1520, 1860] },
-          { name: "Tencent", category: "Internet/AI", image: "tencent.png", values: [3, 12, 37, 136, 495, 695, 410, 490, 620] },
-          { name: "TSMC", category: "Chips", image: "tsmc.png", values: [42, 35, 65, 115, 205, 560, 385, 1020, 1380] },
-          { name: "NVIDIA", category: "Chips", image: "nvidia.png", values: [6, 5, 9, 11, 117, 323, 364, 3380, 4450] },
-          { name: "Broadcom", category: "Chips", image: "broadcom.png", values: [10, 8, 18, 26, 105, 178, 233, 1080, 1320] }
+          { name: "NVIDIA", category: "AI & Chips", image: "nvidia.png", values: [4,3,4,13,5,9,8,11,57,81,323,364,3280,3550,3900] },
+          { name: "Apple", category: "Consumer Tech", image: "apple.png", values: [5,5,26,73,76,297,500,643,609,749,2256,2067,3650,3500,3750] },
+          { name: "Microsoft", category: "Cloud & AI", image: "microsoft.png", values: [231,276,291,293,173,239,225,382,483,780,1682,1788,3150,3350,3600] },
+          { name: "Alphabet (Google)", category: "Cloud & AI", image: "google.png", values: [1,2,53,142,97,190,233,358,539,724,1185,1145,2350,2480,2750] },
+          { name: "Amazon", category: "Cloud & Retail", image: "amazon.png", values: [6,7,18,16,22,81,114,144,356,737,1634,857,2300,2450,2680] },
+          { name: "Saudi Aramco", category: "Energy", image: "aramco.png", values: [150,180,250,400,500,700,900,1100,1300,1500,2050,1880,1810,1780,1820] },
+          { name: "Meta Platforms", category: "Consumer Tech", image: "meta.png", values: [0,0,1,2,15,50,58,217,332,376,778,316,1520,1680,1850] },
+          { name: "TSMC", category: "AI & Chips", image: "tsmc.png", values: [35,28,38,48,37,65,88,116,150,188,565,385,1020,1120,1280] },
+          { name: "Tesla", category: "Auto & AI", image: "tesla.png", values: [0,0,0,0,1,2,4,28,34,57,669,389,1290,1180,1250] },
+          { name: "Berkshire Hathaway", category: "Finance", image: "berkshire.png", values: [108,111,135,169,149,198,222,370,401,499,544,682,980,1040,1120] },
+          { name: "ExxonMobil", category: "Energy", image: "exxon.png", values: [302,235,329,447,406,368,395,391,374,289,174,454,475,495,510] },
+          { name: "General Electric", category: "Industrial", image: "ge.png", values: [475,243,386,383,162,194,220,254,280,66,95,91,182,215,240] }
         ]
       };
     }
 
-    const VW = 1920, VH = 1080;
-    const INTRO_SEC = 2.5, END_HOLD = 3.0;
+    const INTRO_SEC = 3.0;
+    const END_HOLD = 2.6;
+    const SUBSTEPS = 24;
 
     const state = {
-      data: buildPopulationPreset(),
-      startIdx: 0,
-      endIdx: 8,
-      localImgs: new Map(),
-      catColorMap: new Map(),
+      data: buildGdpRacePreset(),
+      activeStartIdx: 0,
+      activeEndIdx: 18,
+      activePeriods: [],
+      simFrames: [],      // Pre-baked smooth overtake states (100% scrubbable!)
+      categoryColors: new Map(),
+
+      aspect: "16:9",     // "16:9" | "9:16"
       theme: "editorial",
       topN: 10,
-      stepSec: 2.4,
+      colorMode: "category",
+      sfxMode: "overtake", // "overtake" | "tick" | "off"
+      secPerPeriod: 2.0,
       showLegend: true,
       showTotal: true,
+      showTicker: true,
       intro: true,
-      sfx: true,
+      exportAudio: true,
+
+      photoLib: new Map(), // key -> { img, label }
+
+      bgmBuffer: null,
+      bgmSource: null,
+      bgmGain: null,
+      bgmVol: 0.26,
+      bgmLoop: true,
+      bgmFade: true,
+
       playing: false,
       exporting: false,
       cancel: false,
       elapsed: 0,
-      totalDur: 24,
+      totalDur: 42,
       lastWall: 0,
-      yMap: new Map(),
-      axisMaxSmooth: 100,
-      currentLeader: null,
-      overtakeFlash: 0,
-      overtakeName: "",
+      lastLeaderName: "",
+      lastPeriodSfx: -1,
       audioCtx: null,
-      audioDest: null
+      audioDest: null,
+      keepAliveOsc: null,
+      keepAliveGain: null,
+      lastExportUrl: null
     };
 
     const $ = id => document.getElementById(id);
     const canvas = $("stageCanvas");
     const ctx = canvas.getContext("2d");
 
-    // --- Soft Audio SFX ---
-    function ensureAudio(forExport = false) {
-      if (!state.sfx) return;
-      if (!state.audioCtx) {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (AC) state.audioCtx = new AC();
+    function getVirtualDims() {
+      return state.aspect === "9:16" ? { VW: 1080, VH: 1920, isV: true } : { VW: 1920, VH: 1080, isV: false };
+    }
+
+    function applyPreviewCanvasSize() {
+      if (state.aspect === "9:16") {
+        canvas.width = 720; canvas.height = 1280;
+        canvas.style.aspectRatio = "9 / 16";
+      } else {
+        canvas.width = 1280; canvas.height = 720;
+        canvas.style.aspectRatio = "16 / 9";
       }
-      if (state.audioCtx && state.audioCtx.state === "suspended") state.audioCtx.resume();
-      if (forExport && state.audioCtx) state.audioDest = state.audioCtx.createMediaStreamDestination();
     }
 
-    function playOvertakeSfx() {
-      if (!state.sfx || !state.audioCtx) return;
-      const ac = state.audioCtx, now = ac.currentTime;
-      const out = state.exporting && state.audioDest ? state.audioDest : ac.destination;
-      const freqs = [392.0, 493.88, 587.33, 783.99];
-      freqs.forEach((f, i) => {
-        const o = ac.createOscillator(), g = ac.createGain();
-        o.type = "sine"; o.frequency.setValueAtTime(f, now + i * 0.05);
-        g.gain.setValueAtTime(0.0001, now + i * 0.05);
-        g.gain.exponentialRampToValueAtTime(0.055, now + i * 0.05 + 0.02);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.05 + 0.5);
-        o.connect(g); g.connect(out);
-        if (state.exporting && state.audioDest) g.connect(ac.destination);
-        o.start(now + i * 0.05); o.stop(now + i * 0.05 + 0.55);
-      });
-    }
-
-    // --- Helpers & Data Sync ---
-    function assignCategoryColors() {
-      state.catColorMap.clear();
-      let idx = 0;
-      (state.data.items || []).forEach(it => {
-        const cat = it.category || "General";
-        if (!state.catColorMap.has(cat)) {
-          state.catColorMap.set(cat, it.color || CAT_COLORS[idx % CAT_COLORS.length]);
-          idx++;
-        }
-      });
-    }
-
-    function getItemColor(item) {
-      if (item.color) return item.color;
-      return state.catColorMap.get(item.category || "General") || "#2563eb";
-    }
-
-    function getImg(item) {
-      const keys = [
-        (item.image || "").trim().toLowerCase(),
-        (item.image || "").trim().toLowerCase().replace(/\.[^.]+$/, ""),
-        (item.name || "").trim().toLowerCase()
-      ];
-      for (const k of keys) {
-        if (k && state.localImgs.has(k)) return state.localImgs.get(k);
-      }
-      return null;
-    }
-
-    function recalcDuration() {
-      const steps = Math.max(1, state.endIdx - state.startIdx);
-      const intro = state.intro ? INTRO_SEC : 0;
-      state.totalDur = intro + steps * state.stepSec + END_HOLD;
-      const yrs = state.data.years || [];
-      const yA = yrs[state.startIdx] || "", yB = yrs[state.endIdx] || "";
-      $("statusBadge").textContent = `${state.data.items.length} Entities • ${yA}–${yB} • ${fmtTime(state.totalDur)}`;
-    }
-
-    function populateYearSelects() {
-      const yrs = state.data.years || [];
-      const sSel = $("selStartYr"), eSel = $("selEndYr");
-      sSel.innerHTML = ""; eSel.innerHTML = "";
-      yrs.forEach((y, i) => {
-        sSel.add(new Option(y, i));
-        eSel.add(new Option(y, i));
-      });
-      state.startIdx = 0;
-      state.endIdx = Math.max(0, yrs.length - 1);
-      sSel.value = state.startIdx;
-      eSel.value = state.endIdx;
-    }
-
-    function syncUI() {
-      $("inpTitle").value = state.data.title || "";
-      $("inpSubtitle").value = state.data.subtitle || "";
-      $("inpSource").value = state.data.source || "";
-      $("inpPrefix").value = state.data.prefix || "";
-      $("inpUnit").value = state.data.unit || "";
-      if (THEMES[state.data.theme]) { state.theme = state.data.theme; $("selTheme").value = state.theme; }
-      $("txtJson").value = JSON.stringify(state.data, null, 2);
-      assignCategoryColors();
-      populateYearSelects();
-      recalcDuration();
-      resetPlayback();
+    function setAspectRatio(ratio) {
+      if (state.exporting) return;
+      state.aspect = ratio === "9:16" ? "9:16" : "16:9";
+      $("btnRatio16").classList.toggle("active", state.aspect === "16:9");
+      $("btnRatio9").classList.toggle("active", state.aspect === "9:16");
+      $("selAspectDesign").value = state.aspect;
+      $("selAspectExport").value = state.aspect;
+      applyPreviewCanvasSize();
+      updateStatusBadge();
+      if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
     }
 
     function fmtTime(s) {
@@ -563,63 +727,453 @@
       return `${String(Math.floor(n / 60)).padStart(2, "0")}:${String(n % 60).padStart(2, "0")}`;
     }
 
-    function fmtNum(v) {
-      const pre = state.data.prefix || "";
-      const unit = state.data.unit || "";
-      let s;
-      if (v >= 100) s = Math.round(v).toLocaleString();
-      else if (v >= 10) s = v.toFixed(1);
-      else s = v.toFixed(2);
-      return `${pre}${s}${unit ? " " + unit : ""}`;
+    function updateStatusBadge() {
+      const pCount = state.activePeriods.length;
+      $("statusBadge").textContent = `${state.aspect} • ${pCount} Periods • ${fmtTime(state.totalDur)}`;
+      updateRamWarning();
     }
 
-    function fmtAxis(v) {
-      const pre = state.data.prefix || "";
-      const unit = state.data.unit || "";
-      const s = v >= 100 ? Math.round(v).toLocaleString() : (Math.round(v * 10) / 10);
-      return `${pre}${s}${unit}`;
-    }
-
-    function niceStep(maxVal) {
-      if (maxVal <= 0) return 1;
-      const raw = maxVal / 4.8;
-      const pow = Math.pow(10, Math.floor(Math.log10(raw)));
-      const f = raw / pow;
-      const nice = f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10;
-      return nice * pow;
-    }
-
-    // --- Race Frame Interpolation ---
-    function sampleAtTime(t) {
-      const yrs = state.data.years || ["2026"];
-      const intro = state.intro ? INTRO_SEC : 0;
-      const raceT = Math.max(0, t - intro);
-      const span = Math.max(1, state.endIdx - state.startIdx);
-      const pos = Math.min(span, raceT / state.stepSec);
-      const idx = state.startIdx + Math.floor(pos);
-      const nextIdx = Math.min(state.endIdx, idx + 1);
-      const frac = pos - Math.floor(pos);
-
-      const yA = yrs[idx], yB = yrs[nextIdx];
-      let displayYear = yA;
-      if (/^\d{4}$/.test(String(yA)) && /^\d{4}$/.test(String(yB))) {
-        displayYear = String(Math.round(Number(yA) + (Number(yB) - Number(yA)) * frac));
+    function updateRamWarning() {
+      const warn = $("ramWarn");
+      const res = Number($("selRes").value);
+      const bps = Number($("selBitrate").value);
+      const estMB = Math.round((bps * state.totalDur) / (8 * 1024 * 1024));
+      if (state.totalDur >= 240 && (res === 1080 || estMB > 240)) {
+        warn.classList.remove("hidden");
+        warn.textContent = `Est. Size: ~${estMB} MB (${fmtTime(state.totalDur)}). 5–10 min video ke liye 720p + Light 2.5 Mbps ya Part 1/2 split use karein taaki browser smooth rahe.`;
+      } else if (state.totalDur >= 240) {
+        warn.classList.remove("hidden");
+        warn.textContent = `Long Video Ready: ${fmtTime(state.totalDur)} (~${estMB} MB at Light bitrate). Export ke waqt tab open & screen ON rakhein.`;
       } else {
-        displayYear = frac < 0.5 ? yA : yB;
+        warn.classList.add("hidden");
+      }
+    }
+
+    /* =========================================================
+       IndexedDB Persistent Flags / Logos Storage
+       ========================================================= */
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error("No IndexedDB"));
+        const req = indexedDB.open("BarRaceStudioMediaDB_v1", 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains("photos")) db.createObjectStore("photos", { keyPath: "key" });
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function savePhotoDB(key, label, blob) {
+      try { const db = await openDB(); db.transaction("photos", "readwrite").objectStore("photos").put({ key, label, blob }); } catch (_) {}
+    }
+    async function clearAllPhotosDB() {
+      try { const db = await openDB(); db.transaction("photos", "readwrite").objectStore("photos").clear(); } catch (_) {}
+    }
+
+    function blobToImage(blob) {
+      return new Promise((resolve) => {
+        const url = URL.createObjectURL(blob);
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = url;
+      });
+    }
+
+    async function restoreSavedPhotos() {
+      try {
+        const db = await openDB();
+        const req = db.transaction("photos", "readonly").objectStore("photos").getAll();
+        req.onsuccess = async () => {
+          for (const rec of (req.result || [])) {
+            const img = await blobToImage(rec.blob);
+            if (img) state.photoLib.set(rec.key, { img, label: rec.label });
+          }
+          refreshLibraryUI();
+          if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
+        };
+      } catch (_) {}
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function refreshLibraryUI() {
+      const unique = new Set();
+      state.photoLib.forEach(v => unique.add(v.label));
+      $("libPhotoCount").textContent = `${unique.size} saved icons in browser`;
+      $("libTags").innerHTML = Array.from(unique).map(l => `<span class="lib-chip">🏳️ ${escapeHtml(l)}</span>`).join("");
+    }
+
+    function getItemImg(item) {
+      if (!item) return null;
+      const raw = String(item.image || "").trim().toLowerCase();
+      const base = raw.replace(/\.[^.]+$/, "");
+      const nm = String(item.name || "").trim().toLowerCase();
+      const compact = nm.replace(/[^a-z0-9]/g, "");
+      return (
+        state.photoLib.get(raw)?.img ||
+        state.photoLib.get(base)?.img ||
+        state.photoLib.get(nm)?.img ||
+        state.photoLib.get(compact)?.img ||
+        null
+      );
+    }
+
+    /* =========================================================
+       Pre-Baked Smooth Overtaking Simulation Engine
+       ========================================================= */
+    function buildColorMap() {
+      state.categoryColors.clear();
+      let cIdx = 0;
+      (state.data.items || []).forEach(it => {
+        const cat = String(it.category || "General").trim();
+        if (!state.categoryColors.has(cat)) {
+          state.categoryColors.set(cat, BAR_PALETTE[cIdx % BAR_PALETTE.length]);
+          cIdx++;
+        }
+      });
+    }
+
+    function getBarColor(item, idx) {
+      if (item.color) return item.color;
+      if (state.colorMode === "category") {
+        const cat = String(item.category || "General").trim();
+        return state.categoryColors.get(cat) || BAR_PALETTE[idx % BAR_PALETTE.length];
+      }
+      return BAR_PALETTE[idx % BAR_PALETTE.length];
+    }
+
+    function rebuildPeriodDropdowns() {
+      const periods = state.data.periods || [];
+      const fSel = $("selFromPeriod"), tSel = $("selToPeriod");
+      fSel.innerHTML = ""; tSel.innerHTML = "";
+      periods.forEach((p, idx) => {
+        const o1 = document.createElement("option"); o1.value = idx; o1.textContent = p; fSel.appendChild(o1);
+        const o2 = document.createElement("option"); o2.value = idx; o2.textContent = p; tSel.appendChild(o2);
+      });
+      state.activeStartIdx = 0;
+      state.activeEndIdx = Math.max(0, periods.length - 1);
+      fSel.value = state.activeStartIdx;
+      tSel.value = state.activeEndIdx;
+    }
+
+    function rebuildSimulation() {
+      buildColorMap();
+      const periods = state.data.periods || [];
+      const items = state.data.items || [];
+      const sIdx = Math.max(0, Math.min(state.activeStartIdx, periods.length - 1));
+      const eIdx = Math.max(sIdx, Math.min(state.activeEndIdx, periods.length - 1));
+      state.activeStartIdx = sIdx;
+      state.activeEndIdx = eIdx;
+      state.activePeriods = periods.slice(sIdx, eIdx + 1);
+
+      const nP = state.activePeriods.length;
+      const nItems = items.length;
+      state.simFrames = [];
+
+      if (!nP || !nItems) {
+        state.totalDur = 4;
+        updateStatusBadge();
+        return;
       }
 
-      const ranked = (state.data.items || []).map(item => {
-        const vals = item.values || [];
-        const v0 = Number(vals[idx] ?? vals[vals.length - 1] ?? 0);
-        const v1 = Number(vals[nextIdx] ?? v0);
-        const val = v0 + (v1 - v0) * frac;
-        return { item, val };
-      });
-      ranked.sort((a, b) => b.val - a.val || a.item.name.localeCompare(b.item.name));
-      return { displayYear, ranked, frac, isIntro: state.intro && t < INTRO_SEC };
+      const intervals = Math.max(1, nP - 1);
+      const totalSub = nP > 1 ? intervals * SUBSTEPS : 0;
+
+      const getVal = (itemIdx, localPFloat) => {
+        const arr = items[itemIdx].values || [];
+        const p0 = Math.floor(localPFloat);
+        const p1 = Math.min(nP - 1, p0 + 1);
+        const frac = localPFloat - p0;
+        const v0 = Math.max(0, Number(arr[sIdx + p0]) || 0);
+        const v1 = Math.max(0, Number(arr[sIdx + p1]) || 0);
+        return v0 + (v1 - v0) * frac;
+      };
+
+      const smoothRanks = new Float32Array(nItems);
+      let smoothMax = 1;
+
+      for (let step = 0; step <= totalSub; step++) {
+        const pf = nP > 1 ? step / SUBSTEPS : 0;
+        const vals = new Float32Array(nItems);
+        const order = [];
+        let sum = 0;
+
+        for (let i = 0; i < nItems; i++) {
+          const v = getVal(i, pf);
+          vals[i] = v;
+          sum += v;
+          order.push({ i, v });
+        }
+        order.sort((a, b) => b.v - a.v || a.i - b.i);
+
+        const targetRank = new Float32Array(nItems);
+        order.forEach((o, r) => { targetRank[o.i] = r; });
+
+        const topVal = Math.max(0.001, order[0]?.v || 1);
+        if (step === 0) {
+          for (let i = 0; i < nItems; i++) smoothRanks[i] = targetRank[i];
+          smoothMax = topVal;
+        } else {
+          for (let i = 0; i < nItems; i++) {
+            smoothRanks[i] += (targetRank[i] - smoothRanks[i]) * 0.24;
+          }
+          smoothMax += (topVal - smoothMax) * 0.20;
+        }
+
+        state.simFrames.push({
+          pf,
+          vals,
+          ranks: Float32Array.from(smoothRanks),
+          maxVal: smoothMax,
+          totalVal: sum,
+          leaderIdx: order[0]?.i ?? 0
+        });
+      }
+
+      const intro = state.intro ? INTRO_SEC : 0;
+      const raceSpan = Math.max(1, nP - 1) * state.secPerPeriod;
+      state.totalDur = intro + raceSpan + END_HOLD;
+      updateStatusBadge();
     }
 
-    // --- Drawing Helpers ---
+    function sampleSim(raceSec) {
+      const frames = state.simFrames;
+      if (!frames.length) return null;
+      const nP = state.activePeriods.length;
+      const raceSpan = Math.max(0.1, Math.max(1, nP - 1) * state.secPerPeriod);
+      const frac = Math.max(0, Math.min(1, raceSec / raceSpan));
+      const fIdx = frac * (frames.length - 1);
+      const i0 = Math.floor(fIdx);
+      const i1 = Math.min(frames.length - 1, i0 + 1);
+      const a = fIdx - i0;
+      const f0 = frames[i0], f1 = frames[i1];
+
+      const n = f0.vals.length;
+      const vals = new Float32Array(n);
+      const ranks = new Float32Array(n);
+      for (let i = 0; i < n; i++) {
+        vals[i] = f0.vals[i] + (f1.vals[i] - f0.vals[i]) * a;
+        ranks[i] = f0.ranks[i] + (f1.ranks[i] - f0.ranks[i]) * a;
+      }
+
+      return {
+        pf: f0.pf + (f1.pf - f0.pf) * a,
+        vals,
+        ranks,
+        maxVal: f0.maxVal + (f1.maxVal - f0.maxVal) * a,
+        totalVal: f0.totalVal + (f1.totalVal - f0.totalVal) * a,
+        leaderIdx: a >= 0.5 ? f1.leaderIdx : f0.leaderIdx
+      };
+    }
+
+    function applyTargetDuration(targetSec) {
+      const nP = Math.max(2, state.activePeriods.length);
+      const intro = state.intro ? INTRO_SEC : 0;
+      const usable = Math.max(4, targetSec - intro - END_HOLD);
+      const sp = Math.max(0.4, Math.min(30, Number((usable / (nP - 1)).toFixed(2))));
+      state.secPerPeriod = sp;
+      $("inpSecPerPeriod").value = Math.min(30, sp);
+      $("valSecPerPeriod").textContent = `${sp.toFixed(1)}s`;
+      rebuildSimulation();
+      resetPlayback();
+    }
+
+    /* =========================================================
+       WebM Duration Header Patcher (Fixes 1-Second Gallery / VITA Bug)
+       ========================================================= */
+    function readVint(bytes, pos) {
+      if (pos >= bytes.length) return null;
+      const first = bytes[pos];
+      if (first === 0) return null;
+      let len = 1, mask = 0x80;
+      while (len <= 8 && (first & mask) === 0) { mask >>= 1; len++; }
+      if (pos + len > bytes.length) return null;
+      let val = first & (mask - 1);
+      for (let i = 1; i < len; i++) val = val * 256 + bytes[pos + i];
+      return { val, len };
+    }
+
+    function encodeVint(val) {
+      if (val < 126) return [0x80 | val];
+      if (val < 16382) return [0x40 | (val >> 8), val & 0xFF];
+      if (val < 2097150) return [0x20 | (val >> 16), (val >> 8) & 0xFF, val & 0xFF];
+      return [0x10 | (val >> 24), (val >> 16) & 0xFF, (val >> 8) & 0xFF, val & 0xFF];
+    }
+
+    async function patchWebmDuration(blob, durationMs) {
+      try {
+        const buf = await blob.arrayBuffer();
+        const bytes = new Uint8Array(buf);
+        if (bytes.length < 64 || bytes[0] !== 0x1A || bytes[1] !== 0x45 || bytes[2] !== 0xDF || bytes[3] !== 0xA3) return blob;
+        const ebmlSize = readVint(bytes, 4);
+        if (!ebmlSize) return blob;
+        let pos = 4 + ebmlSize.len + ebmlSize.val;
+
+        if (pos + 12 >= bytes.length || bytes[pos] !== 0x18 || bytes[pos + 1] !== 0x53 || bytes[pos + 2] !== 0x80 || bytes[pos + 3] !== 0x67) return blob;
+        const segSize = readVint(bytes, pos + 4);
+        if (!segSize) return blob;
+        const segIsUnknown = (segSize.len === 8 && bytes[pos + 4] === 0x01 && bytes[pos + 5] === 0xFF && bytes[pos + 11] === 0xFF);
+        pos = pos + 4 + segSize.len;
+
+        let infoPos = -1, infoSizeObj = null;
+        if (bytes[pos] === 0x11 && bytes[pos + 1] === 0x4D && bytes[pos + 2] === 0x9B && bytes[pos + 3] === 0x74) return blob;
+        if (bytes[pos] === 0x15 && bytes[pos + 1] === 0x49 && bytes[pos + 2] === 0xA9 && bytes[pos + 3] === 0x66) {
+          infoPos = pos; infoSizeObj = readVint(bytes, pos + 4);
+        }
+        if (infoPos < 0 || !infoSizeObj) return blob;
+
+        const infoBodyStart = infoPos + 4 + infoSizeObj.len;
+        const infoBodyEnd = infoBodyStart + infoSizeObj.val;
+        if (infoBodyEnd > bytes.length) return blob;
+
+        let timecodeScale = 1000000, durPos = -1, durDataLen = 0, p = infoBodyStart;
+        while (p < infoBodyEnd) {
+          const idByte = bytes[p];
+          let idLen = 1, m = 0x80;
+          while (idLen <= 4 && (idByte & m) === 0) { m >>= 1; idLen++; }
+          if (p + idLen >= infoBodyEnd) break;
+          const sz = readVint(bytes, p + idLen);
+          if (!sz) break;
+          const dataStart = p + idLen + sz.len;
+          if (idLen === 3 && bytes[p] === 0x2A && bytes[p + 1] === 0xD7 && bytes[p + 2] === 0xB1) {
+            let ts = 0;
+            for (let k = 0; k < sz.val; k++) ts = ts * 256 + bytes[dataStart + k];
+            if (ts > 0) timecodeScale = ts;
+          } else if (idLen === 2 && bytes[p] === 0x44 && bytes[p + 1] === 0x89) {
+            durPos = dataStart; durDataLen = sz.val;
+          }
+          p = dataStart + sz.val;
+        }
+
+        const scaledDur = (durationMs * 1000000) / timecodeScale;
+        if (durPos > 0 && (durDataLen === 4 || durDataLen === 8)) {
+          const out = new Uint8Array(bytes);
+          const dv = new DataView(out.buffer, durPos, durDataLen);
+          if (durDataLen === 8) dv.setFloat64(0, scaledDur, false);
+          else dv.setFloat32(0, scaledDur, false);
+          return new Blob([out], { type: blob.type || "video/webm" });
+        }
+
+        if (!segIsUnknown) return blob;
+        const durEl = new Uint8Array(11);
+        durEl[0] = 0x44; durEl[1] = 0x89; durEl[2] = 0x88;
+        new DataView(durEl.buffer, 3, 8).setFloat64(0, scaledDur, false);
+
+        const newInfoVint = encodeVint(infoSizeObj.val + 11);
+        const sizeDelta = 11 + (newInfoVint.length - infoSizeObj.len);
+        const out = new Uint8Array(bytes.length + sizeDelta);
+
+        let w = 0;
+        out.set(bytes.subarray(0, infoPos + 4), w); w += infoPos + 4;
+        out.set(newInfoVint, w); w += newInfoVint.length;
+        out.set(bytes.subarray(infoBodyStart, infoBodyEnd), w); w += (infoBodyEnd - infoBodyStart);
+        out.set(durEl, w); w += durEl.length;
+        out.set(bytes.subarray(infoBodyEnd), w);
+
+        return new Blob([out], { type: blob.type || "video/webm" });
+      } catch (_) {
+        return blob;
+      }
+    }
+
+    /* =========================================================
+       Audio Engine (Zero-Stall Keep-Alive + Overtake SFX + MP3)
+       ========================================================= */
+    function ensureAudio(forExport = false, forceCreate = false) {
+      if (!forceCreate && state.sfxMode === "off" && !state.bgmBuffer) return null;
+      if (!state.audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) state.audioCtx = new AC();
+      }
+      if (state.audioCtx && state.audioCtx.state === "suspended") state.audioCtx.resume();
+      if (forExport && state.audioCtx) state.audioDest = state.audioCtx.createMediaStreamDestination();
+      return state.audioCtx;
+    }
+
+    function startAudioKeepAlive() {
+      stopAudioKeepAlive();
+      if (!state.audioCtx || !state.audioDest) return;
+      try {
+        const osc = state.audioCtx.createOscillator();
+        const gain = state.audioCtx.createGain();
+        osc.type = "sine"; osc.frequency.setValueAtTime(30, state.audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.00002, state.audioCtx.currentTime);
+        osc.connect(gain); gain.connect(state.audioDest);
+        osc.start();
+        state.keepAliveOsc = osc; state.keepAliveGain = gain;
+      } catch (_) {}
+    }
+
+    function stopAudioKeepAlive() {
+      if (state.keepAliveOsc) { try { state.keepAliveOsc.stop(); state.keepAliveOsc.disconnect(); } catch (_) {} state.keepAliveOsc = null; }
+      if (state.keepAliveGain) { try { state.keepAliveGain.disconnect(); } catch (_) {} state.keepAliveGain = null; }
+    }
+
+    function stopBgm() {
+      if (state.bgmSource) { try { state.bgmSource.stop(); state.bgmSource.disconnect(); } catch (_) {} state.bgmSource = null; }
+      if (state.bgmGain) { try { state.bgmGain.disconnect(); } catch (_) {} state.bgmGain = null; }
+    }
+
+    function computeBgmGain(t) {
+      let v = state.bgmVol;
+      if (state.bgmFade && state.totalDur > 3.0) {
+        const rem = Math.max(0, state.totalDur - t);
+        if (rem < 2.5) v = state.bgmVol * (rem / 2.5);
+      }
+      return Math.max(0, v);
+    }
+
+    function updateBgmGain(t) {
+      if (!state.bgmGain || !state.audioCtx) return;
+      state.bgmGain.gain.setTargetAtTime(computeBgmGain(t), state.audioCtx.currentTime, 0.04);
+    }
+
+    function startBgm(offsetSec = 0, forExport = false) {
+      stopBgm();
+      if (!state.bgmBuffer || !state.audioCtx) return;
+      const ac = state.audioCtx;
+      const dur = state.bgmBuffer.duration || 1;
+      if (!state.bgmLoop && offsetSec >= dur) return;
+
+      const src = ac.createBufferSource();
+      src.buffer = state.bgmBuffer;
+      src.loop = state.bgmLoop;
+      const gain = ac.createGain();
+      gain.gain.setValueAtTime(computeBgmGain(offsetSec), ac.currentTime);
+
+      src.connect(gain);
+      if (!forExport) gain.connect(ac.destination);
+      else if (state.audioDest) gain.connect(state.audioDest);
+
+      src.start(0, Math.max(0, state.bgmLoop ? (offsetSec % dur) : offsetSec));
+      state.bgmSource = src; state.bgmGain = gain;
+    }
+
+    function playRaceSfx(kind) {
+      if (state.sfxMode === "off" || !state.audioCtx) return;
+      if (state.exporting && !state.exportAudio) return;
+      const ac = state.audioCtx, now = ac.currentTime;
+      const out = state.exporting && state.audioDest ? state.audioDest : ac.destination;
+      const notes = kind === "overtake" ? [392.0, 523.25, 659.25] : [360.0];
+      notes.forEach((f, i) => {
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = "sine"; o.frequency.setValueAtTime(f, now + i * 0.045);
+        g.gain.setValueAtTime(0.0001, now + i * 0.045);
+        g.gain.exponentialRampToValueAtTime(kind === "overtake" ? 0.05 : 0.025, now + i * 0.045 + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.045 + (kind === "overtake" ? 0.42 : 0.08));
+        o.connect(g); g.connect(out);
+        o.start(now + i * 0.045); o.stop(now + i * 0.045 + (kind === "overtake" ? 0.46 : 0.10));
+      });
+    }
+
+    /* =========================================================
+       Canvas Drawing Helpers (Responsive 16:9 + 9:16)
+       ========================================================= */
     function rrect(c, x, y, w, h, r) {
       const rr = Math.min(r, w / 2, h / 2);
       c.beginPath();
@@ -631,326 +1185,460 @@
       c.closePath();
     }
 
-    function drawCoverCircle(c, img, cx, cy, r) {
+    function drawWrapped(c, text, x, y, maxW, lineH, maxLines = 2, align = "left") {
+      c.textAlign = align;
+      const words = String(text || "").split(/\s+/);
+      const lines = [];
+      let cur = "";
+      for (const w of words) {
+        const test = cur ? `${cur} ${w}` : w;
+        if (c.measureText(test).width > maxW && cur) {
+          lines.push(cur); cur = w;
+          if (lines.length === maxLines - 1) break;
+        } else cur = test;
+      }
+      if (cur) lines.push(cur);
+      lines.slice(0, maxLines).forEach((ln, i) => {
+        let out = ln;
+        if (i === maxLines - 1 && c.measureText(out).width > maxW) {
+          while (out.length > 3 && c.measureText(out + "...").width > maxW) out = out.slice(0, -1);
+          out += "...";
+        }
+        c.fillText(out, x, y + i * lineH);
+      });
+    }
+
+    function formatValue(val) {
+      const dec = Number(state.data.decimals) || 0;
+      const pre = state.data.prefix || "";
+      const unit = state.data.unit || "";
+      const num = Number(val || 0).toLocaleString(undefined, {
+        minimumFractionDigits: dec,
+        maximumFractionDigits: dec
+      });
+      return `${pre}${num}${unit ? (unit.length <= 2 ? unit : " " + unit) : ""}`;
+    }
+
+    function niceTickStep(maxVal, approxCount) {
+      const raw = Math.max(0.0001, maxVal / approxCount);
+      const exp = Math.floor(Math.log10(raw));
+      const mag = Math.pow(10, exp);
+      const norm = raw / mag;
+      let nice = 1;
+      if (norm <= 1.5) nice = 1;
+      else if (norm <= 3) nice = 2;
+      else if (norm <= 7) nice = 5;
+      else nice = 10;
+      return nice * mag;
+    }
+
+    function getCurrentPeriodLabel(pf) {
+      const periods = state.activePeriods;
+      if (!periods.length) return "";
+      const i0 = Math.floor(pf);
+      const i1 = Math.min(periods.length - 1, i0 + 1);
+      const n0 = Number(periods[i0]), n1 = Number(periods[i1]);
+      if (Number.isFinite(n0) && Number.isFinite(n1) && /^\d{4}$/.test(String(periods[i0]).trim()) && /^\d{4}$/.test(String(periods[i1]).trim())) {
+        return String(Math.round(n0 + (n1 - n0) * (pf - i0)));
+      }
+      return String(periods[Math.round(pf)] || periods[i0]);
+    }
+
+    function getLatestNote(pf) {
+      const notes = state.data.notes || {};
+      const idx = Math.floor(pf);
+      for (let k = idx; k >= 0; k--) {
+        const key = state.activePeriods[k];
+        if (notes[key]) return { period: key, text: notes[key] };
+      }
+      return null;
+    }
+
+    function drawBackground(c, VW, VH, theme) {
+      const bg = c.createLinearGradient(0, 0, 0, VH);
+      bg.addColorStop(0, theme.bg1); bg.addColorStop(1, theme.bg2);
+      c.fillStyle = bg; c.fillRect(0, 0, VW, VH);
+
+      const step = 48;
+      c.fillStyle = theme.dot;
+      for (let x = 24; x < VW; x += step) {
+        for (let y = 24; y < VH; y += step) {
+          c.beginPath(); c.arc(x, y, 1.5, 0, Math.PI * 2); c.fill();
+        }
+      }
+    }
+
+    function drawLegend(c, VW, y, isV, theme) {
+      if (!state.showLegend || state.colorMode !== "category" || state.categoryColors.size <= 1) return;
+      const entries = Array.from(state.categoryColors.entries()).slice(0, 7);
       c.save();
-      c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.clip();
-      const ir = img.width / img.height;
-      let dw = r * 2, dh = r * 2;
-      if (ir > 1) dw = dh * ir; else dh = dw / ir;
-      c.drawImage(img, cx - dw / 2, cy - dh / 2, dw, dh);
+      c.font = `700 ${isV ? 20 : 16}px system-ui, sans-serif`;
+      const gap = isV ? 24 : 26;
+      const widths = entries.map(([cat]) => 18 + c.measureText(cat).width);
+      const totalW = widths.reduce((a, b) => a + b, 0) + gap * (entries.length - 1);
+      let x = Math.max(40, (VW - totalW) / 2);
+
+      entries.forEach(([cat, col], i) => {
+        if (x + widths[i] > VW - 30) return;
+        c.beginPath(); c.arc(x + 6, y - 5, 6.5, 0, Math.PI * 2);
+        c.fillStyle = col; c.fill();
+        c.fillStyle = theme.muted;
+        c.textAlign = "left"; c.textBaseline = "alphabetic";
+        c.fillText(cat, x + 18, y);
+        x += widths[i] + gap;
+      });
       c.restore();
     }
 
-    function drawIntro(c, t, theme) {
+    function drawIntro(c, VW, VH, isV, t, theme) {
       const f = Math.min(1, t / INTRO_SEC);
       const alpha = f > 0.8 ? 1 - (f - 0.8) / 0.2 : 1;
-      const yrs = state.data.years || [];
-      const yA = yrs[state.startIdx] || "", yB = yrs[state.endIdx] || "";
+      const firstP = state.activePeriods[0] || "";
+      const lastP = state.activePeriods[state.activePeriods.length - 1] || "";
+      const cw = isV ? 840 : 720, ch = isV ? 420 : 340;
+      const cx = (VW - cw) / 2, cy = (VH - ch) / 2;
 
       c.save(); c.globalAlpha = alpha;
-      c.shadowColor = theme.shadowFocus;
-      c.shadowBlur = 32;
-      c.shadowOffsetY = 12;
-      rrect(c, VW / 2 - 350, 330, 700, 330, 26);
+      c.shadowColor = theme.shadowFocus; c.shadowBlur = 32; c.shadowOffsetY = 12;
+      rrect(c, cx, cy, cw, ch, 26);
       c.fillStyle = theme.cardBg; c.fill();
       c.shadowBlur = 0; c.shadowOffsetY = 0;
 
-      // Top Clean Accent Strip
-      c.save();
-      rrect(c, VW / 2 - 350, 330, 700, 330, 26);
-      c.clip();
-      c.fillStyle = theme.accent;
-      c.fillRect(VW / 2 - 350, 330, 700, 6);
+      c.save(); rrect(c, cx, cy, cw, ch, 26); c.clip();
+      c.fillStyle = theme.accent; c.fillRect(cx, cy, cw, 7);
       c.restore();
-
-      rrect(c, VW / 2 - 350, 330, 700, 330, 26);
+      rrect(c, cx, cy, cw, ch, 26);
       c.lineWidth = 1.5; c.strokeStyle = theme.cardBorder; c.stroke();
 
-      c.textAlign = "center";
-      c.fillStyle = theme.accent;
-      c.font = "800 82px system-ui, sans-serif";
-      c.fillText(`${yA} → ${yB}`, VW / 2, 466);
+      c.textAlign = "center"; c.textBaseline = "alphabetic";
+      c.fillStyle = theme.accent; c.font = `800 ${isV ? 64 : 66}px system-ui, sans-serif`;
+      c.fillText(`${firstP}  →  ${lastP}`, VW / 2, cy + (isV ? 160 : 136));
 
-      c.fillStyle = theme.text;
-      c.font = "800 28px system-ui, sans-serif";
-      c.fillText("BAR CHART RACE", VW / 2, 534);
+      c.fillStyle = theme.text; c.font = `800 ${isV ? 34 : 28}px system-ui, sans-serif`;
+      c.fillText("BAR CHART RACE", VW / 2, cy + (isV ? 236 : 204));
 
-      c.fillStyle = theme.muted;
-      c.font = "600 21px system-ui, sans-serif";
-      c.fillText(`${state.data.items.length} Contenders • Top ${state.topN} Live Leaderboard`, VW / 2, 580);
+      c.fillStyle = theme.muted; c.font = `600 ${isV ? 25 : 21}px system-ui, sans-serif`;
+      c.fillText(`Top ${state.topN} Dynamic Leaderboard`, VW / 2, cy + (isV ? 286 : 248));
 
-      rrect(c, VW / 2 - 210, 618, 420, 8, 4);
+      const bw = isV ? 520 : 400;
+      rrect(c, VW / 2 - bw / 2, cy + ch - 54, bw, 9, 5);
       c.fillStyle = theme.trackBg; c.fill();
-      rrect(c, VW / 2 - 210, 618, 420 * f, 8, 4);
+      rrect(c, VW / 2 - bw / 2, cy + ch - 54, bw * f, 9, 5);
       c.fillStyle = theme.accent; c.fill();
       c.restore();
     }
 
-    function render(targetCtx, w, h, t, dt = 0.016, snap = false, doSfx = false) {
+    function render(targetCtx, w, h, t, doSfx = false) {
+      const { VW, VH, isV } = getVirtualDims();
       targetCtx.setTransform(w / VW, 0, 0, h / VH, 0, 0);
       const theme = THEMES[state.theme] || THEMES.editorial;
+      const intro = state.intro ? INTRO_SEC : 0;
+      const isIntro = state.intro && t < intro;
 
-      // Soft Minimalist Background
-      const bg = targetCtx.createLinearGradient(0, 0, 0, VH);
-      bg.addColorStop(0, theme.bg1); bg.addColorStop(1, theme.bg2);
-      targetCtx.fillStyle = bg; targetCtx.fillRect(0, 0, VW, VH);
+      drawBackground(targetCtx, VW, VH, theme);
 
-      // Clean Editorial Header
-      targetCtx.textAlign = "left";
-      targetCtx.textBaseline = "alphabetic";
+      // Editorial Header (Safe for Shorts UI in 9:16)
+      targetCtx.textAlign = "center"; targetCtx.textBaseline = "alphabetic";
       targetCtx.fillStyle = theme.text;
-      targetCtx.font = "800 42px system-ui, sans-serif";
-      targetCtx.fillText(state.data.title || "Bar Chart Race", 70, 66);
-
-      targetCtx.fillStyle = theme.muted;
-      targetCtx.font = "500 22px system-ui, sans-serif";
-      targetCtx.fillText(state.data.subtitle || "", 70, 102);
-
-      const sample = sampleAtTime(t);
-      if (sample.isIntro) {
-        drawIntro(targetCtx, t, theme);
-        drawProgressStrip(targetCtx, t, theme);
-        return;
+      if (isV) {
+        targetCtx.font = "800 46px system-ui, sans-serif";
+        drawWrapped(targetCtx, state.data.title || "", VW / 2, 136, VW - 88, 54, 2, "center");
+        targetCtx.fillStyle = theme.muted; targetCtx.font = "600 24px system-ui, sans-serif";
+        targetCtx.fillText(String(state.data.subtitle || "").slice(0, 50), VW / 2, 232);
+        drawLegend(targetCtx, VW, 276, true, theme);
+      } else {
+        targetCtx.font = "800 42px system-ui, sans-serif";
+        targetCtx.fillText(String(state.data.title || "").slice(0, 72), VW / 2, 56);
+        targetCtx.fillStyle = theme.muted; targetCtx.font = "500 21px system-ui, sans-serif";
+        targetCtx.fillText(String(state.data.subtitle || "").slice(0, 96), VW / 2, 90);
+        drawLegend(targetCtx, VW, 124, false, theme);
       }
 
-      // Clean Category Legend (Top Right)
-      if (state.showLegend && state.catColorMap.size > 1) {
-        let lx = VW - 70;
-        targetCtx.font = "600 17.5px system-ui, sans-serif";
-        targetCtx.textAlign = "right";
-        const entries = Array.from(state.catColorMap.entries()).slice(0, 6).reverse();
-        for (const [cat, col] of entries) {
-          const tw = targetCtx.measureText(cat).width;
-          targetCtx.fillStyle = theme.muted;
-          targetCtx.fillText(cat, lx, 64);
-          rrect(targetCtx, lx - tw - 22, 50, 15, 15, 4);
-          targetCtx.fillStyle = col; targetCtx.fill();
-          lx -= tw + 44;
-        }
-      }
+      if (isIntro) {
+        drawIntro(targetCtx, VW, VH, isV, t, theme);
+      } else if (state.simFrames.length) {
+        const raceSec = Math.max(0, t - intro);
+        const snap = sampleSim(raceSec);
+        const items = state.data.items || [];
+        const leader = items[snap.leaderIdx];
+        const periodLbl = getCurrentPeriodLabel(snap.pf);
+        const curPeriodInt = Math.floor(snap.pf);
 
-      // Smooth Axis Scale & Y Positions
-      const leaderVal = Math.max(1, sample.ranked[0]?.val || 1);
-      const targetMax = leaderVal * 1.12;
-      if (snap || state.axisMaxSmooth <= 0) state.axisMaxSmooth = targetMax;
-      else state.axisMaxSmooth += (targetMax - state.axisMaxSmooth) * (1 - Math.exp(-7 * dt));
-
-      const chartX = 330, chartY = 172, chartW = 1360, chartH = 820;
-      const axisMax = state.axisMaxSmooth;
-
-      // Soft Dashed Vertical Gridlines + Top Axis Numbers
-      const step = niceStep(axisMax);
-      targetCtx.font = "600 17px ui-monospace, monospace";
-      targetCtx.textAlign = "center";
-      for (let v = 0; v <= axisMax * 1.02; v += step) {
-        const gx = chartX + (v / axisMax) * chartW;
-        if (gx > chartX + chartW + 20) break;
-        targetCtx.strokeStyle = theme.grid;
-        targetCtx.lineWidth = v === 0 ? 1.8 : 1;
-        targetCtx.setLineDash(v === 0 ? [] : [5, 6]);
-        targetCtx.beginPath(); targetCtx.moveTo(gx, chartY - 10); targetCtx.lineTo(gx, chartY + chartH); targetCtx.stroke();
-        targetCtx.setLineDash([]);
-        targetCtx.fillStyle = theme.muted;
-        targetCtx.fillText(fmtAxis(v), gx, chartY - 20);
-      }
-
-      // Detect #1 Overtake
-      const leaderName = sample.ranked[0]?.item.name || "";
-      if (state.currentLeader && leaderName && state.currentLeader !== leaderName) {
-        state.overtakeFlash = 1.8;
-        state.overtakeName = leaderName;
-        if (doSfx) playOvertakeSfx();
-      }
-      state.currentLeader = leaderName;
-      if (state.overtakeFlash > 0 && !snap) state.overtakeFlash = Math.max(0, state.overtakeFlash - dt);
-
-      // Update Smooth Slot Positions
-      const topN = state.topN;
-      const rowH = chartH / topN;
-      const smoothRate = 1 - Math.exp(-10 * dt);
-
-      sample.ranked.forEach((entry, rankIdx) => {
-        const key = entry.item.name;
-        const targetSlot = Math.min(topN + 1.2, rankIdx);
-        if (snap || !state.yMap.has(key)) state.yMap.set(key, targetSlot);
-        else state.yMap.set(key, state.yMap.get(key) + (targetSlot - state.yMap.get(key)) * smoothRate);
-      });
-
-      // Clip Bars Area
-      targetCtx.save();
-      targetCtx.beginPath();
-      targetCtx.rect(0, chartY - 10, VW, chartH + 20);
-      targetCtx.clip();
-
-      const drawOrder = [...sample.ranked].reverse();
-      for (const entry of drawOrder) {
-        const slot = state.yMap.get(entry.item.name) ?? (topN + 1);
-        if (slot > topN + 0.35) continue;
-
-        const alpha = slot > topN - 0.85 ? Math.max(0, (topN + 0.15 - slot)) : 1;
-        if (alpha <= 0.01) continue;
-
-        const y = chartY + slot * rowH;
-        const padY = Math.max(5, rowH * 0.12);
-        const bh = rowH - padY * 2;
-        const by = y + padY;
-        const bw = Math.max(12, (entry.val / axisMax) * chartW);
-        const col = getItemColor(entry.item);
-        const isFirst = entry.item.name === leaderName;
-
-        targetCtx.save();
-        targetCtx.globalAlpha = alpha;
-
-        // Left Entity Label
-        targetCtx.textAlign = "right";
-        targetCtx.textBaseline = "middle";
-        targetCtx.fillStyle = theme.text;
-        targetCtx.font = `700 ${rowH > 72 ? 24 : 20.5}px system-ui, sans-serif`;
-        let lbl = String(entry.item.name || "");
-        if (lbl.length > 19) lbl = lbl.slice(0, 17) + "...";
-        targetCtx.fillText(lbl, chartX - 18, y + rowH / 2 + 1);
-
-        // Clean Matte Bar Body (Soft Elevation for #1, Zero Neon)
-        if (isFirst) {
-          targetCtx.shadowColor = theme.shadow;
-          targetCtx.shadowBlur = 14;
-          targetCtx.shadowOffsetY = 3;
-        }
-        rrect(targetCtx, chartX, by, bw, bh, 10);
-        targetCtx.fillStyle = col;
-        targetCtx.fill();
-        targetCtx.shadowBlur = 0; targetCtx.shadowOffsetY = 0;
-
-        // Avatar / Flag Circle near Right Tip of Bar
-        const img = getImg(entry.item);
-        const r = Math.min(bh * 0.42, 26);
-        if (bw > r * 2 + 16) {
-          const cx = chartX + bw - r - 8;
-          const cy = y + rowH / 2;
-          if (img) {
-            drawCoverCircle(targetCtx, img, cx, cy, r);
-            targetCtx.beginPath(); targetCtx.arc(cx, cy, r, 0, Math.PI * 2);
-            targetCtx.lineWidth = 2; targetCtx.strokeStyle = "#ffffff"; targetCtx.stroke();
-          } else {
-            targetCtx.beginPath(); targetCtx.arc(cx, cy, r, 0, Math.PI * 2);
-            targetCtx.fillStyle = "rgba(255,255,255,0.22)"; targetCtx.fill();
-            targetCtx.fillStyle = "#ffffff";
-            targetCtx.font = `800 ${Math.round(r * 0.82)}px system-ui, sans-serif`;
-            targetCtx.textAlign = "center";
-            targetCtx.fillText(lbl.slice(0, 2).toUpperCase(), cx, cy + 1);
+        // Trigger Leader Overtake or Period Tick SFX
+        if (doSfx) {
+          if (state.sfxMode === "overtake" && leader && leader.name !== state.lastLeaderName) {
+            if (state.lastLeaderName !== "") playRaceSfx("overtake");
+            state.lastLeaderName = leader.name;
+          } else if (state.sfxMode === "tick" && curPeriodInt !== state.lastPeriodSfx) {
+            state.lastPeriodSfx = curPeriodInt;
+            playRaceSfx("tick");
           }
         }
 
-        // Subtle Category Tag Inside Bar
-        if (bw > 240 && entry.item.category) {
-          targetCtx.textAlign = "left";
-          targetCtx.fillStyle = "rgba(255,255,255,0.88)";
-          targetCtx.font = "600 15.5px system-ui, sans-serif";
-          targetCtx.fillText(entry.item.category, chartX + 14, y + rowH / 2 + 1);
+        // Chart Area Bounds
+        const chartLeft = isV ? 56 : 265;
+        const chartRight = isV ? (VW - 175) : (VW - 200);
+        const chartW = Math.max(240, chartRight - chartLeft);
+        const chartTop = isV ? 335 : 178;
+        const chartBottom = isV ? 1365 : (state.showTicker ? 905 : 995);
+        const chartH = chartBottom - chartTop;
+
+        const maxScale = Math.max(0.001, snap.maxVal * 1.04);
+
+        // 1. Dynamic Sliding X-Axis Vertical Grid Lines
+        const tickStep = niceTickStep(maxScale, isV ? 4 : 5);
+        targetCtx.save();
+        targetCtx.strokeStyle = theme.gridLine;
+        targetCtx.lineWidth = 1.5;
+        targetCtx.fillStyle = theme.axisTxt;
+        targetCtx.font = `600 ${isV ? 18 : 15}px system-ui, sans-serif`;
+        targetCtx.textAlign = "center"; targetCtx.textBaseline = "alphabetic";
+
+        for (let gv = 0; gv <= maxScale * 1.05; gv += tickStep) {
+          const gx = chartLeft + (gv / maxScale) * chartW;
+          if (gx > chartRight + 40) break;
+          targetCtx.beginPath();
+          targetCtx.moveTo(gx, chartTop - 8);
+          targetCtx.lineTo(gx, chartBottom);
+          targetCtx.stroke();
+          targetCtx.fillText(formatValue(gv), gx, chartTop - 16);
+        }
+        targetCtx.restore();
+
+        // 2. Giant Period Watermark & Total Sum (In 16:9 bottom-right of chart)
+        if (!isV) {
+          targetCtx.save();
+          targetCtx.textAlign = "right"; targetCtx.textBaseline = "alphabetic";
+          targetCtx.fillStyle = theme.watermark;
+          targetCtx.font = "900 154px system-ui, sans-serif";
+          targetCtx.fillText(periodLbl, VW - 58, chartBottom - 46);
+
+          if (state.showTotal) {
+            targetCtx.fillStyle = theme.muted;
+            targetCtx.font = "700 24px system-ui, sans-serif";
+            targetCtx.fillText(`Total: ${formatValue(snap.totalVal)}`, VW - 62, chartBottom - 10);
+          }
+          targetCtx.restore();
         }
 
-        // Value Number Right of Bar
-        targetCtx.textAlign = "left";
-        targetCtx.fillStyle = isFirst ? col : theme.text;
-        targetCtx.font = `800 ${rowH > 72 ? 24 : 21.5}px system-ui, sans-serif`;
-        targetCtx.fillText(fmtNum(entry.val), chartX + bw + 14, y + rowH / 2 + 1);
+        // 3. Draw Racing Bars (Smooth Overtake Vertical Positions)
+        const nVis = Math.min(state.topN, items.length);
+        const rowPitch = chartH / Math.max(1, nVis);
+        const barH = Math.max(24, Math.min(isV ? 74 : 58, rowPitch * 0.72));
 
+        targetCtx.save();
+        targetCtx.beginPath();
+        targetCtx.rect(0, chartTop - 4, VW, chartH + 24);
+        targetCtx.clip();
+
+        items.forEach((item, i) => {
+          const rPos = snap.ranks[i];
+          if (rPos > nVis + 0.65) return; // off-screen below Top N
+          const val = snap.vals[i];
+          const alpha = rPos > (nVis - 0.6) ? Math.max(0, 1 - (rPos - (nVis - 0.6)) / 1.1) : 1;
+          if (alpha <= 0.01) return;
+
+          const by = chartTop + rPos * rowPitch + (rowPitch - barH) / 2;
+          const bw = Math.max(8, (val / maxScale) * chartW);
+          const col = getBarColor(item, i);
+          const img = getItemImg(item);
+          const isLeader = i === snap.leaderIdx;
+
+          targetCtx.save();
+          targetCtx.globalAlpha = alpha;
+
+          // Bar Body
+          if (isLeader) {
+            targetCtx.shadowColor = theme.shadowFocus;
+            targetCtx.shadowBlur = 16; targetCtx.shadowOffsetY = 4;
+          }
+          rrect(targetCtx, chartLeft, by, bw, barH, Math.min(12, barH * 0.22));
+          targetCtx.fillStyle = col;
+          targetCtx.fill();
+          targetCtx.shadowBlur = 0; targetCtx.shadowOffsetY = 0;
+
+          // Soft glossy highlight along top edge of bar
+          targetCtx.fillStyle = "rgba(255,255,255,0.16)";
+          targetCtx.fillRect(chartLeft, by, bw, Math.max(3, barH * 0.22));
+
+          // Item Name Label (Left of bar in 16:9; inside bar or above in 9:16)
+          if (!isV) {
+            targetCtx.textAlign = "right"; targetCtx.textBaseline = "middle";
+            targetCtx.fillStyle = isLeader ? theme.text : theme.muted;
+            targetCtx.font = `${isLeader ? "800" : "700"} ${Math.min(22, Math.max(15, barH * 0.42))}px system-ui, sans-serif`;
+            targetCtx.fillText(String(item.name || "").slice(0, 20), chartLeft - 14, by + barH / 2 + 1);
+          } else {
+            // In 9:16 Vertical Shorts, draw Rank + Name cleanly inside/over the bar
+            const fontSz = Math.min(24, Math.max(17, barH * 0.36));
+            targetCtx.font = `800 ${fontSz}px system-ui, sans-serif`;
+            const lbl = `${Math.round(rPos) + 1}. ${String(item.name || "").slice(0, 18)}`;
+            const tw = targetCtx.measureText(lbl).width;
+            const iconOffset = img ? (barH * 0.85) : 14;
+            targetCtx.textAlign = "left"; targetCtx.textBaseline = "middle";
+            if (bw > tw + iconOffset + 24) {
+              targetCtx.fillStyle = "#ffffff";
+              targetCtx.fillText(lbl, chartLeft + 14, by + barH / 2 + 1);
+            } else {
+              // Short bar: draw crisp name right above/beside
+              targetCtx.fillStyle = theme.text;
+              targetCtx.fillText(lbl, chartLeft + bw + 12, by + barH * 0.32);
+            }
+          }
+
+          // Optional Flag / Logo Circle Near Right Tip Inside Bar
+          if (img && bw > barH * 1.15) {
+            const ir = barH * 0.38;
+            const ix = chartLeft + bw - ir - 8;
+            const iy = by + barH / 2;
+            targetCtx.save();
+            targetCtx.beginPath(); targetCtx.arc(ix, iy, ir, 0, Math.PI * 2);
+            targetCtx.fillStyle = "#ffffff"; targetCtx.fill();
+            targetCtx.beginPath(); targetCtx.arc(ix, iy, ir - 1.5, 0, Math.PI * 2); targetCtx.clip();
+            const ratio = img.width / img.height;
+            let dw = ir * 2, dh = ir * 2;
+            if (ratio > 1) dw = dh * ratio; else dh = dw / ratio;
+            targetCtx.drawImage(img, ix - dw / 2, iy - dh / 2, dw, dh);
+            targetCtx.restore();
+          }
+
+          // Animated Numeric Value on Right Edge of Bar
+          targetCtx.textAlign = "left"; targetCtx.textBaseline = "middle";
+          targetCtx.fillStyle = isLeader ? theme.text : theme.muted;
+          targetCtx.font = `800 ${isV ? Math.min(24, Math.max(18, barH * 0.36)) : Math.min(21, Math.max(15, barH * 0.40))}px system-ui, sans-serif`;
+          const valY = (isV && bw <= 210) ? (by + barH * 0.74) : (by + barH / 2 + 1);
+          targetCtx.fillText(formatValue(val), chartLeft + bw + 12, valY);
+
+          targetCtx.restore();
+        });
         targetCtx.restore();
+
+        // 4. Bottom Year + Leader + Milestone Card
+        const noteObj = getLatestNote(snap.pf);
+        if (isV) {
+          // 9:16 Vertical Shorts Bottom Info Card (Safe above Shorts buttons)
+          const cw = 968, ch = 265, cx = (VW - cw) / 2, cy = 1405;
+          targetCtx.save();
+          targetCtx.shadowColor = theme.shadow; targetCtx.shadowBlur = 22; targetCtx.shadowOffsetY = 6;
+          rrect(targetCtx, cx, cy, cw, ch, 24);
+          targetCtx.fillStyle = theme.cardBg; targetCtx.fill();
+          targetCtx.shadowBlur = 0; targetCtx.shadowOffsetY = 0;
+          targetCtx.lineWidth = 1.5; targetCtx.strokeStyle = theme.cardBorder; targetCtx.stroke();
+
+          targetCtx.save(); rrect(targetCtx, cx, cy, cw, ch, 24); targetCtx.clip();
+          targetCtx.fillStyle = leader ? getBarColor(leader, snap.leaderIdx) : theme.accent;
+          targetCtx.fillRect(cx, cy, cw, 7);
+          targetCtx.restore();
+
+          // Giant Year on Left + Leader & Total on Right
+          targetCtx.textAlign = "left"; targetCtx.textBaseline = "alphabetic";
+          targetCtx.fillStyle = theme.accent; targetCtx.font = "900 84px system-ui, sans-serif";
+          targetCtx.fillText(periodLbl, cx + 30, cy + 102);
+
+          targetCtx.textAlign = "right";
+          targetCtx.fillStyle = theme.text; targetCtx.font = "800 30px system-ui, sans-serif";
+          targetCtx.fillText(`#1 ${leader ? leader.name : ""}`.slice(0, 26), cx + cw - 30, cy + 62);
+          targetCtx.fillStyle = theme.muted; targetCtx.font = "700 22px system-ui, sans-serif";
+          if (state.showTotal) {
+            targetCtx.fillText(`Combined Total: ${formatValue(snap.totalVal)}`, cx + cw - 30, cy + 100);
+          }
+
+          // Milestone Note Box
+          if (state.showTicker) {
+            rrect(targetCtx, cx + 26, cy + 128, cw - 52, 110, 16);
+            targetCtx.fillStyle = theme.chipBg; targetCtx.fill();
+            targetCtx.fillStyle = theme.text; targetCtx.font = "500 24px system-ui, sans-serif";
+            const msg = noteObj ? `${noteObj.period}: ${noteObj.text}` : `${leader ? leader.name : ""} leads at ${formatValue(snap.vals[snap.leaderIdx] || 0)}.`;
+            drawWrapped(targetCtx, msg, cx + 46, cy + 168, cw - 92, 34, 2, "left");
+          }
+          targetCtx.restore();
+        } else if (state.showTicker) {
+          // 16:9 Landscape Milestone Ticker Bar
+          const bw = 1520, bh = 84, bx = (VW - bw) / 2, by = 946;
+          const lCol = leader ? getBarColor(leader, snap.leaderIdx) : theme.accent;
+          targetCtx.save();
+          targetCtx.shadowColor = theme.shadow; targetCtx.shadowBlur = 16; targetCtx.shadowOffsetY = 4;
+          rrect(targetCtx, bx, by, bw, bh, 18);
+          targetCtx.fillStyle = theme.cardBg; targetCtx.fill();
+          targetCtx.shadowBlur = 0; targetCtx.shadowOffsetY = 0;
+          targetCtx.lineWidth = 1.5; targetCtx.strokeStyle = theme.cardBorder; targetCtx.stroke();
+
+          targetCtx.save(); rrect(targetCtx, bx, by, bw, bh, 18); targetCtx.clip();
+          targetCtx.fillStyle = lCol; targetCtx.fillRect(bx, by, 7, bh);
+          targetCtx.restore();
+
+          // #1 Leader Pill
+          const lPill = `#1 ${leader ? leader.name : ""}`.slice(0, 22);
+          targetCtx.font = "800 20px system-ui, sans-serif";
+          const lpw = Math.max(190, targetCtx.measureText(lPill).width + 32);
+          rrect(targetCtx, bx + 20, by + 16, lpw, 52, 12);
+          targetCtx.fillStyle = lCol; targetCtx.fill();
+          targetCtx.fillStyle = "#ffffff"; targetCtx.textAlign = "center"; targetCtx.textBaseline = "middle";
+          targetCtx.fillText(lPill, bx + 20 + lpw / 2, by + 43);
+
+          // Milestone Text
+          targetCtx.textAlign = "left"; targetCtx.textBaseline = "middle";
+          targetCtx.fillStyle = theme.text; targetCtx.font = "600 21px system-ui, sans-serif";
+          const msg = noteObj ? `${noteObj.period} — ${noteObj.text}` : `Current Leader: ${leader ? leader.name : ""} (${formatValue(snap.vals[snap.leaderIdx] || 0)})`;
+          targetCtx.fillText(msg.slice(0, 92), bx + 38 + lpw, by + 43);
+          targetCtx.restore();
+        }
       }
-      targetCtx.restore();
 
-      // Clean Soft Watermark Year Counter (Bottom Right)
-      targetCtx.save();
-      targetCtx.textAlign = "right";
-      targetCtx.textBaseline = "alphabetic";
-      targetCtx.fillStyle = theme.yearCol;
-      targetCtx.font = "800 164px system-ui, sans-serif";
-      targetCtx.fillText(sample.displayYear, VW - 72, VH - 108);
-
-      // Total of Top-N Below Year
-      if (state.showTotal) {
-        const topSum = sample.ranked.slice(0, topN).reduce((acc, e) => acc + e.val, 0);
-        targetCtx.fillStyle = theme.muted;
-        targetCtx.font = "600 26px system-ui, sans-serif";
-        targetCtx.fillText(`Top ${topN} Total: ${fmtNum(topSum)}`, VW - 74, VH - 64);
-      }
-
-      // Clean Minimalist Overtake Pill
-      if (state.overtakeFlash > 0) {
-        const a = Math.min(1, state.overtakeFlash * 1.4);
-        targetCtx.globalAlpha = a;
-        const msg = `NEW #1 LEADER: ${state.overtakeName.toUpperCase()}`;
-        targetCtx.font = "800 20px system-ui, sans-serif";
-        const mw = targetCtx.measureText(msg).width + 44;
-        targetCtx.shadowColor = theme.shadow;
-        targetCtx.shadowBlur = 14;
-        targetCtx.shadowOffsetY = 4;
-        rrect(targetCtx, VW - 72 - mw, VH - 305, mw, 46, 12);
-        targetCtx.fillStyle = theme.alertBg; targetCtx.fill();
-        targetCtx.shadowBlur = 0; targetCtx.shadowOffsetY = 0;
-        targetCtx.fillStyle = theme.alertText;
-        targetCtx.textAlign = "center"; targetCtx.textBaseline = "middle";
-        targetCtx.fillText(msg, VW - 72 - mw / 2, VH - 281);
-      }
-      targetCtx.restore();
-
-      // Source Credit
+      // Source & Progress Bar
       if (state.data.source) {
-        targetCtx.textAlign = "left";
         targetCtx.textBaseline = "alphabetic";
-        targetCtx.fillStyle = theme.muted;
-        targetCtx.font = "500 17px system-ui, sans-serif";
-        targetCtx.fillText(state.data.source, 70, VH - 26);
+        targetCtx.fillStyle = theme.muted; targetCtx.font = `500 ${isV ? 20 : 16.5}px system-ui, sans-serif`;
+        if (isV) { targetCtx.textAlign = "center"; targetCtx.fillText(state.data.source, VW / 2, 1720); }
+        else { targetCtx.textAlign = "right"; targetCtx.fillText(state.data.source, VW - 26, VH - 14); }
       }
-
-      drawProgressStrip(targetCtx, t, theme);
-    }
-
-    function drawProgressStrip(c, t, theme) {
       const p = Math.min(1, Math.max(0, t / (state.totalDur || 1)));
-      c.fillStyle = theme.trackBg;
-      c.fillRect(0, VH - 6, VW, 6);
-      c.fillStyle = theme.accent;
-      c.fillRect(0, VH - 6, VW * p, 6);
+      targetCtx.fillStyle = theme.trackBg; targetCtx.fillRect(0, VH - 8, VW, 8);
+      targetCtx.fillStyle = theme.accent; targetCtx.fillRect(0, VH - 8, VW * p, 8);
     }
 
-    // --- Playback ---
+    /* =========================================================
+       Playback & Mobile/Long-Video Safe Export
+       ========================================================= */
     function updateBar() {
       $("slider").value = Math.round((state.elapsed / (state.totalDur || 1)) * 1000);
       $("timeLabel").textContent = `${fmtTime(state.elapsed)} / ${fmtTime(state.totalDur)}`;
     }
 
     function resetPlayback() {
-      state.playing = false;
-      state.elapsed = 0;
-      state.yMap.clear();
-      state.axisMaxSmooth = 0;
-      state.currentLeader = null;
-      state.overtakeFlash = 0;
+      state.playing = false; stopBgm();
+      state.elapsed = 0; state.lastLeaderName = ""; state.lastPeriodSfx = -1;
       $("btnPlay").textContent = "▶ Play Race";
       updateBar();
-      render(ctx, canvas.width, canvas.height, 0, 0.016, true, false);
+      render(ctx, canvas.width, canvas.height, 0, false);
     }
 
     function loop(now) {
       if (!state.playing) return;
       const dt = Math.min(0.05, Math.max(0.001, (now - state.lastWall) / 1000));
-      state.lastWall = now;
-      state.elapsed += dt;
+      state.lastWall = now; state.elapsed += dt;
       if (state.elapsed >= state.totalDur) {
-        state.elapsed = state.totalDur;
-        render(ctx, canvas.width, canvas.height, state.elapsed, dt, false, false);
-        updateBar();
-        state.playing = false;
-        $("btnPlay").textContent = "▶ Play Race";
+        state.elapsed = state.totalDur; stopBgm();
+        render(ctx, canvas.width, canvas.height, state.elapsed, false);
+        updateBar(); state.playing = false; $("btnPlay").textContent = "▶ Play Race";
         return;
       }
-      render(ctx, canvas.width, canvas.height, state.elapsed, dt, false, true);
+      updateBgmGain(state.elapsed);
+      render(ctx, canvas.width, canvas.height, state.elapsed, true);
       updateBar();
       requestAnimationFrame(loop);
     }
 
-    // --- Direct Video & PNG Export ---
+    function pickMimeType(formatPref, withAudio) {
+      const mp4List = withAudio
+        ? ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4;codecs=avc1.4d4028,mp4a.40.2", "video/mp4"]
+        : ["video/mp4;codecs=avc1.42E01E", "video/mp4"];
+      const webmList = withAudio
+        ? ["video/webm;codecs=vp8,opus", "video/webm;codecs=vp9,opus", "video/webm"]
+        : ["video/webm;codecs=vp8", "video/webm;codecs=vp9", "video/webm"];
+      const candidates = formatPref === "webm" ? [...webmList, ...mp4List] : [...mp4List, ...webmList];
+      return candidates.find(m => { try { return MediaRecorder.isTypeSupported(m); } catch (_) { return false; } }) || "";
+    }
+
     function downloadBlob(blob, name) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -960,100 +1648,180 @@
     }
 
     async function exportVideo() {
-      if (state.exporting || !state.data.items.length) return;
-      state.playing = false; state.exporting = true; state.cancel = false;
-      state.yMap.clear(); state.axisMaxSmooth = 0; state.currentLeader = null; state.overtakeFlash = 0;
+      if (state.exporting || !state.simFrames.length) return;
+      state.playing = false; stopBgm();
+      state.exporting = true; state.cancel = false;
+      state.lastLeaderName = ""; state.lastPeriodSfx = -1;
+
+      $("downloadReadyBox").classList.add("hidden");
+      if (state.lastExportUrl) { URL.revokeObjectURL(state.lastExportUrl); state.lastExportUrl = null; }
 
       const res = Number($("selRes").value), fps = Number($("selFps").value);
-      const outW = res === 1080 ? 1920 : 1280, outH = res === 1080 ? 1080 : 720;
+      const bitrate = Number($("selBitrate").value) || 2_500_000;
+      const formatPref = $("selFormat").value;
+      const isV = state.aspect === "9:16";
+      const outW = isV ? (res === 1080 ? 1080 : 720) : (res === 1080 ? 1920 : 1280);
+      const outH = isV ? (res === 1080 ? 1920 : 1280) : (res === 1080 ? 1080 : 720);
       canvas.width = outW; canvas.height = outH;
+      render(ctx, outW, outH, 0, false);
 
       $("progBox").classList.remove("hidden");
       $("progFill").style.width = "0%";
-      $("progTxt").textContent = `Recording Race ${outW}×${outH} @ ${fps}fps... Tab khula rakhein.`;
+      $("progTxt").textContent = `Recording ${state.aspect} (${outW}×${outH}) @ ${fps}fps... Tab open & screen ON rakhein.`;
       $("btnExportVid").disabled = true; $("btnStop").disabled = false;
 
-      ensureAudio(true);
+      const wantAudio = state.exportAudio && (state.sfxMode !== "off" || Boolean(state.bgmBuffer));
+      let audioAttached = false;
+      if (wantAudio) {
+        const ac = ensureAudio(true, true);
+        if (ac && state.audioDest) { startAudioKeepAlive(); audioAttached = true; }
+      }
+
       const vStream = canvas.captureStream(fps);
       const tracks = [...vStream.getVideoTracks()];
-      if (state.sfx && state.audioDest) tracks.push(...state.audioDest.stream.getAudioTracks());
+      if (audioAttached && state.audioDest) tracks.push(...state.audioDest.stream.getAudioTracks());
       const stream = new MediaStream(tracks);
 
-      const mimes = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm"];
-      const mimeType = mimes.find(m => MediaRecorder.isTypeSupported(m)) || "";
+      const mimeType = pickMimeType(formatPref, audioAttached);
       const chunks = [];
-      const rec = new MediaRecorder(stream, {
-        mimeType: mimeType || undefined,
-        videoBitsPerSecond: res === 1080 ? 8_000_000 : 4_500_000
-      });
-      rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+      let rec;
+      try {
+        rec = new MediaRecorder(stream, {
+          mimeType: mimeType || undefined,
+          videoBitsPerSecond: bitrate
+        });
+      } catch (_) { rec = new MediaRecorder(stream); }
+
+      rec.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
       const done = new Promise(r => rec.onstop = r);
 
-      rec.start(250);
+      if (audioAttached && state.bgmBuffer) startBgm(0, true);
+      rec.start(); // Single clean header (fixes 1-second Gallery/VITA bug)
       const t0 = performance.now();
-      let prev = t0;
+      let recordedMs = 0;
 
       await new Promise(resolve => {
         function step(now) {
-          if (state.cancel) return resolve();
-          const dt = Math.min(0.05, Math.max(0.001, (now - prev) / 1000));
-          prev = now;
+          if (state.cancel) { recordedMs = Math.max(500, now - t0); return resolve(); }
           const t = (now - t0) / 1000;
-          const pct = Math.min(100, Math.round((t / state.totalDur) * 100));
+          const ct = Math.min(t, state.totalDur);
+          const pct = Math.min(100, Math.round((ct / state.totalDur) * 100));
           $("progFill").style.width = pct + "%";
-          $("progTxt").textContent = `Exporting Race: ${pct}% (${fmtTime(t)} / ${fmtTime(state.totalDur)})`;
-          render(ctx, outW, outH, Math.min(t, state.totalDur), dt, false, true);
-          state.elapsed = Math.min(t, state.totalDur);
+          $("progTxt").textContent = `Exporting Race ${state.aspect}: ${pct}% (${fmtTime(ct)} / ${fmtTime(state.totalDur)})`;
+          if (audioAttached) updateBgmGain(ct);
+          render(ctx, outW, outH, ct, true);
+          state.elapsed = ct;
           updateBar();
-          if (t >= state.totalDur) return resolve();
+          if (t >= state.totalDur) { recordedMs = Math.round(state.totalDur * 1000); return resolve(); }
           requestAnimationFrame(step);
         }
         requestAnimationFrame(step);
       });
 
+      stopBgm(); stopAudioKeepAlive();
       if (rec.state !== "inactive") rec.stop();
       await done;
 
       if (!state.cancel && chunks.length) {
-        const ext = mimeType.includes("mp4") ? "mp4" : "webm";
-        const blob = new Blob(chunks, { type: mimeType || "video/webm" });
-        const yrs = state.data.years || [];
-        const yA = yrs[state.startIdx] || "start", yB = yrs[state.endIdx] || "end";
-        downloadBlob(blob, `bar_race_${yA}_to_${yB}_${res}p.${ext}`);
-        $("progTxt").textContent = `Saved! bar_race_${yA}_to_${yB}_${res}p.${ext} (${(blob.size / 1048576).toFixed(1)} MB)`;
+        const finalMime = rec.mimeType || mimeType || "video/webm";
+        const isMp4 = finalMime.includes("mp4");
+        const ext = isMp4 ? "mp4" : "webm";
+        let blob = new Blob(chunks, { type: finalMime });
+
+        if (!isMp4) {
+          $("progTxt").textContent = "Finalizing WebM duration metadata...";
+          blob = await patchWebmDuration(blob, recordedMs || Math.round(state.totalDur * 1000));
+        }
+
+        const pA = state.activePeriods[0] || "start";
+        const pB = state.activePeriods[state.activePeriods.length - 1] || "end";
+        const ratioTag = isV ? "9x16_shorts" : "16x9";
+        const fileName = `bar_race_${ratioTag}_${pA}_to_${pB}_${res}p.${ext}`;
+        const url = URL.createObjectURL(blob);
+        state.lastExportUrl = url;
+
+        $("readyInfo").textContent = `✅ Ready: ${fileName} (${(blob.size / 1048576).toFixed(1)} MB • ${fmtTime(state.totalDur)})`;
+        $("exportPreviewVid").src = url;
+        $("btnManualDownload").href = url;
+        $("btnManualDownload").download = fileName;
+        $("downloadReadyBox").classList.remove("hidden");
+        $("progTxt").textContent = `Complete! File ready below (${fileName}).`;
+
+        try {
+          const a = document.createElement("a");
+          a.href = url; a.download = fileName;
+          document.body.appendChild(a); a.click(); a.remove();
+        } catch (_) {}
       } else {
         $("progTxt").textContent = "Export cancelled.";
       }
 
-      canvas.width = 1280; canvas.height = 720;
+      applyPreviewCanvasSize();
       state.exporting = false;
       $("btnExportVid").disabled = false; $("btnStop").disabled = true;
-      render(ctx, canvas.width, canvas.height, state.elapsed, 0.016, true, false);
+      render(ctx, canvas.width, canvas.height, state.elapsed, false);
     }
 
     function saveSnapshot() {
+      const { VW, VH } = getVirtualDims();
       const off = document.createElement("canvas");
-      off.width = 1920; off.height = 1080;
-      render(off.getContext("2d"), 1920, 1080, state.elapsed, 0.016, true, false);
-      off.toBlob(blob => downloadBlob(blob, `race_frame_${Math.round(state.elapsed)}s.png`), "image/png");
+      off.width = VW; off.height = VH;
+      render(off.getContext("2d"), VW, VH, state.elapsed, false);
+      const tag = state.aspect === "9:16" ? "9x16" : "16x9";
+      off.toBlob(blob => downloadBlob(blob, `bar_race_${tag}_${Math.round(state.elapsed)}s.png`), "image/png");
     }
 
-    // --- Event Listeners ---
+    /* =========================================================
+       UI Sync & Event Bindings
+       ========================================================= */
+    function syncUI() {
+      $("inpTitle").value = state.data.title || "";
+      $("inpSubtitle").value = state.data.subtitle || "";
+      $("inpPrefix").value = state.data.prefix || "";
+      $("inpUnit").value = state.data.unit || "";
+      $("selDec").value = String(state.data.decimals || 0);
+      $("inpSource").value = state.data.source || "";
+      if (THEMES[state.data.theme]) { state.theme = state.data.theme; $("selTheme").value = state.theme; }
+      $("txtJson").value = JSON.stringify(state.data, null, 2);
+      rebuildPeriodDropdowns();
+      rebuildSimulation();
+      resetPlayback();
+    }
+
     document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => {
       document.querySelectorAll(".tab-btn").forEach(x => x.classList.remove("active"));
       document.querySelectorAll(".panel").forEach(x => x.classList.remove("active"));
       b.classList.add("active"); $("tab-" + b.dataset.tab).classList.add("active");
     }));
 
+    $("btnRatio16").addEventListener("click", () => setAspectRatio("16:9"));
+    $("btnRatio9").addEventListener("click", () => setAspectRatio("9:16"));
+    $("selAspectDesign").addEventListener("change", e => setAspectRatio(e.target.value));
+    $("selAspectExport").addEventListener("change", e => setAspectRatio(e.target.value));
+
+    document.querySelectorAll(".dur-btn").forEach(b => b.addEventListener("click", () => {
+      const sec = Number(b.dataset.sec);
+      if (sec <= 60) {
+        // Fast Shorts/1-Min default: auto-untick 3s intro for punchy start if 45s
+        if (sec === 45) { state.intro = false; $("chkIntro").checked = false; }
+      }
+      applyTargetDuration(sec);
+    }));
+
+    $("inpSecPerPeriod").addEventListener("input", e => {
+      state.secPerPeriod = Number(e.target.value);
+      $("valSecPerPeriod").textContent = `${state.secPerPeriod.toFixed(1)}s`;
+      rebuildSimulation(); updateBar();
+    });
+
     $("btnPlay").addEventListener("click", () => {
       if (state.exporting) return;
-      if (state.playing) { state.playing = false; $("btnPlay").textContent = "▶ Play Race"; }
+      if (state.playing) { state.playing = false; stopBgm(); $("btnPlay").textContent = "▶ Play Race"; }
       else {
         ensureAudio(false);
-        if (state.elapsed >= state.totalDur - 0.05) {
-          state.elapsed = 0; state.yMap.clear(); state.axisMaxSmooth = 0; state.currentLeader = null;
-        }
+        if (state.elapsed >= state.totalDur - 0.05) { state.elapsed = 0; state.lastLeaderName = ""; state.lastPeriodSfx = -1; }
         state.playing = true; state.lastWall = performance.now();
+        startBgm(state.elapsed, false);
         $("btnPlay").textContent = "⏸ Pause";
         requestAnimationFrame(loop);
       }
@@ -1062,113 +1830,188 @@
     $("slider").addEventListener("input", e => {
       if (state.exporting) return;
       state.elapsed = (Number(e.target.value) / 1000) * state.totalDur;
-      state.overtakeFlash = 0;
       updateBar();
-      render(ctx, canvas.width, canvas.height, state.elapsed, 0.016, true, false);
+      render(ctx, canvas.width, canvas.height, state.elapsed, false);
+    });
+    $("slider").addEventListener("change", () => {
+      if (!state.exporting && state.playing && state.bgmBuffer) startBgm(state.elapsed, false);
     });
 
-    const liveRedraw = () => {
+    const redraw = () => {
       state.data.title = $("inpTitle").value;
       state.data.subtitle = $("inpSubtitle").value;
-      state.data.source = $("inpSource").value;
       state.data.prefix = $("inpPrefix").value;
       state.data.unit = $("inpUnit").value;
-      state.theme = $("selTheme").value;
-      state.data.theme = state.theme;
-      state.topN = Number($("selTopN").value);
+      state.data.decimals = Number($("selDec").value) || 0;
+      state.data.source = $("inpSource").value;
+      state.theme = $("selTheme").value; state.data.theme = state.theme;
+      state.topN = Number($("selTopN").value) || 10;
+      state.colorMode = $("selColorMode").value;
+      state.sfxMode = $("selSfxMode").value;
       $("txtJson").value = JSON.stringify(state.data, null, 2);
-      if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, 0.016, true, false);
+      if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
     };
-    ["inpTitle", "inpSubtitle", "inpSource", "inpPrefix", "inpUnit", "selTheme", "selTopN"].forEach(id => {
-      $(id).addEventListener("input", liveRedraw); $(id).addEventListener("change", liveRedraw);
+    ["inpTitle","inpSubtitle","inpPrefix","inpUnit","selDec","inpSource","selTheme","selTopN","selColorMode","selSfxMode"].forEach(id => {
+      $(id).addEventListener("input", redraw); $(id).addEventListener("change", redraw);
     });
 
-    $("inpStepSec").addEventListener("input", e => {
-      state.stepSec = Number(e.target.value);
-      $("valStepSec").textContent = state.stepSec.toFixed(1) + " sec";
-      recalcDuration(); updateBar();
-    });
-    $("chkLegend").addEventListener("change", e => { state.showLegend = e.target.checked; if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, 0.016, true, false); });
-    $("chkTotal").addEventListener("change", e => { state.showTotal = e.target.checked; if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, 0.016, true, false); });
-    $("chkIntro").addEventListener("change", e => { state.intro = e.target.checked; recalcDuration(); resetPlayback(); });
-    $("chkSfx").addEventListener("change", e => { state.sfx = e.target.checked; });
+    $("chkLegend").addEventListener("change", e => { state.showLegend = e.target.checked; if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false); });
+    $("chkTotal").addEventListener("change", e => { state.showTotal = e.target.checked; if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false); });
+    $("chkTicker").addEventListener("change", e => { state.showTicker = e.target.checked; if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false); });
+    $("chkIntro").addEventListener("change", e => { state.intro = e.target.checked; rebuildSimulation(); resetPlayback(); });
+    $("chkExportAudio").addEventListener("change", e => { state.exportAudio = e.target.checked; });
+    $("selRes").addEventListener("change", updateRamWarning);
+    $("selBitrate").addEventListener("change", updateRamWarning);
 
-    $("btnPreset").addEventListener("click", () => {
-      state.data = $("selPreset").value === "tech" ? buildTechPreset() : buildPopulationPreset();
-      syncUI();
-    });
+    // Period Range & Multi-Part Split Controls
+    const onRangeChange = () => {
+      const a = Number($("selFromPeriod").value) || 0;
+      const b = Number($("selToPeriod").value) || 0;
+      state.activeStartIdx = Math.min(a, b);
+      state.activeEndIdx = Math.max(a, b);
+      $("selFromPeriod").value = state.activeStartIdx;
+      $("selToPeriod").value = state.activeEndIdx;
+      rebuildSimulation();
+      resetPlayback();
+    };
+    $("selFromPeriod").addEventListener("change", onRangeChange);
+    $("selToPeriod").addEventListener("change", onRangeChange);
 
-    $("inpImages").addEventListener("change", async e => {
+    document.querySelectorAll(".part-btn").forEach(b => b.addEventListener("click", () => {
+      const n = (state.data.periods || []).length;
+      if (n < 2) return;
+      const mid = Math.floor((n - 1) / 2);
+      const m = b.dataset.mode;
+      if (m === "all") { state.activeStartIdx = 0; state.activeEndIdx = n - 1; }
+      else if (m === "p1") { state.activeStartIdx = 0; state.activeEndIdx = mid; }
+      else if (m === "p2") { state.activeStartIdx = mid; state.activeEndIdx = n - 1; }
+      else if (m === "last10") { state.activeStartIdx = Math.max(0, n - 10); state.activeEndIdx = n - 1; }
+      $("selFromPeriod").value = state.activeStartIdx;
+      $("selToPeriod").value = state.activeEndIdx;
+      rebuildSimulation();
+      resetPlayback();
+    }));
+
+    // Bulk Flags / Logos Upload (IndexedDB)
+    $("inpBulkPhotos").addEventListener("change", async e => {
       for (const f of Array.from(e.target.files || [])) {
-        const img = await new Promise(res => {
-          const el = new Image(); el.onload = () => res(el); el.onerror = () => res(null);
-          el.src = URL.createObjectURL(f);
-        });
+        const img = await blobToImage(f);
         if (img) {
           const low = f.name.toLowerCase();
-          state.localImgs.set(low, img);
-          state.localImgs.set(low.replace(/\.[^.]+$/, ""), img);
+          const base = low.replace(/\.[^.]+$/, "");
+          const compact = base.replace(/[^a-z0-9]/g, "");
+          const entry = { img, label: f.name };
+          state.photoLib.set(low, entry);
+          state.photoLib.set(base, entry);
+          state.photoLib.set(compact, entry);
+          await savePhotoDB(low, f.name, f);
+          await savePhotoDB(base, f.name, f);
         }
       }
-      $("imgStatus").textContent = `${state.localImgs.size / 2} logos ready`;
-      if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, 0.016, true, false);
+      refreshLibraryUI();
+      if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
     });
-    $("btnClearImg").addEventListener("click", () => {
-      state.localImgs.clear(); $("inpImages").value = ""; $("imgStatus").textContent = "0 logos loaded";
-      if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, 0.016, true, false);
+
+    $("btnClearPhotos").addEventListener("click", async () => {
+      state.photoLib.clear(); $("inpBulkPhotos").value = "";
+      await clearAllPhotosDB(); refreshLibraryUI();
+      if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
+    });
+
+    // MP3 Background Music
+    $("inpBgm").addEventListener("change", async e => {
+      const f = e.target.files?.[0]; if (!f) return;
+      stopBgm(); $("bgmStatus").textContent = "Decoding audio...";
+      try {
+        const ac = ensureAudio(false, true);
+        if (!ac) throw new Error("Web Audio unavailable");
+        const buf = await f.arrayBuffer();
+        const decoded = await ac.decodeAudioData(buf.slice(0));
+        state.bgmBuffer = decoded;
+        const nm = f.name.length > 22 ? f.name.slice(0, 19) + "..." : f.name;
+        $("bgmStatus").textContent = `${nm} (${fmtTime(decoded.duration)})`;
+        if (state.playing) startBgm(state.elapsed, false);
+      } catch (err) {
+        state.bgmBuffer = null; $("bgmStatus").textContent = "Audio decode failed";
+        alert("Valid MP3/WAV file upload karein.\n" + err.message);
+      }
+    });
+    $("btnClearBgm").addEventListener("click", () => {
+      stopBgm(); state.bgmBuffer = null; $("inpBgm").value = ""; $("bgmStatus").textContent = "No music loaded";
+    });
+    $("inpBgmVol").addEventListener("input", e => {
+      const pct = Number(e.target.value);
+      state.bgmVol = pct / 100; $("valBgmVol").textContent = `${pct}%`;
+      updateBgmGain(state.elapsed);
+    });
+    $("chkBgmLoop").addEventListener("change", e => { state.bgmLoop = e.target.checked; if (state.bgmSource) state.bgmSource.loop = state.bgmLoop; });
+    $("chkBgmFade").addEventListener("change", e => { state.bgmFade = e.target.checked; updateBgmGain(state.elapsed); });
+
+    // Presets, Flourish-Style CSV Paste & JSON
+    $("btnPreset").addEventListener("click", () => {
+      const p = $("selPreset").value;
+      if (p === "population") state.data = buildPopulationPreset();
+      else if (p === "tech") state.data = buildTechCapPreset();
+      else state.data = buildGdpRacePreset();
+      syncUI();
     });
 
     $("btnCsv").addEventListener("click", () => {
-      const lines = $("txtCsv").value.trim().split(/\r?\n/).filter(Boolean);
-      if (lines.length < 2) return alert("Kam se kam 1 header row aur 1 data row paste karein!");
-      const delim = lines[0].includes("\t") ? "\t" : ",";
-      const header = lines[0].split(delim).map(s => s.trim().replace(/^"|"$/g, ""));
-      if (header.length < 5) return alert("Format: Name, Category, Image, Year1, Year2 ...");
-      const years = header.slice(3);
+      const rows = $("txtCsv").value.trim().split(/\r?\n/).filter(Boolean);
+      if (rows.length < 2) return alert("Kam se kam header row aur 1 data row chahiye.");
+      const delim = rows[0].includes("\t") ? "\t" : ",";
+      const head = rows[0].split(delim).map(s => s.trim().replace(/^"|"$/g, ""));
+      if (head.length < 5) return alert("Format: Name, Category, Image, Year1, Year2, ...");
+
+      const periods = head.slice(3);
       const items = [];
-      for (let i = 1; i < lines.length; i++) {
-        const cols = lines[i].split(delim).map(s => s.trim().replace(/^"|"$/g, ""));
-        if (!cols[0]) continue;
-        const values = years.map((_, yIdx) => Number(String(cols[3 + yIdx] || "0").replace(/[^0-9.-]/g, "")) || 0);
-        items.push({ name: cols[0], category: cols[1] || "General", image: cols[2] || `${cols[0].toLowerCase()}.png`, values });
+      const notes = {};
+
+      for (let r = 1; r < rows.length; r++) {
+        const c = rows[r].split(delim).map(s => s.trim().replace(/^"|"$/g, ""));
+        if (!c[0]) continue;
+        if (c[0].toLowerCase() === "_note" || c[0].toLowerCase() === "note") {
+          periods.forEach((p, idx) => { if (c[3 + idx]) notes[p] = c[3 + idx]; });
+          continue;
+        }
+        const vals = periods.map((_, idx) => Number(String(c[3 + idx] || "0").replace(/[^0-9.-]/g, "")) || 0);
+        items.push({
+          name: c[0],
+          category: c[1] || "General",
+          image: c[2] || `${c[0].toLowerCase().replace(/[^a-z0-9]/g, "")}.png`,
+          values: vals
+        });
       }
-      if (!items.length) return alert("Koi valid entity row nahi mili!");
-      state.data.years = years;
+
+      if (!items.length) return alert("Valid data rows nahi mile!");
+      state.data.periods = periods;
       state.data.items = items;
+      if (Object.keys(notes).length) state.data.notes = notes;
       syncUI();
-      alert(`${items.length} contenders aur ${years.length} years load ho gaye!`);
+      alert(`${items.length} bars × ${periods.length} periods loaded!`);
     });
 
     $("btnApplyJson").addEventListener("click", () => {
       try {
         const obj = JSON.parse($("txtJson").value);
-        if (!Array.isArray(obj.years) || !Array.isArray(obj.items)) throw new Error("'years' aur 'items' arrays zaroori hain.");
+        if (!Array.isArray(obj.periods) || !Array.isArray(obj.items)) throw new Error("'periods' aur 'items' arrays zaroori hain");
         state.data = obj; syncUI();
       } catch (err) { alert("JSON Error: " + err.message); }
     });
-    $("btnSaveJson").addEventListener("click", () => downloadBlob(new Blob([JSON.stringify(state.data, null, 2)], { type: "application/json" }), "bar_race_data.json"));
+    $("btnSaveJson").addEventListener("click", () => downloadBlob(new Blob([JSON.stringify(state.data, null, 2)], { type: "application/json" }), "bar_chart_race_data.json"));
     $("inpJsonFile").addEventListener("change", async e => {
       const f = e.target.files?.[0]; if (!f) return;
       try { state.data = JSON.parse(await f.text()); syncUI(); } catch (err) { alert("JSON Error: " + err.message); }
     });
 
-    const onYrRange = () => {
-      const a = Number($("selStartYr").value), b = Number($("selEndYr").value);
-      state.startIdx = Math.min(a, b);
-      state.endIdx = Math.max(a, b);
-      if (state.endIdx === state.startIdx && state.data.years.length > 1) {
-        state.endIdx = Math.min(state.data.years.length - 1, state.startIdx + 1);
-      }
-      recalcDuration(); resetPlayback();
-    };
-    $("selStartYr").addEventListener("change", onYrRange);
-    $("selEndYr").addEventListener("change", onYrRange);
-
     $("btnExportVid").addEventListener("click", exportVideo);
     $("btnStop").addEventListener("click", () => { state.cancel = true; });
     $("btnSnap").addEventListener("click", saveSnapshot);
 
+    applyPreviewCanvasSize();
     syncUI();
+    refreshLibraryUI();
+    restoreSavedPhotos();
   </script>
 </body>
 </html>

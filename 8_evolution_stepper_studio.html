@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Format 7 PRO: Evolution Animation Studio (Infographic + Blur + Audio)</title>
+  <title>Format 8 PRO: Evolution Studio (16:9 + 9:16 Shorts + Mobile-Safe)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
@@ -28,21 +28,35 @@
       height: 100vh;
       overflow: hidden;
     }
-    .shell { display: grid; grid-template-columns: 1fr 400px; height: 100vh; }
+    .shell { display: grid; grid-template-columns: 1fr 405px; height: 100vh; }
 
     /* Left Preview Stage */
-    .stage { display: flex; flex-direction: column; padding: 16px 20px; gap: 12px; min-width: 0; }
-    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
-    .brand h1 { font-size: 16.5px; font-weight: 800; letter-spacing: -0.2px; }
+    .stage { display: flex; flex-direction: column; padding: 14px 18px; gap: 10px; min-width: 0; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 9px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+    .brand h1 { font-size: 16px; font-weight: 800; letter-spacing: -0.2px; }
     .brand span {
-      font-size: 11px; background: #dbeafe; color: #1d4ed8;
-      padding: 3px 8px; border-radius: 999px; margin-left: 6px; font-weight: 700;
+      font-size: 10.5px; background: #dbeafe; color: #1d4ed8;
+      padding: 3px 8px; border-radius: 999px; margin-left: 4px; font-weight: 700;
     }
+    .top-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* Instant 16:9 / 9:16 Switch */
+    .ratio-switch {
+      display: inline-flex; background: var(--panel); border: 1px solid var(--border-strong);
+      border-radius: 10px; padding: 3px; gap: 3px;
+    }
+    .ratio-btn {
+      border: none; background: transparent; color: var(--muted);
+      padding: 5px 11px; border-radius: 7px; font-size: 12px; font-weight: 700;
+      cursor: pointer; transition: 0.15s;
+    }
+    .ratio-btn.active { background: var(--accent); color: #ffffff; }
+
     .badge {
-      font-size: 12px; color: var(--muted); background: var(--panel);
-      border: 1px solid var(--border); padding: 5px 13px; border-radius: 999px; font-weight: 600;
+      font-size: 11.5px; color: var(--muted); background: var(--panel);
+      border: 1px solid var(--border); padding: 5px 11px; border-radius: 999px; font-weight: 600;
     }
 
     .canvas-box {
@@ -51,18 +65,18 @@
       padding: 12px; min-height: 0; overflow: hidden;
     }
     canvas {
-      max-width: 100%; max-height: 100%; aspect-ratio: 16 / 9;
+      max-width: 100%; max-height: 100%;
       border-radius: 10px; background: #ffffff;
       box-shadow: 0 10px 30px rgba(15, 23, 42, 0.10);
     }
 
     .transport {
       display: flex; align-items: center; gap: 10px; background: var(--panel);
-      border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px;
+      border: 1px solid var(--border); border-radius: 12px; padding: 9px 14px;
       box-shadow: var(--shadow);
     }
-    #slider { flex: 1; accent-color: var(--accent); cursor: pointer; }
-    .time { font-family: ui-monospace, monospace; font-size: 12px; color: var(--muted); min-width: 96px; text-align: right; font-weight: 600; }
+    #slider { flex: 1; accent-color: var(--accent); cursor: pointer; min-width: 80px; }
+    .time { font-family: ui-monospace, monospace; font-size: 12px; color: var(--muted); min-width: 92px; text-align: right; font-weight: 600; }
 
     /* Right Sidebar */
     .sidebar {
@@ -109,9 +123,11 @@
       background: var(--card); border: 1px solid var(--border); padding: 12px; border-radius: 11px;
     }
     .chk { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #334155; cursor: pointer; }
-    .chk input { width: 15px; height: 15px; accent-color: var(--accent); }
+    .chk input { width: 15px; height: 15px; accent-color: var(--accent); flex-shrink: 0; }
 
     .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      text-decoration: none;
       background: var(--surface-2); color: var(--text); border: 1px solid var(--border-strong);
       border-radius: 8px; padding: 8px 12px; font-size: 12.5px; font-weight: 600;
       cursor: pointer; text-align: center; transition: 0.15s;
@@ -129,19 +145,19 @@
 
     /* Per-Stage Photo Manager */
     .photo-list {
-      display: flex; flex-direction: column; gap: 8px;
-      max-height: 360px; overflow-y: auto; padding-right: 2px;
+      display: flex; flex-direction: column; gap: 7px;
+      max-height: 320px; overflow-y: auto; padding-right: 2px;
     }
     .photo-item {
-      display: grid; grid-template-columns: 46px 1fr auto; gap: 9px; align-items: center;
-      background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 7px 9px;
+      display: grid; grid-template-columns: 44px 1fr auto; gap: 9px; align-items: center;
+      background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 6px 9px;
       cursor: pointer; transition: border-color 0.15s;
     }
     .photo-item:hover { border-color: var(--accent); }
     .photo-thumb {
-      width: 46px; height: 46px; border-radius: 50%; background: var(--surface-2);
+      width: 44px; height: 44px; border-radius: 50%; background: var(--surface-2);
       border: 1.5px solid var(--border); display: grid; place-items: center;
-      font-size: 12px; font-weight: 800; color: var(--muted); overflow: hidden;
+      font-size: 11.5px; font-weight: 800; color: var(--muted); overflow: hidden;
     }
     .photo-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .photo-meta { min-width: 0; }
@@ -154,9 +170,19 @@
     .fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.15s; }
     .prog-txt { font-size: 11.5px; color: var(--muted); margin-top: 7px; font-weight: 600; }
 
-    @media (max-width: 980px) {
+    .download-ready {
+      background: #ecfdf5; border: 1.5px solid #6ee7b7; border-radius: 11px;
+      padding: 12px; display: flex; flex-direction: column; gap: 9px;
+    }
+    .download-ready strong { font-size: 12.5px; color: #065f46; }
+    .download-ready video {
+      width: 100%; max-height: 210px; border-radius: 8px; background: #0f172a;
+    }
+
+    @media (max-width: 960px) {
       body { height: auto; overflow: auto; }
       .shell { grid-template-columns: 1fr; height: auto; }
+      .canvas-box { min-height: 250px; max-height: 62vh; }
       .sidebar { height: auto; border-left: none; border-top: 1px solid var(--border); }
     }
   </style>
@@ -167,13 +193,21 @@
       <div class="topbar">
         <div class="brand">
           <span class="dot"></span>
-          <h1>Evolution Animation Studio <span>PRO • ADVANCE</span></h1>
+          <h1>Evolution Studio Pro <span>16:9 + 9:16 SHORTS</span></h1>
         </div>
-        <div id="statusBadge" class="badge">Ready</div>
+        <div class="top-controls">
+          <div class="ratio-switch" role="group" aria-label="Aspect Ratio">
+            <button id="btnRatio16" class="ratio-btn active" data-ratio="16:9">📺 16:9 Video</button>
+            <button id="btnRatio9" class="ratio-btn" data-ratio="9:16">📱 9:16 Shorts</button>
+          </div>
+          <div id="statusBadge" class="badge">Ready</div>
+        </div>
       </div>
+
       <div class="canvas-box">
         <canvas id="stageCanvas" width="1280" height="720"></canvas>
       </div>
+
       <div class="transport">
         <button id="btnPlay" class="btn primary">▶ Play</button>
         <button id="btnReset" class="btn">⏮ Reset</button>
@@ -185,13 +219,21 @@
     <aside class="sidebar">
       <nav class="tabs">
         <button class="tab-btn active" data-tab="design">Design</button>
-        <button class="tab-btn" data-tab="media">Photos & Audio</button>
+        <button class="tab-btn" data-tab="media">Photos &amp; Audio</button>
         <button class="tab-btn" data-tab="data">Stages Data</button>
         <button class="tab-btn" data-tab="export">Export</button>
       </nav>
 
-      <!-- TAB 1: DESIGN & ANIMATION -->
+      <!-- TAB 1: DESIGN -->
       <section id="tab-design" class="panel active">
+        <div class="box">
+          <label>Video Format / Aspect Ratio</label>
+          <select id="selAspectDesign" class="mt">
+            <option value="16:9" selected>16:9 Landscape — YouTube Full Video</option>
+            <option value="9:16">9:16 Vertical — YouTube Shorts / Reels</option>
+          </select>
+        </div>
+
         <div class="field">
           <label>Main Title</label>
           <input id="inpTitle" type="text" />
@@ -210,16 +252,16 @@
             <label>Layout Mode</label>
             <select id="selLayout">
               <option value="hybrid" selected>Infographic + Spotlight Card</option>
-              <option value="infographic">Full Infographic Chart (Classic)</option>
-              <option value="cinematic">Cinematic Focus (Best for 10+ Stages)</option>
+              <option value="infographic">Full Infographic Chart</option>
+              <option value="cinematic">Cinematic Focus (10+ Stages)</option>
             </select>
           </div>
           <div class="field">
             <label>Eye-Friendly Theme</label>
             <select id="selTheme">
-              <option value="editorial" selected>Clean White & Soft Blue</option>
+              <option value="editorial" selected>Clean White &amp; Soft Blue</option>
               <option value="sage">Soft Sage Green</option>
-              <option value="sky">Calm Sky & Mist Blue</option>
+              <option value="sky">Calm Sky &amp; Mist Blue</option>
               <option value="paper">Warm Cream Paper</option>
               <option value="slate">Soft Matte Dark</option>
             </select>
@@ -230,17 +272,16 @@
           <div class="field">
             <label>Stage Reveal Style</label>
             <select id="selReveal">
-              <option value="progressive" selected>Reveal One-by-One (Animated)</option>
-              <option value="all">Show All & Highlight Active</option>
+              <option value="progressive" selected>Reveal One-by-One</option>
+              <option value="all">Show All &amp; Highlight Active</option>
             </select>
           </div>
           <div class="field">
-            <label>Time/Stage: <strong id="valPace">3.2s</strong></label>
-            <input id="inpPace" type="range" min="1.4" max="6.0" step="0.2" value="3.2" />
+            <label>Time/Stage: <strong id="valPace">3.0s</strong></label>
+            <input id="inpPace" type="range" min="1.2" max="6.0" step="0.2" value="3.0" />
           </div>
         </div>
 
-        <!-- Blurred Backdrop Settings -->
         <div class="box">
           <label>Blurred Background Photo (Active Stage)</label>
           <label class="chk mt"><input id="chkBlurBg" type="checkbox" /><span>Crossfade Active Stage Photo Blurred Behind</span></label>
@@ -258,11 +299,11 @@
         </div>
 
         <div class="toggles">
-          <label class="chk"><input id="chkPortraits" type="checkbox" checked /><span>Show Stage Portraits Above Timeline Nodes</span></label>
+          <label class="chk"><input id="chkPortraits" type="checkbox" checked /><span>Show Stage Portraits on Timeline</span></label>
           <label class="chk"><input id="chkColorPills" type="checkbox" checked /><span>Soft Pastel Color-Coded Time Pills</span></label>
-          <label class="chk"><input id="chkIntro" type="checkbox" checked /><span>3-Sec Clean Title Intro</span></label>
+          <label class="chk"><input id="chkIntro" type="checkbox" checked /><span>3-Sec Clean Title Intro (Untick for Fast Shorts)</span></label>
           <label class="chk"><input id="chkOutro" type="checkbox" checked /><span>2.5-Sec Full Overview Hold at End</span></label>
-          <label class="chk"><input id="chkSfx" type="checkbox" checked /><span>Soft Audio SFX (Gentle Pop + Finale Chime)</span></label>
+          <label class="chk"><input id="chkSfx" type="checkbox" checked /><span>Soft Audio SFX</span></label>
         </div>
       </section>
 
@@ -270,7 +311,7 @@
       <section id="tab-media" class="panel">
         <div class="box">
           <label>1. Bulk Stage Photos (Saved in Browser)</label>
-          <p class="hint">Naam rakhein <code>1.jpg</code>..<code>8.jpg</code> ya stage ka naam. Ek baar upload karne par browser (<code>IndexedDB</code>) mein save ho jayengi.</p>
+          <p class="hint">Naam rakhein <code>1.jpg</code>..<code>8.jpg</code> ya stage ka naam. Browser (<code>IndexedDB</code>) mein save rahengi.</p>
           <input id="inpBulkImages" type="file" accept="image/*" multiple />
           <div class="inline mt">
             <span id="imgStatus" class="stat">0 photos saved</span>
@@ -280,13 +321,11 @@
 
         <div class="box">
           <label>2. Per-Stage Photo Manager (Click to Jump)</label>
-          <p class="hint" style="margin-bottom:8px;">Kisi bhi stage par click karke preview jump karein aur seedha uski photo lagayein:</p>
-          <div id="photoList" class="photo-list"></div>
+          <div id="photoList" class="photo-list mt"></div>
         </div>
 
         <div class="box">
           <label>3. Background Music (MP3 / WAV / OGG)</label>
-          <p class="hint">Music direct exported video mein mix hokar save hoga.</p>
           <input id="inpBgm" type="file" accept="audio/*" />
           <div class="inline mt">
             <span id="bgmStatus" class="stat">No music loaded</span>
@@ -311,7 +350,7 @@
             <select id="selPreset">
               <option value="hominin">Human Evolution (Hominins • 8 Stages)</option>
               <option value="life">Evolution of Life on Earth (8 Stages)</option>
-              <option value="computing">Evolution of Computing & AI (8 Stages)</option>
+              <option value="computing">Evolution of Computing &amp; AI (8 Stages)</option>
               <option value="phones">Evolution of Mobile Phones (8 Stages)</option>
             </select>
             <button id="btnPreset" class="btn">Load</button>
@@ -339,16 +378,24 @@
         </div>
       </section>
 
-      <!-- TAB 4: EXPORT -->
+      <!-- TAB 4: EXPORT (16:9 / 9:16 + MOBILE-SAFE) -->
       <section id="tab-export" class="panel">
         <div class="box">
-          <label>Direct Video Export (Video + SFX + Music)</label>
+          <label>1. Choose Export Aspect Ratio</label>
+          <select id="selAspectExport" class="mt">
+            <option value="16:9" selected>16:9 Landscape (YouTube — 1280×720 / 1920×1080)</option>
+            <option value="9:16">9:16 Vertical (Shorts / Reels — 720×1280 / 1080×1920)</option>
+          </select>
+        </div>
+
+        <div class="box">
+          <label>2. Mobile-Safe Direct Video Export</label>
           <div class="row2 mt">
             <div class="field">
-              <label>Resolution</label>
+              <label>Quality</label>
               <select id="selRes">
-                <option value="720" selected>720p (Fast / Safe)</option>
-                <option value="1080">1080p Full HD</option>
+                <option value="720" selected>720p HD (Mobile Safe)</option>
+                <option value="1080">1080p Full HD (Laptop Best)</option>
               </select>
             </div>
             <div class="field">
@@ -359,21 +406,41 @@
               </select>
             </div>
           </div>
+          <div class="field mt">
+            <label>Video Container Format</label>
+            <select id="selFormat">
+              <option value="auto" selected>Auto (Clean MP4 / Patched WebM)</option>
+              <option value="mp4">MP4 Preferred (Gallery / VITA Best)</option>
+              <option value="webm">WebM (Duration Header Patched)</option>
+            </select>
+          </div>
+          <label class="chk mt">
+            <input id="chkExportAudio" type="checkbox" checked />
+            <span>Include Audio (Untick for Ultra-Safe Silent Export on Mobile)</span>
+          </label>
           <div class="inline mt">
             <button id="btnExportVid" class="btn primary full">🎬 Export Evolution Video</button>
             <button id="btnStop" class="btn danger" disabled>Stop</button>
           </div>
         </div>
 
-        <div class="box">
-          <label>Instant Snapshot / Infographic PNG</label>
-          <p class="hint">End frame par ya kisi bhi stage par 1920×1080 high-res PNG save karein.</p>
-          <button id="btnSnap" class="btn success full mt">📸 Save Current Frame (1920×1080 PNG)</button>
-        </div>
-
         <div id="progBox" class="prog-box hidden">
           <div class="track"><div id="progFill" class="fill"></div></div>
           <p id="progTxt" class="prog-txt">Ready...</p>
+        </div>
+
+        <!-- Mobile-Safe Manual Download Box -->
+        <div id="downloadReadyBox" class="download-ready hidden">
+          <strong id="readyInfo">✅ Video Ready!</strong>
+          <video id="exportPreviewVid" controls playsinline></video>
+          <a id="btnManualDownload" class="btn success full" href="#" download>⬇️ Tap to Save Video to Device</a>
+          <p class="hint" style="margin-top:0;">Agar mobile browser auto-save na kare, toh upar green button par tap karein.</p>
+        </div>
+
+        <div class="box">
+          <label>Instant Snapshot / Infographic PNG</label>
+          <p class="hint">Active ratio ke hisaab se <code>1920×1080</code> (16:9) ya <code>1080×1920</code> (9:16) PNG save hoga.</p>
+          <button id="btnSnap" class="btn success full mt">📸 Save Current Frame PNG</button>
         </div>
       </section>
     </aside>
@@ -413,7 +480,6 @@
       }
     };
 
-    // Soft Pastel Pill Palette (Matching Reference Infographic)
     const PASTEL_PILLS = [
       { bg: "#dbeafe", darkBg: "#1e3a5f", fg: "#1e40af", darkFg: "#93c5fd", border: "#93c5fd" },
       { bg: "#e2e8f0", darkBg: "#334155", fg: "#334155", darkFg: "#cbd5e1", border: "#cbd5e1" },
@@ -501,20 +567,20 @@
       };
     }
 
-    const VW = 1920, VH = 1080;
     const INTRO_SEC = 3.0;
     const OUTRO_SEC = 2.5;
 
     const state = {
       data: buildHomininPreset(),
-      photoLib: new Map(),      // key -> { img, url, label }
-      stageDirectImgs: new Map(), // stage object -> { img, url, label }
+      photoLib: new Map(),
+      stageDirectImgs: new Map(),
       blurCache: new WeakMap(),
 
-      layout: "hybrid",    // "hybrid" | "infographic" | "cinematic"
+      aspect: "16:9", // "16:9" | "9:16"
+      layout: "hybrid",
       theme: "editorial",
-      reveal: "progressive", // "progressive" | "all"
-      pace: 3.2,
+      reveal: "progressive",
+      pace: 3.0,
       blurBg: false,
       kenBurns: true,
       blurPx: 20,
@@ -524,8 +590,8 @@
       intro: true,
       outro: true,
       sfx: true,
+      exportAudio: true,
 
-      // Background Music (MP3)
       bgmBuffer: null,
       bgmSource: null,
       bgmGain: null,
@@ -541,15 +607,49 @@
       lastWall: 0,
       lastStageSfx: -1,
       audioCtx: null,
-      audioDest: null
+      audioDest: null,
+      keepAliveOsc: null,
+      keepAliveGain: null,
+      lastExportUrl: null
     };
 
     const $ = id => document.getElementById(id);
     const canvas = $("stageCanvas");
     const ctx = canvas.getContext("2d");
 
+    function getVirtualDims() {
+      return state.aspect === "9:16" ? { VW: 1080, VH: 1920, isV: true } : { VW: 1920, VH: 1080, isV: false };
+    }
+
+    function applyPreviewCanvasSize() {
+      if (state.aspect === "9:16") {
+        canvas.width = 720; canvas.height = 1280;
+        canvas.style.aspectRatio = "9 / 16";
+      } else {
+        canvas.width = 1280; canvas.height = 720;
+        canvas.style.aspectRatio = "16 / 9";
+      }
+    }
+
+    function setAspectRatio(ratio) {
+      if (state.exporting) return;
+      state.aspect = ratio === "9:16" ? "9:16" : "16:9";
+      $("btnRatio16").classList.toggle("active", state.aspect === "16:9");
+      $("btnRatio9").classList.toggle("active", state.aspect === "9:16");
+      $("selAspectDesign").value = state.aspect;
+      $("selAspectExport").value = state.aspect;
+      applyPreviewCanvasSize();
+      updateStatusBadge();
+      if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
+    }
+
+    function updateStatusBadge() {
+      const n = (state.data.stages || []).length;
+      $("statusBadge").textContent = `${state.aspect} • ${n} Stages • ${fmtTime(state.totalDur)}`;
+    }
+
     /* =========================================================
-       IndexedDB Persistent Photo Storage (Upload Once, Reuse Forever)
+       IndexedDB Persistent Photo Storage (Preserves EvolutionStudioMediaDB_v1)
        ========================================================= */
     function openDB() {
       return new Promise((resolve, reject) => {
@@ -565,24 +665,13 @@
     }
 
     async function savePhotoDB(key, label, blob) {
-      try {
-        const db = await openDB();
-        db.transaction("photos", "readwrite").objectStore("photos").put({ key, label, blob });
-      } catch (_) {}
+      try { const db = await openDB(); db.transaction("photos", "readwrite").objectStore("photos").put({ key, label, blob }); } catch (_) {}
     }
-
     async function deletePhotoDB(key) {
-      try {
-        const db = await openDB();
-        db.transaction("photos", "readwrite").objectStore("photos").delete(key);
-      } catch (_) {}
+      try { const db = await openDB(); db.transaction("photos", "readwrite").objectStore("photos").delete(key); } catch (_) {}
     }
-
     async function clearAllPhotosDB() {
-      try {
-        const db = await openDB();
-        db.transaction("photos", "readwrite").objectStore("photos").clear();
-      } catch (_) {}
+      try { const db = await openDB(); db.transaction("photos", "readwrite").objectStore("photos").clear(); } catch (_) {}
     }
 
     function blobToEntry(blob, label) {
@@ -657,7 +746,7 @@
 
         const meta = document.createElement("div");
         meta.className = "photo-meta";
-        meta.innerHTML = `<strong>${idx + 1}. ${escapeHtml(st.shortLabel || st.name || "Stage")}</strong><span>${escapeHtml(st.timeLabel || "")} ${entry ? "• Photo saved" : "• No photo"}</span>`;
+        meta.innerHTML = `<strong>${idx + 1}. ${escapeHtml(st.shortLabel || st.name || "Stage")}</strong><span>${escapeHtml(st.timeLabel || "")} ${entry ? "• Saved" : "• No photo"}</span>`;
 
         const acts = document.createElement("div");
         acts.className = "photo-actions";
@@ -707,8 +796,7 @@
 
     function jumpToStage(idx) {
       if (state.exporting) return;
-      state.playing = false;
-      stopBgm();
+      state.playing = false; stopBgm();
       $("btnPlay").textContent = "▶ Play";
       const intro = state.intro ? INTRO_SEC : 0;
       state.elapsed = Math.min(state.totalDur, intro + idx * state.pace + state.pace * 0.45);
@@ -717,17 +805,21 @@
     }
 
     /* =========================================================
-       Universal Multi-Pass Blurred Backdrop Cache (Zero Lag)
+       Ratio-Aware Cached Blurred Backdrop
        ========================================================= */
     function getBlurredCanvas(img) {
       if (!img) return null;
       const radius = state.blurPx;
-      const cached = state.blurCache.get(img);
-      if (cached && cached.radius === radius) return cached.canvas;
+      const key = `${radius}_${state.aspect}`;
+      let map = state.blurCache.get(img);
+      if (!map) { map = new Map(); state.blurCache.set(img, map); }
+      if (map.has(key)) return map.get(key);
 
+      const bw = state.aspect === "9:16" ? 270 : 480;
+      const bh = state.aspect === "9:16" ? 480 : 270;
       const factor = Math.max(2, Math.min(20, Math.round(radius * 0.65)));
-      const sw = Math.max(24, Math.round(480 / factor));
-      const sh = Math.max(14, Math.round(270 / factor));
+      const sw = Math.max(18, Math.round(bw / factor));
+      const sh = Math.max(18, Math.round(bh / factor));
       const s1 = document.createElement("canvas");
       s1.width = sw; s1.height = sh;
       const c1 = s1.getContext("2d");
@@ -738,19 +830,117 @@
       c1.drawImage(img, (sw - dw) / 2, (sh - dh) / 2, dw, dh);
 
       const out = document.createElement("canvas");
-      out.width = 480; out.height = 270;
+      out.width = bw; out.height = bh;
       const oc = out.getContext("2d");
       oc.imageSmoothingEnabled = true; oc.imageSmoothingQuality = "high";
       try { oc.filter = `blur(${Math.max(2, Math.round(radius * 0.35))}px)`; } catch (_) {}
-      oc.drawImage(s1, -12, -12, 504, 294);
+      oc.drawImage(s1, -12, -12, bw + 24, bh + 24);
       oc.filter = "none";
 
-      state.blurCache.set(img, { radius, canvas: out });
+      map.set(key, out);
       return out;
     }
 
     /* =========================================================
-       Audio Engine (Soft SFX + MP3 BGM Mixer)
+       WebM Duration Header Patcher (Fixes 1-Second Gallery / VITA Bug)
+       ========================================================= */
+    function readVint(bytes, pos) {
+      if (pos >= bytes.length) return null;
+      const first = bytes[pos];
+      if (first === 0) return null;
+      let len = 1, mask = 0x80;
+      while (len <= 8 && (first & mask) === 0) { mask >>= 1; len++; }
+      if (pos + len > bytes.length) return null;
+      let val = first & (mask - 1);
+      for (let i = 1; i < len; i++) val = val * 256 + bytes[pos + i];
+      return { val, len };
+    }
+
+    function encodeVint(val) {
+      if (val < 126) return [0x80 | val];
+      if (val < 16382) return [0x40 | (val >> 8), val & 0xFF];
+      if (val < 2097150) return [0x20 | (val >> 16), (val >> 8) & 0xFF, val & 0xFF];
+      return [0x10 | (val >> 24), (val >> 16) & 0xFF, (val >> 8) & 0xFF, val & 0xFF];
+    }
+
+    async function patchWebmDuration(blob, durationMs) {
+      try {
+        const buf = await blob.arrayBuffer();
+        const bytes = new Uint8Array(buf);
+        if (bytes.length < 64 || bytes[0] !== 0x1A || bytes[1] !== 0x45 || bytes[2] !== 0xDF || bytes[3] !== 0xA3) return blob;
+        const ebmlSize = readVint(bytes, 4);
+        if (!ebmlSize) return blob;
+        let pos = 4 + ebmlSize.len + ebmlSize.val;
+
+        if (pos + 12 >= bytes.length || bytes[pos] !== 0x18 || bytes[pos + 1] !== 0x53 || bytes[pos + 2] !== 0x80 || bytes[pos + 3] !== 0x67) return blob;
+        const segSize = readVint(bytes, pos + 4);
+        if (!segSize) return blob;
+        const segIsUnknown = (segSize.len === 8 && bytes[pos + 4] === 0x01 && bytes[pos + 5] === 0xFF && bytes[pos + 11] === 0xFF);
+        pos = pos + 4 + segSize.len;
+
+        let infoPos = -1, infoSizeObj = null;
+        if (bytes[pos] === 0x11 && bytes[pos + 1] === 0x4D && bytes[pos + 2] === 0x9B && bytes[pos + 3] === 0x74) return blob;
+        if (bytes[pos] === 0x15 && bytes[pos + 1] === 0x49 && bytes[pos + 2] === 0xA9 && bytes[pos + 3] === 0x66) {
+          infoPos = pos; infoSizeObj = readVint(bytes, pos + 4);
+        }
+        if (infoPos < 0 || !infoSizeObj) return blob;
+
+        const infoBodyStart = infoPos + 4 + infoSizeObj.len;
+        const infoBodyEnd = infoBodyStart + infoSizeObj.val;
+        if (infoBodyEnd > bytes.length) return blob;
+
+        let timecodeScale = 1000000, durPos = -1, durDataLen = 0, p = infoBodyStart;
+        while (p < infoBodyEnd) {
+          const idByte = bytes[p];
+          let idLen = 1, m = 0x80;
+          while (idLen <= 4 && (idByte & m) === 0) { m >>= 1; idLen++; }
+          if (p + idLen >= infoBodyEnd) break;
+          const sz = readVint(bytes, p + idLen);
+          if (!sz) break;
+          const dataStart = p + idLen + sz.len;
+          if (idLen === 3 && bytes[p] === 0x2A && bytes[p + 1] === 0xD7 && bytes[p + 2] === 0xB1) {
+            let ts = 0;
+            for (let k = 0; k < sz.val; k++) ts = ts * 256 + bytes[dataStart + k];
+            if (ts > 0) timecodeScale = ts;
+          } else if (idLen === 2 && bytes[p] === 0x44 && bytes[p + 1] === 0x89) {
+            durPos = dataStart; durDataLen = sz.val;
+          }
+          p = dataStart + sz.val;
+        }
+
+        const scaledDur = (durationMs * 1000000) / timecodeScale;
+        if (durPos > 0 && (durDataLen === 4 || durDataLen === 8)) {
+          const out = new Uint8Array(bytes);
+          const dv = new DataView(out.buffer, durPos, durDataLen);
+          if (durDataLen === 8) dv.setFloat64(0, scaledDur, false);
+          else dv.setFloat32(0, scaledDur, false);
+          return new Blob([out], { type: blob.type || "video/webm" });
+        }
+
+        if (!segIsUnknown) return blob;
+        const durEl = new Uint8Array(11);
+        durEl[0] = 0x44; durEl[1] = 0x89; durEl[2] = 0x88;
+        new DataView(durEl.buffer, 3, 8).setFloat64(0, scaledDur, false);
+
+        const newInfoVint = encodeVint(infoSizeObj.val + 11);
+        const sizeDelta = 11 + (newInfoVint.length - infoSizeObj.len);
+        const out = new Uint8Array(bytes.length + sizeDelta);
+
+        let w = 0;
+        out.set(bytes.subarray(0, infoPos + 4), w); w += infoPos + 4;
+        out.set(newInfoVint, w); w += newInfoVint.length;
+        out.set(bytes.subarray(infoBodyStart, infoBodyEnd), w); w += (infoBodyEnd - infoBodyStart);
+        out.set(durEl, w); w += durEl.length;
+        out.set(bytes.subarray(infoBodyEnd), w);
+
+        return new Blob([out], { type: blob.type || "video/webm" });
+      } catch (_) {
+        return blob;
+      }
+    }
+
+    /* =========================================================
+       Audio Engine (Zero-Stall Keep-Alive + SFX + MP3 BGM)
        ========================================================= */
     function ensureAudio(forExport = false, forceCreate = false) {
       if (!forceCreate && !state.sfx && !state.bgmBuffer) return null;
@@ -763,16 +953,28 @@
       return state.audioCtx;
     }
 
+    function startAudioKeepAlive() {
+      stopAudioKeepAlive();
+      if (!state.audioCtx || !state.audioDest) return;
+      try {
+        const osc = state.audioCtx.createOscillator();
+        const gain = state.audioCtx.createGain();
+        osc.type = "sine"; osc.frequency.setValueAtTime(30, state.audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.00002, state.audioCtx.currentTime);
+        osc.connect(gain); gain.connect(state.audioDest);
+        osc.start();
+        state.keepAliveOsc = osc; state.keepAliveGain = gain;
+      } catch (_) {}
+    }
+
+    function stopAudioKeepAlive() {
+      if (state.keepAliveOsc) { try { state.keepAliveOsc.stop(); state.keepAliveOsc.disconnect(); } catch (_) {} state.keepAliveOsc = null; }
+      if (state.keepAliveGain) { try { state.keepAliveGain.disconnect(); } catch (_) {} state.keepAliveGain = null; }
+    }
+
     function stopBgm() {
-      if (state.bgmSource) {
-        try { state.bgmSource.stop(); } catch (_) {}
-        try { state.bgmSource.disconnect(); } catch (_) {}
-        state.bgmSource = null;
-      }
-      if (state.bgmGain) {
-        try { state.bgmGain.disconnect(); } catch (_) {}
-        state.bgmGain = null;
-      }
+      if (state.bgmSource) { try { state.bgmSource.stop(); state.bgmSource.disconnect(); } catch (_) {} state.bgmSource = null; }
+      if (state.bgmGain) { try { state.bgmGain.disconnect(); } catch (_) {} state.bgmGain = null; }
     }
 
     function computeBgmGain(t) {
@@ -803,16 +1005,16 @@
       gain.gain.setValueAtTime(computeBgmGain(offsetSec), ac.currentTime);
 
       src.connect(gain);
-      gain.connect(ac.destination);
-      if (forExport && state.audioDest) gain.connect(state.audioDest);
+      if (!forExport) gain.connect(ac.destination);
+      else if (state.audioDest) gain.connect(state.audioDest);
 
       src.start(0, Math.max(0, state.bgmLoop ? (offsetSec % dur) : offsetSec));
-      state.bgmSource = src;
-      state.bgmGain = gain;
+      state.bgmSource = src; state.bgmGain = gain;
     }
 
     function playStepSfx(idx, total) {
       if (!state.sfx || !state.audioCtx) return;
+      if (state.exporting && !state.exportAudio) return;
       const ac = state.audioCtx, now = ac.currentTime;
       const out = state.exporting && state.audioDest ? state.audioDest : ac.destination;
       const isLast = idx === total - 1;
@@ -821,23 +1023,18 @@
         const o = ac.createOscillator(), g = ac.createGain();
         o.type = "sine"; o.frequency.setValueAtTime(f, now + i * 0.05);
         g.gain.setValueAtTime(0.0001, now + i * 0.05);
-        g.gain.exponentialRampToValueAtTime(isLast ? 0.055 : 0.036, now + i * 0.05 + 0.015);
+        g.gain.exponentialRampToValueAtTime(isLast ? 0.052 : 0.036, now + i * 0.05 + 0.015);
         g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.05 + (isLast ? 0.5 : 0.11));
         o.connect(g); g.connect(out);
-        if (state.exporting && state.audioDest) g.connect(ac.destination);
-        o.start(now + i * 0.05); o.stop(now + i * 0.05 + (isLast ? 0.55 : 0.13));
+        o.start(now + i * 0.05); o.stop(now + i * 0.05 + (isLast ? 0.54 : 0.13));
       });
     }
 
     /* =========================================================
-       Timing & Easing Helpers
+       Timing, Easing & Drawing Helpers
        ========================================================= */
     function easeOutCubic(x) { const c = Math.max(0, Math.min(1, x)); return 1 - Math.pow(1 - c, 3); }
-    function easeOutBack(x) {
-      const c = Math.max(0, Math.min(1, x));
-      const c1 = 1.70158, c3 = c1 + 1;
-      return 1 + c3 * Math.pow(c - 1, 3) + c1 * Math.pow(c - 1, 2);
-    }
+    function easeOutBack(x) { const c = Math.max(0, Math.min(1, x)); const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(c - 1, 3) + c1 * Math.pow(c - 1, 2); }
     function smoothstep(x) { const c = Math.max(0, Math.min(1, x)); return c * c * (3 - 2 * c); }
 
     function recalcDur() {
@@ -845,7 +1042,7 @@
       const intro = state.intro ? INTRO_SEC : 0;
       const outro = state.outro ? OUTRO_SEC : 1.0;
       state.totalDur = intro + Math.max(1, n) * state.pace + outro;
-      $("statusBadge").textContent = `${n} Stages • ${fmtTime(state.totalDur)}`;
+      updateStatusBadge();
     }
 
     function fmtTime(s) {
@@ -864,9 +1061,6 @@
       resetPlayback();
     }
 
-    /* =========================================================
-       Canvas Drawing Helpers
-       ========================================================= */
     function rrect(c, x, y, w, h, r) {
       const rr = Math.min(r, w / 2, h / 2);
       c.beginPath();
@@ -883,16 +1077,14 @@
       const ir = img.width / img.height, br = w / h;
       let dw = w, dh = h, dx = x, dy = y;
       if (ir > br) { dw = h * ir; dx = x - (dw - w) / 2; }
-      else { dh = w / ir; dy = y - (dh - h) / 2; }
+      else { dh = w / ir; dy = y - (dh - h) * 0.25; }
       c.drawImage(img, dx, dy, dw, dh);
       c.restore();
     }
 
     function drawCirclePortrait(c, img, cx, cy, r, fallbackText, accentCol, theme, active) {
       c.save();
-      if (active) {
-        c.shadowColor = theme.shadowFocus; c.shadowBlur = 18; c.shadowOffsetY = 5;
-      }
+      if (active) { c.shadowColor = theme.shadowFocus; c.shadowBlur = 18; c.shadowOffsetY = 5; }
       c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2);
       c.fillStyle = theme.cardBg; c.fill();
       c.shadowBlur = 0; c.shadowOffsetY = 0;
@@ -908,8 +1100,7 @@
       } else {
         c.beginPath(); c.arc(cx, cy, r - 3, 0, Math.PI * 2);
         c.fillStyle = theme.chipBg; c.fill();
-        c.fillStyle = accentCol;
-        c.globalAlpha = active ? 0.9 : 0.55;
+        c.fillStyle = accentCol; c.globalAlpha = active ? 0.9 : 0.55;
         c.font = `800 ${Math.round(r * 0.65)}px system-ui, sans-serif`;
         c.textAlign = "center"; c.textBaseline = "middle";
         c.fillText(fallbackText, cx, cy + 2);
@@ -947,17 +1138,14 @@
     }
 
     function getPillColors(idx, theme) {
-      if (!state.colorPills) {
-        return { bg: theme.chipBg, fg: theme.text, border: theme.cardBorder };
-      }
+      if (!state.colorPills) return { bg: theme.chipBg, fg: theme.text, border: theme.cardBorder };
       const p = PASTEL_PILLS[idx % PASTEL_PILLS.length];
       return theme.light
         ? { bg: p.bg, fg: p.fg, border: p.border }
         : { bg: p.darkBg, fg: p.darkFg, border: p.darkFg };
     }
 
-    // --- Background (With Optional Crossfading Blurred Stage Photo) ---
-    function drawBackground(c, t, stages, activeIdx, localFrac, theme) {
+    function drawBackground(c, VW, VH, t, stages, activeIdx, localFrac, theme) {
       const bg = c.createLinearGradient(0, 0, 0, VH);
       bg.addColorStop(0, theme.bg1); bg.addColorStop(1, theme.bg2);
       c.fillStyle = bg; c.fillRect(0, 0, VW, VH);
@@ -974,8 +1162,7 @@
           if (!bCan || alpha <= 0.01) return;
           const zoom = state.kenBurns ? (1.06 + 0.04 * Math.sin(t * 0.32 + phase)) : 1.04;
           const dw = VW * zoom, dh = VH * zoom;
-          c.save();
-          c.globalAlpha = alpha;
+          c.save(); c.globalAlpha = alpha;
           c.drawImage(bCan, (VW - dw) / 2, (VH - dh) / 2, dw, dh);
           c.restore();
           drewPhoto = true;
@@ -984,11 +1171,8 @@
         if (prevImg && curImg && prevIdx !== activeIdx && fadeIn < 0.99) {
           drawBlur(prevImg, 1, prevIdx * 1.4);
           drawBlur(curImg, fadeIn, activeIdx * 1.4);
-        } else if (curImg) {
-          drawBlur(curImg, 1, activeIdx * 1.4);
-        } else if (prevImg) {
-          drawBlur(prevImg, 1 - fadeIn, prevIdx * 1.4);
-        }
+        } else if (curImg) drawBlur(curImg, 1, activeIdx * 1.4);
+        else if (prevImg) drawBlur(prevImg, 1 - fadeIn, prevIdx * 1.4);
 
         if (drewPhoto) {
           const v = state.veilPct / 100;
@@ -1011,8 +1195,10 @@
       }
     }
 
-    // --- Arrowed Infographic Stepper Row (Portraits + Numbers + Color Time Pills) ---
-    function drawInfographicRow(c, stages, activeIdx, localFrac, isOverview, lineY, portraitR, theme) {
+    /* =========================================================
+       16:9 LANDSCAPE RENDERERS
+       ========================================================= */
+    function drawInfographicRow16(c, VW, stages, activeIdx, localFrac, isOverview, lineY, portraitR, theme) {
       const n = stages.length;
       if (!n) return;
       const leftPad = 145, rightPad = 145;
@@ -1022,33 +1208,18 @@
       const endX = n > 1 ? (leftPad + spanW + 46) : (VW / 2 + 120);
 
       c.save();
-      // Base horizontal timeline line + right arrowhead (like reference graphic)
-      c.strokeStyle = theme.trackBg;
-      c.lineWidth = 5;
-      c.beginPath();
-      c.moveTo(leftPad - 40, lineY);
-      c.lineTo(endX, lineY);
-      c.stroke();
+      c.strokeStyle = theme.trackBg; c.lineWidth = 5;
+      c.beginPath(); c.moveTo(leftPad - 40, lineY); c.lineTo(endX, lineY); c.stroke();
 
-      // Active progress blue/accent line
       const activeEndX = n > 1 ? (leftPad + animProgress * stepX) : VW / 2;
-      c.strokeStyle = theme.accent;
-      c.lineWidth = 5.5;
-      c.beginPath();
-      c.moveTo(leftPad - 40, lineY);
-      c.lineTo(isOverview ? endX : activeEndX, lineY);
-      c.stroke();
+      c.strokeStyle = theme.accent; c.lineWidth = 5.5;
+      c.beginPath(); c.moveTo(leftPad - 40, lineY); c.lineTo(isOverview ? endX : activeEndX, lineY); c.stroke();
 
-      // Right Arrowhead
       c.fillStyle = (isOverview || activeIdx === n - 1) ? theme.accent : theme.trackBg;
       c.beginPath();
-      c.moveTo(endX + 16, lineY);
-      c.lineTo(endX - 4, lineY - 11);
-      c.lineTo(endX - 4, lineY + 11);
-      c.closePath();
-      c.fill();
+      c.moveTo(endX + 16, lineY); c.lineTo(endX - 4, lineY - 11); c.lineTo(endX - 4, lineY + 11);
+      c.closePath(); c.fill();
 
-      // Draw each stage column
       stages.forEach((st, i) => {
         const cx = n > 1 ? leftPad + i * stepX : VW / 2;
         const isCurrent = !isOverview && i === activeIdx;
@@ -1056,7 +1227,6 @@
         const isVisible = isOverview || state.reveal === "all" || i <= activeIdx;
 
         if (!isVisible) {
-          // Subtle ghost placeholder dot
           c.beginPath(); c.arc(cx, lineY, 10, 0, Math.PI * 2);
           c.fillStyle = theme.cardBg; c.fill();
           c.lineWidth = 2; c.strokeStyle = theme.trackBg; c.stroke();
@@ -1067,20 +1237,16 @@
         const colAlpha = (isCurrent || isDone) ? 1 : 0.45;
         const pillCol = getPillColors(i, theme);
 
-        c.save();
-        c.globalAlpha = colAlpha;
+        c.save(); c.globalAlpha = colAlpha;
 
-        // 1. Portrait / Avatar Circle ABOVE Timeline Node
         if (state.showPortraits) {
           const baseR = Math.min(portraitR, stepX > 10 ? stepX * 0.34 : portraitR);
           const pr = baseR * (isCurrent ? (0.95 + 0.15 * pop) : 0.92);
           const py = lineY - 36 - baseR - 14;
           const img = getStageImgEntry(st, i)?.img || null;
-          const initials = String(st.shortLabel || st.name || "?").slice(0, 2).toUpperCase();
-          drawCirclePortrait(c, img, cx, py, pr, initials, theme.accent, theme, isCurrent);
+          drawCirclePortrait(c, img, cx, py, pr, String(st.shortLabel || st.name || "?").slice(0, 2).toUpperCase(), theme.accent, theme, isCurrent);
         }
 
-        // 2. Numbered Circle Node on Timeline
         const nr = isCurrent ? (24 * (0.9 + 0.15 * pop)) : 21;
         if (isCurrent) {
           c.beginPath(); c.arc(cx, lineY, nr + 9, 0, Math.PI * 2);
@@ -1088,82 +1254,65 @@
           c.globalAlpha = colAlpha;
         }
         c.beginPath(); c.arc(cx, lineY, nr, 0, Math.PI * 2);
-        c.fillStyle = isCurrent ? theme.accent : theme.cardBg;
-        c.fill();
-        c.lineWidth = 3;
-        c.strokeStyle = (isCurrent || isDone) ? theme.accent : theme.trackBg;
-        c.stroke();
+        c.fillStyle = isCurrent ? theme.accent : theme.cardBg; c.fill();
+        c.lineWidth = 3; c.strokeStyle = (isCurrent || isDone) ? theme.accent : theme.trackBg; c.stroke();
 
-        c.fillStyle = isCurrent ? theme.accentText : ((isDone) ? theme.accent : theme.muted);
+        c.fillStyle = isCurrent ? theme.accentText : (isDone ? theme.accent : theme.muted);
         c.font = `800 ${isCurrent ? 20 : 17}px system-ui, sans-serif`;
         c.textAlign = "center"; c.textBaseline = "middle";
         c.fillText(String(i + 1), cx, lineY + 1);
 
-        // 3. Soft Pastel Color-Coded Time Pill BELOW Node
         const timeTxt = String(st.timeLabel || `Stage ${i + 1}`);
         const maxPillW = Math.min(148, stepX > 20 ? stepX * 0.82 : 148);
         c.font = `800 ${maxPillW < 115 ? 14.5 : 17}px system-ui, sans-serif`;
         const pw = Math.min(maxPillW, Math.max(82, c.measureText(timeTxt).width + 26));
-        const ph = 34;
-        const pillY = lineY + 36;
+        const ph = 34, pillY = lineY + 36;
 
         rrect(c, cx - pw / 2, pillY, pw, ph, 9);
-        c.fillStyle = isCurrent ? theme.accent : pillCol.bg;
-        c.fill();
-        c.lineWidth = isCurrent ? 2 : 1.2;
-        c.strokeStyle = isCurrent ? theme.accent : pillCol.border;
-        c.stroke();
+        c.fillStyle = isCurrent ? theme.accent : pillCol.bg; c.fill();
+        c.lineWidth = isCurrent ? 2 : 1.2; c.strokeStyle = isCurrent ? theme.accent : pillCol.border; c.stroke();
 
         c.fillStyle = isCurrent ? theme.accentText : pillCol.fg;
         c.textAlign = "center"; c.textBaseline = "middle";
         c.fillText(timeTxt.slice(0, 12), cx, pillY + ph / 2 + 1);
 
-        // 4. Short Species / Stage Name Below Pill
         c.textBaseline = "alphabetic";
         c.fillStyle = isCurrent ? theme.text : theme.muted;
         c.font = `${isCurrent ? "800" : "600"} ${maxPillW < 115 ? 14 : 16}px system-ui, sans-serif`;
-        const lbl = String(st.shortLabel || st.name || "");
-        drawWrapped(c, lbl, cx, pillY + ph + 24, maxPillW + 14, 19, 2, "center");
+        drawWrapped(c, String(st.shortLabel || st.name || ""), cx, pillY + ph + 24, maxPillW + 14, 19, 2, "center");
 
         c.restore();
       });
-
       c.restore();
     }
 
-    // --- Hybrid Bottom Spotlight Card ---
-    function drawSpotlightCard(c, st, idx, total, localFrac, theme) {
+    function drawSpotlightCard16(c, VW, st, idx, total, localFrac, theme) {
       const cardW = 1540, cardH = 388;
       const cx = (VW - cardW) / 2, cy = 592;
       const enter = easeOutCubic(Math.min(1, localFrac / 0.25));
-      const slideY = (1 - enter) * 18;
       const pillCol = getPillColors(idx, theme);
 
       c.save();
       c.globalAlpha = 0.2 + 0.8 * enter;
-      c.translate(0, slideY);
+      c.translate(0, (1 - enter) * 18);
 
       c.shadowColor = theme.shadowFocus; c.shadowBlur = 28; c.shadowOffsetY = 10;
       rrect(c, cx, cy, cardW, cardH, 24);
       c.fillStyle = theme.cardBg; c.fill();
       c.shadowBlur = 0; c.shadowOffsetY = 0;
 
-      c.save();
-      rrect(c, cx, cy, cardW, cardH, 24); c.clip();
+      c.save(); rrect(c, cx, cy, cardW, cardH, 24); c.clip();
       c.fillStyle = theme.accent; c.fillRect(cx, cy, cardW, 6);
       c.restore();
 
       rrect(c, cx, cy, cardW, cardH, 24);
       c.lineWidth = 1.5; c.strokeStyle = theme.cardBorder; c.stroke();
 
-      // Left Photo Box
-      const imgW = 420, imgH = cardH - 48;
-      const imgX = cx + 24, imgY = cy + 24;
+      const imgW = 420, imgH = cardH - 48, imgX = cx + 24, imgY = cy + 24;
       const img = getStageImgEntry(st, idx)?.img || null;
 
-      if (img) {
-        drawCover(c, img, imgX, imgY, imgW, imgH, 18);
-      } else {
+      if (img) drawCover(c, img, imgX, imgY, imgW, imgH, 18);
+      else {
         rrect(c, imgX, imgY, imgW, imgH, 18);
         c.fillStyle = pillCol.bg; c.fill();
         c.fillStyle = pillCol.fg; c.globalAlpha = 0.35;
@@ -1175,11 +1324,7 @@
       rrect(c, imgX, imgY, imgW, imgH, 18);
       c.lineWidth = 1.5; c.strokeStyle = theme.cardBorder; c.stroke();
 
-      // Right Content Area
-      const tx = imgX + imgW + 34;
-      const tw = cardW - (tx - cx) - 30;
-
-      // Top Metadata Pills (Stage # + Time + Trait Badge)
+      const tx = imgX + imgW + 34, tw = cardW - (tx - cx) - 30;
       let px = tx;
       const drawChip = (txt, bg, fg) => {
         c.font = "700 16px system-ui, sans-serif";
@@ -1194,27 +1339,20 @@
       if (st.timeLabel) drawChip(st.timeLabel, pillCol.bg, pillCol.fg);
       if (st.badge) drawChip(`★ ${st.badge}`, theme.chipBg, theme.text);
 
-      // Full Stage Name
       c.textBaseline = "alphabetic";
-      c.fillStyle = theme.text;
-      c.font = "800 40px system-ui, sans-serif";
+      c.fillStyle = theme.text; c.font = "800 40px system-ui, sans-serif";
       drawWrapped(c, st.name || "", tx, cy + 118, tw, 46, 2, "left");
 
-      // Clean Fact Box
       const fy = cy + 190, fh = cardH - (fy - cy) - 24;
       rrect(c, tx, fy, tw, fh, 16);
       c.fillStyle = theme.chipBg; c.fill();
 
-      c.fillStyle = theme.text;
-      c.font = "500 24px system-ui, sans-serif";
+      c.fillStyle = theme.text; c.font = "500 24px system-ui, sans-serif";
       drawWrapped(c, st.fact || "", tx + 22, fy + 44, tw - 44, 34, 4, "left");
-
       c.restore();
     }
 
-    // --- Full Infographic Chart Mode (Classic Reference Layout + Bottom Narrator Bar) ---
-    function drawFullInfographicMode(c, stages, activeIdx, localFrac, isOverview, theme) {
-      // Big clean infographic white card in center
+    function drawFullInfographic16(c, VW, stages, activeIdx, localFrac, isOverview, theme) {
       const boxW = 1720, boxH = 560, bx = (VW - boxW) / 2, by = 165;
       c.save();
       c.shadowColor = theme.shadow; c.shadowBlur = 24; c.shadowOffsetY = 8;
@@ -1224,14 +1362,11 @@
       c.lineWidth = 1.5; c.strokeStyle = theme.cardBorder; c.stroke();
       c.restore();
 
-      drawInfographicRow(c, stages, activeIdx, localFrac, isOverview, 465, 66, theme);
+      drawInfographicRow16(c, VW, stages, activeIdx, localFrac, isOverview, 465, 66, theme);
 
-      // Bottom Narrator / Caption Bar
       const st = stages[activeIdx];
       if (!st) return;
       const bw = 1580, bh = 162, nx = (VW - bw) / 2, ny = 776;
-      const pillCol = getPillColors(activeIdx, theme);
-
       c.save();
       c.shadowColor = theme.shadow; c.shadowBlur = 18; c.shadowOffsetY = 5;
       rrect(c, nx, ny, bw, bh, 20);
@@ -1239,8 +1374,7 @@
       c.shadowBlur = 0; c.shadowOffsetY = 0;
       c.lineWidth = 1.5; c.strokeStyle = theme.cardBorder; c.stroke();
 
-      c.save();
-      rrect(c, nx, ny, bw, bh, 20); c.clip();
+      c.save(); rrect(c, nx, ny, bw, bh, 20); c.clip();
       c.fillStyle = theme.accent; c.fillRect(nx, ny, 7, bh);
       c.restore();
 
@@ -1260,34 +1394,290 @@
       c.restore();
     }
 
-    // --- Cinematic Focus Mode (Smooth Horizontal Sliding for 10+ Stages) ---
-    function drawCinematicMode(c, stages, activeIdx, localFrac, theme) {
-      const pitch = 780;
+    /* =========================================================
+       9:16 VERTICAL SHORTS RENDERERS (Tailored for Reels & Shorts)
+       ========================================================= */
+    function drawHybrid9(c, VW, stages, activeIdx, localFrac, theme) {
+      const n = stages.length;
+      const st = stages[activeIdx];
+      if (!st) return;
+      const pillCol = getPillColors(activeIdx, theme);
+
+      // 1. Compact Horizontal Stepper Strip on Top (below Shorts header)
+      const leftPad = 86, rightPad = 86, lineY = 335;
+      const spanW = VW - leftPad - rightPad;
+      const stepX = n > 1 ? spanW / (n - 1) : 0;
+      const animProg = Math.min(n - 1, Math.max(0, activeIdx - 1 + easeOutCubic(Math.min(1, localFrac / 0.35))));
+
+      c.save();
+      c.strokeStyle = theme.trackBg; c.lineWidth = 6;
+      c.beginPath(); c.moveTo(leftPad, lineY); c.lineTo(VW - rightPad, lineY); c.stroke();
+
+      c.strokeStyle = theme.accent; c.lineWidth = 6.5;
+      c.beginPath(); c.moveTo(leftPad, lineY); c.lineTo(n > 1 ? leftPad + animProg * stepX : VW / 2, lineY); c.stroke();
+
+      stages.forEach((item, i) => {
+        const cx = n > 1 ? leftPad + i * stepX : VW / 2;
+        const isCur = i === activeIdx;
+        const isDone = i < activeIdx;
+        const isVis = state.reveal === "all" || i <= activeIdx;
+
+        if (!isVis) {
+          c.beginPath(); c.arc(cx, lineY, 9, 0, Math.PI * 2);
+          c.fillStyle = theme.cardBg; c.fill();
+          c.lineWidth = 2; c.strokeStyle = theme.trackBg; c.stroke();
+          return;
+        }
+
+        const nr = isCur ? 28 : 20;
+        if (isCur) {
+          c.beginPath(); c.arc(cx, lineY, nr + 9, 0, Math.PI * 2);
+          c.fillStyle = theme.accent; c.globalAlpha = 0.2; c.fill();
+          c.globalAlpha = 1;
+        }
+        c.beginPath(); c.arc(cx, lineY, nr, 0, Math.PI * 2);
+        c.fillStyle = isCur ? theme.accent : theme.cardBg; c.fill();
+        c.lineWidth = 3; c.strokeStyle = (isCur || isDone) ? theme.accent : theme.trackBg; c.stroke();
+
+        c.fillStyle = isCur ? theme.accentText : (isDone ? theme.accent : theme.muted);
+        c.font = `800 ${isCur ? 22 : 16}px system-ui, sans-serif`;
+        c.textAlign = "center"; c.textBaseline = "middle";
+        c.fillText(String(i + 1), cx, lineY + 1);
+
+        if (isCur && item.timeLabel) {
+          c.textBaseline = "alphabetic";
+          c.fillStyle = theme.accent; c.font = "800 22px system-ui, sans-serif";
+          c.fillText(String(item.timeLabel).slice(0, 12), Math.max(100, Math.min(VW - 100, cx)), lineY + 56);
+        }
+      });
+      c.restore();
+
+      // 2. Large Vertical Spotlight Card (Safe above Shorts bottom buttons)
+      const cardW = 940, cardH = 1170, cx = (VW - cardW) / 2, cy = 435;
+      const enter = easeOutCubic(Math.min(1, localFrac / 0.25));
+
+      c.save();
+      c.globalAlpha = 0.25 + 0.75 * enter;
+      c.translate(0, (1 - enter) * 20);
+
+      c.shadowColor = theme.shadowFocus; c.shadowBlur = 32; c.shadowOffsetY = 12;
+      rrect(c, cx, cy, cardW, cardH, 30);
+      c.fillStyle = theme.cardBg; c.fill();
+      c.shadowBlur = 0; c.shadowOffsetY = 0;
+
+      c.save(); rrect(c, cx, cy, cardW, cardH, 30); c.clip();
+      c.fillStyle = theme.accent; c.fillRect(cx, cy, cardW, 8);
+      c.restore();
+
+      rrect(c, cx, cy, cardW, cardH, 30);
+      c.lineWidth = 1.8; c.strokeStyle = theme.cardBorder; c.stroke();
+
+      const pad = 32;
+      const imgW = cardW - pad * 2, imgH = 540;
+      const img = getStageImgEntry(st, activeIdx)?.img || null;
+      if (img) drawCover(c, img, cx + pad, cy + pad, imgW, imgH, 22);
+      else {
+        rrect(c, cx + pad, cy + pad, imgW, imgH, 22);
+        c.fillStyle = pillCol.bg; c.fill();
+        c.fillStyle = pillCol.fg; c.globalAlpha = 0.35;
+        c.font = "800 130px system-ui, sans-serif";
+        c.textAlign = "center"; c.textBaseline = "middle";
+        c.fillText(`#${activeIdx + 1}`, VW / 2, cy + pad + imgH / 2 + 6);
+        c.globalAlpha = 0.25 + 0.75 * enter;
+      }
+      rrect(c, cx + pad, cy + pad, imgW, imgH, 22);
+      c.lineWidth = 1.5; c.strokeStyle = theme.cardBorder; c.stroke();
+
+      // Metadata Chips
+      let px = cx + pad;
+      const chipY = cy + pad + imgH + 28;
+      const drawChip = (txt, bg, fg) => {
+        if (!txt) return;
+        c.font = "800 22px system-ui, sans-serif";
+        const w = Math.min(380, c.measureText(txt).width + 34);
+        if (px + w > cx + cardW - pad) return;
+        rrect(c, px, chipY, w, 46, 12);
+        c.fillStyle = bg; c.fill();
+        c.fillStyle = fg; c.textAlign = "center"; c.textBaseline = "middle";
+        c.fillText(txt, px + w / 2, chipY + 24);
+        px += w + 12;
+      };
+      drawChip(`STAGE ${activeIdx + 1} / ${n}`, theme.accent, theme.accentText);
+      if (st.timeLabel) drawChip(st.timeLabel, pillCol.bg, pillCol.fg);
+      if (st.badge) drawChip(`★ ${st.badge}`, theme.chipBg, theme.text);
+
+      // Stage Title
+      c.textBaseline = "alphabetic";
+      c.fillStyle = theme.text; c.font = "800 46px system-ui, sans-serif";
+      drawWrapped(c, st.name || "", cx + pad, chipY + 104, cardW - pad * 2, 54, 2, "left");
+
+      // Fact Box
+      const fy = chipY + 186, fh = (cy + cardH - pad) - fy;
+      rrect(c, cx + pad, fy, cardW - pad * 2, fh, 20);
+      c.fillStyle = theme.chipBg; c.fill();
+      c.fillStyle = theme.text; c.font = "500 29px system-ui, sans-serif";
+      drawWrapped(c, st.fact || "", cx + pad + 26, fy + 50, cardW - pad * 2 - 52, 42, 5, "left");
+
+      c.restore();
+    }
+
+    // 9:16 Vertical Infographic Chart (Top-to-Bottom Arrowed Evolution Timeline)
+    function drawFullInfographic9(c, VW, stages, activeIdx, localFrac, isOverview, theme) {
+      const n = stages.length;
+      if (!n) return;
+      const cardW = 940, cardH = 1140, bx = (VW - cardW) / 2, by = 290;
+
+      c.save();
+      c.shadowColor = theme.shadow; c.shadowBlur = 24; c.shadowOffsetY = 8;
+      rrect(c, bx, by, cardW, cardH, 28);
+      c.fillStyle = theme.cardBg; c.fill();
+      c.shadowBlur = 0; c.shadowOffsetY = 0;
+      c.lineWidth = 1.5; c.strokeStyle = theme.cardBorder; c.stroke();
+
+      const topPad = 72, botPad = 76;
+      const startY = by + topPad, endY = by + cardH - botPad;
+      const stepY = n > 1 ? (endY - startY) / (n - 1) : 0;
+      const lineX = bx + (state.showPortraits ? 210 : 110);
+      const animProg = isOverview ? (n - 1) : Math.min(n - 1, Math.max(0, activeIdx - 1 + easeOutCubic(Math.min(1, localFrac / 0.35))));
+
+      // Vertical spine line + downward arrow
+      c.strokeStyle = theme.trackBg; c.lineWidth = 5.5;
+      c.beginPath(); c.moveTo(lineX, startY - 22); c.lineTo(lineX, endY + 26); c.stroke();
+
+      const activeEndY = n > 1 ? (startY + animProg * stepY) : (startY + endY) / 2;
+      c.strokeStyle = theme.accent; c.lineWidth = 6;
+      c.beginPath(); c.moveTo(lineX, startY - 22); c.lineTo(isOverview ? (endY + 26) : activeEndY, lineX * 0 + (isOverview ? (endY + 26) : activeEndY)); c.stroke();
+
+      c.fillStyle = (isOverview || activeIdx === n - 1) ? theme.accent : theme.trackBg;
+      c.beginPath();
+      c.moveTo(lineX, endY + 42); c.lineTo(lineX - 11, endY + 22); c.lineTo(lineX + 11, endY + 22);
+      c.closePath(); c.fill();
+
+      stages.forEach((st, i) => {
+        const cy = n > 1 ? startY + i * stepY : (startY + endY) / 2;
+        const isCur = !isOverview && i === activeIdx;
+        const isDone = isOverview || i < activeIdx;
+        const isVis = isOverview || state.reveal === "all" || i <= activeIdx;
+
+        if (!isVis) {
+          c.beginPath(); c.arc(lineX, cy, 9, 0, Math.PI * 2);
+          c.fillStyle = theme.cardBg; c.fill();
+          c.lineWidth = 2; c.strokeStyle = theme.trackBg; c.stroke();
+          return;
+        }
+
+        const colAlpha = (isCur || isDone) ? 1 : 0.45;
+        const pillCol = getPillColors(i, theme);
+        c.save(); c.globalAlpha = colAlpha;
+
+        // Subtle row highlight for active stage
+        if (isCur) {
+          const rowH = Math.min(118, stepY > 20 ? stepY * 0.88 : 118);
+          rrect(c, bx + 20, cy - rowH / 2, cardW - 40, rowH, 16);
+          c.fillStyle = theme.chipBg; c.fill();
+          c.lineWidth = 1.5; c.strokeStyle = theme.accent; c.stroke();
+        }
+
+        // Left Portrait
+        if (state.showPortraits) {
+          const pr = Math.min(44, stepY > 10 ? stepY * 0.36 : 44);
+          const img = getStageImgEntry(st, i)?.img || null;
+          drawCirclePortrait(c, img, bx + 104, cy, pr, String(st.shortLabel || st.name || "?").slice(0, 2).toUpperCase(), theme.accent, theme, isCur);
+        }
+
+        // Center Number Node
+        const nr = isCur ? 25 : 20;
+        c.beginPath(); c.arc(lineX, cy, nr, 0, Math.PI * 2);
+        c.fillStyle = isCur ? theme.accent : theme.cardBg; c.fill();
+        c.lineWidth = 3; c.strokeStyle = (isCur || isDone) ? theme.accent : theme.trackBg; c.stroke();
+        c.fillStyle = isCur ? theme.accentText : (isDone ? theme.accent : theme.muted);
+        c.font = `800 ${isCur ? 21 : 17}px system-ui, sans-serif`;
+        c.textAlign = "center"; c.textBaseline = "middle";
+        c.fillText(String(i + 1), lineX, cy + 1);
+
+        // Time Pill
+        const timeTxt = String(st.timeLabel || `#${i + 1}`);
+        const px = lineX + 42, pw = 148, ph = 38;
+        rrect(c, px, cy - ph / 2, pw, ph, 10);
+        c.fillStyle = isCur ? theme.accent : pillCol.bg; c.fill();
+        c.lineWidth = 1.2; c.strokeStyle = isCur ? theme.accent : pillCol.border; c.stroke();
+        c.fillStyle = isCur ? theme.accentText : pillCol.fg;
+        c.font = "800 19px system-ui, sans-serif";
+        c.textAlign = "center"; c.textBaseline = "middle";
+        c.fillText(timeTxt.slice(0, 11), px + pw / 2, cy + 1);
+
+        // Stage Label
+        c.textAlign = "left"; c.textBaseline = "middle";
+        c.fillStyle = isCur ? theme.text : theme.muted;
+        c.font = `${isCur ? "800" : "600"} 24px system-ui, sans-serif`;
+        c.fillText(String(st.shortLabel || st.name || "").slice(0, 28), px + pw + 22, cy + 1);
+
+        c.restore();
+      });
+      c.restore();
+
+      // Bottom Narrator Card
+      const st = stages[activeIdx];
+      if (!st) return;
+      const nbw = 940, nbh = 196, nx = (VW - nbw) / 2, ny = 1465;
+      c.save();
+      c.shadowColor = theme.shadow; c.shadowBlur = 18; c.shadowOffsetY = 5;
+      rrect(c, nx, ny, nbw, nbh, 22);
+      c.fillStyle = theme.cardBg; c.fill();
+      c.shadowBlur = 0; c.shadowOffsetY = 0;
+      c.lineWidth = 1.5; c.strokeStyle = theme.cardBorder; c.stroke();
+
+      c.save(); rrect(c, nx, ny, nbw, nbh, 22); c.clip();
+      c.fillStyle = theme.accent; c.fillRect(nx, ny, nbw, 7);
+      c.restore();
+
+      c.textAlign = "left"; c.textBaseline = "alphabetic";
+      c.fillStyle = theme.accent; c.font = "800 20px system-ui, sans-serif";
+      const badgeT = isOverview ? `COMPLETE EVOLUTION • ${n} STAGES` : `STAGE ${activeIdx + 1} • ${st.timeLabel || ""}${st.badge ? " • " + st.badge : ""}`;
+      c.fillText(badgeT.toUpperCase().slice(0, 48), nx + 28, ny + 44);
+
+      c.fillStyle = theme.text; c.font = "800 30px system-ui, sans-serif";
+      c.fillText((isOverview ? (state.data.title || "Complete") : (st.name || "")).slice(0, 38), nx + 28, ny + 86);
+
+      c.fillStyle = theme.muted; c.font = "500 23px system-ui, sans-serif";
+      const cap = isOverview
+        ? `From ${stages[0]?.shortLabel || stages[0]?.name} to ${stages[n - 1]?.shortLabel || stages[n - 1]?.name}.`
+        : (st.fact || "");
+      drawWrapped(c, cap, nx + 28, ny + 126, nbw - 56, 32, 2, "left");
+      c.restore();
+    }
+
+    // Cinematic Focus Mode (Works in both 16:9 and 9:16)
+    function drawCinematicMode(c, VW, VH, isV, stages, activeIdx, localFrac, theme) {
+      const pitch = isV ? 940 : 780;
       const smoothPos = activeIdx > 0 ? (activeIdx - 1 + easeOutCubic(Math.min(1, localFrac / 0.36))) : 0;
       const camX = smoothPos * pitch;
 
-      // Compact Top Progress Strip
-      const barW = 1200, bx = (VW - barW) / 2, by = 148;
-      rrect(c, bx, by, barW, 8, 4);
+      const barW = isV ? 820 : 1200, bx = (VW - barW) / 2, by = isV ? 298 : 148;
+      rrect(c, bx, by, barW, 9, 5);
       c.fillStyle = theme.trackBg; c.fill();
       const fillFrac = stages.length > 1 ? smoothPos / (stages.length - 1) : 1;
-      rrect(c, bx, by, Math.max(24, barW * fillFrac), 8, 4);
+      rrect(c, bx, by, Math.max(24, barW * fillFrac), 9, 5);
       c.fillStyle = theme.accent; c.fill();
+
+      const cw = isV ? 860 : 660;
+      const ch = isV ? 1190 : 720;
+      const cardCenterY = isV ? 950 : 585;
 
       stages.forEach((st, i) => {
         const cx = VW / 2 + i * pitch - camX;
-        if (cx < -500 || cx > VW + 500) return;
+        if (cx < -cw || cx > VW + cw) return;
         const dist = Math.abs(cx - VW / 2);
-        const focus = Math.max(0, 1 - dist / 650);
-        const scale = 0.84 + focus * 0.18;
+        const focus = Math.max(0, 1 - dist / (pitch * 0.85));
+        const scale = 0.84 + focus * 0.16;
         const pillCol = getPillColors(i, theme);
 
         c.save();
-        c.translate(cx, 585);
+        c.translate(cx, cardCenterY);
         c.scale(scale, scale);
         c.globalAlpha = 0.38 + focus * 0.62;
 
-        const cw = 660, ch = 720, x = -cw / 2, y = -ch / 2;
+        const x = -cw / 2, y = -ch / 2;
         c.shadowColor = focus > 0.4 ? theme.shadowFocus : theme.shadow;
         c.shadowBlur = focus > 0.4 ? 34 : 14; c.shadowOffsetY = 10;
         rrect(c, x, y, cw, ch, 26);
@@ -1297,87 +1687,88 @@
         c.strokeStyle = focus > 0.5 ? theme.accent : theme.cardBorder;
         c.stroke();
 
-        // Top Big Image
-        const imgW = cw - 40, imgH = 345;
+        const pad = isV ? 26 : 20;
+        const imgW = cw - pad * 2, imgH = isV ? 560 : 345;
         const img = getStageImgEntry(st, i)?.img || null;
-        if (img) drawCover(c, img, x + 20, y + 20, imgW, imgH, 18);
+        if (img) drawCover(c, img, x + pad, y + pad, imgW, imgH, 18);
         else {
-          rrect(c, x + 20, y + 20, imgW, imgH, 18);
+          rrect(c, x + pad, y + pad, imgW, imgH, 18);
           c.fillStyle = pillCol.bg; c.fill();
           c.fillStyle = pillCol.fg; c.globalAlpha = 0.38;
-          c.font = "800 100px system-ui, sans-serif";
+          c.font = `800 ${isV ? 120 : 100}px system-ui, sans-serif`;
           c.textAlign = "center"; c.textBaseline = "middle";
-          c.fillText(`#${i + 1}`, 0, y + 20 + imgH / 2);
+          c.fillText(`#${i + 1}`, 0, y + pad + imgH / 2);
           c.globalAlpha = 0.38 + focus * 0.62;
         }
 
-        // Time Pill Overlay
-        rrect(c, x + 34, y + 34, 150, 40, 10);
+        const pillW = isV ? 190 : 150, pillH = isV ? 48 : 40;
+        rrect(c, x + pad + 14, y + pad + 14, pillW, pillH, 11);
         c.fillStyle = theme.accent; c.fill();
-        c.fillStyle = theme.accentText; c.font = "800 20px system-ui, sans-serif";
+        c.fillStyle = theme.accentText; c.font = `800 ${isV ? 24 : 20}px system-ui, sans-serif`;
         c.textAlign = "center"; c.textBaseline = "middle";
-        c.fillText(String(st.timeLabel || `#${i + 1}`).slice(0, 12), x + 109, y + 55);
+        c.fillText(String(st.timeLabel || `#${i + 1}`).slice(0, 12), x + pad + 14 + pillW / 2, y + pad + 14 + pillH / 2 + 1);
 
-        // Title & Trait
         c.textBaseline = "alphabetic";
-        c.fillStyle = theme.text; c.font = "800 34px system-ui, sans-serif";
-        drawWrapped(c, st.name || "", x + 26, y + imgH + 66, cw - 52, 40, 2, "left");
+        c.fillStyle = theme.text; c.font = `800 ${isV ? 44 : 34}px system-ui, sans-serif`;
+        drawWrapped(c, st.name || "", x + pad, y + pad + imgH + (isV ? 66 : 54), cw - pad * 2, isV ? 52 : 40, 2, "left");
 
         if (st.badge) {
-          c.fillStyle = theme.accent; c.font = "700 18px system-ui, sans-serif";
+          c.fillStyle = theme.accent; c.font = `700 ${isV ? 24 : 18}px system-ui, sans-serif`;
           c.textAlign = "left";
-          c.fillText(`★ ${st.badge}`, x + 26, y + imgH + 148);
+          c.fillText(`★ ${st.badge}`, x + pad, y + pad + imgH + (isV ? 166 : 138));
         }
 
-        // Fact Box
-        const fy = y + imgH + 166, fh = ch - (fy - y) - 22;
-        rrect(c, x + 22, fy, cw - 44, fh, 16);
+        const fy = y + pad + imgH + (isV ? 192 : 156), fh = ch - (fy - y) - pad;
+        rrect(c, x + pad, fy, cw - pad * 2, fh, 16);
         c.fillStyle = theme.chipBg; c.fill();
-        c.fillStyle = theme.text; c.font = "500 21px system-ui, sans-serif";
-        drawWrapped(c, st.fact || "", x + 40, fy + 38, cw - 80, 30, 4, "left");
+        c.fillStyle = theme.text; c.font = `500 ${isV ? 27 : 21}px system-ui, sans-serif`;
+        drawWrapped(c, st.fact || "", x + pad + 20, fy + (isV ? 46 : 38), cw - pad * 2 - 40, isV ? 38 : 30, isV ? 5 : 4, "left");
 
         c.restore();
       });
     }
 
-    function drawIntro(c, t, theme) {
+    function drawIntro(c, VW, VH, isV, t, theme) {
       const f = Math.min(1, t / INTRO_SEC);
       const alpha = f > 0.8 ? 1 - (f - 0.8) / 0.2 : 1;
       const stages = state.data.stages || [];
       const firstT = stages[0]?.timeLabel || "Stage 1";
       const lastT = stages[stages.length - 1]?.timeLabel || `Stage ${stages.length}`;
+      const cw = isV ? 840 : 720, ch = isV ? 420 : 340;
+      const cx = (VW - cw) / 2, cy = (VH - ch) / 2;
 
       c.save(); c.globalAlpha = alpha;
       c.shadowColor = theme.shadowFocus; c.shadowBlur = 32; c.shadowOffsetY = 12;
-      rrect(c, VW / 2 - 360, 325, 720, 340, 26);
+      rrect(c, cx, cy, cw, ch, 26);
       c.fillStyle = theme.cardBg; c.fill();
       c.shadowBlur = 0; c.shadowOffsetY = 0;
 
-      c.save();
-      rrect(c, VW / 2 - 360, 325, 720, 340, 26); c.clip();
-      c.fillStyle = theme.accent; c.fillRect(VW / 2 - 360, 325, 720, 6);
+      c.save(); rrect(c, cx, cy, cw, ch, 26); c.clip();
+      c.fillStyle = theme.accent; c.fillRect(cx, cy, cw, 7);
       c.restore();
-      rrect(c, VW / 2 - 360, 325, 720, 340, 26);
+      rrect(c, cx, cy, cw, ch, 26);
       c.lineWidth = 1.5; c.strokeStyle = theme.cardBorder; c.stroke();
 
-      c.textAlign = "center";
-      c.fillStyle = theme.accent; c.font = "800 66px system-ui, sans-serif";
-      c.fillText(`${firstT}  →  ${lastT}`, VW / 2, 456);
+      c.textAlign = "center"; c.textBaseline = "alphabetic";
+      c.fillStyle = theme.accent; c.font = `800 ${isV ? 60 : 62}px system-ui, sans-serif`;
+      c.fillText(`${firstT}  →  ${lastT}`, VW / 2, cy + (isV ? 160 : 132));
 
-      c.fillStyle = theme.text; c.font = "800 28px system-ui, sans-serif";
-      c.fillText("EVOLUTION TIMELINE", VW / 2, 526);
+      c.fillStyle = theme.text; c.font = `800 ${isV ? 34 : 28}px system-ui, sans-serif`;
+      c.fillText("EVOLUTION TIMELINE", VW / 2, cy + (isV ? 235 : 200));
 
-      c.fillStyle = theme.muted; c.font = "600 21px system-ui, sans-serif";
-      c.fillText(`${stages.length} Key Evolutionary Stages`, VW / 2, 574);
+      c.fillStyle = theme.muted; c.font = `600 ${isV ? 25 : 21}px system-ui, sans-serif`;
+      c.fillText(`${stages.length} Key Evolutionary Stages`, VW / 2, cy + (isV ? 286 : 246));
 
-      rrect(c, VW / 2 - 200, 618, 400, 8, 4);
+      const bw = isV ? 520 : 400;
+      rrect(c, VW / 2 - bw / 2, cy + ch - 56, bw, 9, 5);
       c.fillStyle = theme.trackBg; c.fill();
-      rrect(c, VW / 2 - 200, 618, 400 * f, 8, 4);
+      rrect(c, VW / 2 - bw / 2, cy + ch - 56, bw * f, 9, 5);
       c.fillStyle = theme.accent; c.fill();
       c.restore();
     }
 
     function render(targetCtx, w, h, t, doSfx = false) {
+      const { VW, VH, isV } = getVirtualDims();
       targetCtx.setTransform(w / VW, 0, 0, h / VH, 0, 0);
       const theme = THEMES[state.theme] || THEMES.editorial;
       const stages = state.data.stages || [];
@@ -1390,20 +1781,25 @@
       const activeIdx = stages.length ? Math.min(stages.length - 1, Math.floor(activeT / state.pace)) : 0;
       const localFrac = isOutro ? 1 : Math.min(1, (activeT - activeIdx * state.pace) / state.pace);
 
-      // 1. Background (with optional blurred photo crossfade)
-      drawBackground(targetCtx, t, stages, activeIdx, localFrac, theme);
+      drawBackground(targetCtx, VW, VH, t, stages, activeIdx, localFrac, theme);
 
-      // 2. Clean Editorial Header
+      // Header
       targetCtx.textAlign = "center"; targetCtx.textBaseline = "alphabetic";
-      targetCtx.fillStyle = theme.text; targetCtx.font = "800 44px system-ui, sans-serif";
-      targetCtx.fillText(state.data.title || "", VW / 2, 64);
+      targetCtx.fillStyle = theme.text;
+      if (isV) {
+        targetCtx.font = "800 48px system-ui, sans-serif";
+        drawWrapped(targetCtx, state.data.title || "", VW / 2, 146, VW - 96, 56, 2, "center");
+        targetCtx.fillStyle = theme.muted; targetCtx.font = "600 25px system-ui, sans-serif";
+        targetCtx.fillText(String(state.data.subtitle || "").slice(0, 50), VW / 2, 242);
+      } else {
+        targetCtx.font = "800 44px system-ui, sans-serif";
+        targetCtx.fillText(state.data.title || "", VW / 2, 64);
+        targetCtx.fillStyle = theme.muted; targetCtx.font = "500 22px system-ui, sans-serif";
+        targetCtx.fillText(state.data.subtitle || "", VW / 2, 102);
+      }
 
-      targetCtx.fillStyle = theme.muted; targetCtx.font = "500 22px system-ui, sans-serif";
-      targetCtx.fillText(state.data.subtitle || "", VW / 2, 102);
-
-      // 3. Stage Content
       if (isIntro) {
-        drawIntro(targetCtx, t, theme);
+        drawIntro(targetCtx, VW, VH, isV, t, theme);
       } else if (stages.length) {
         if (doSfx && !isOutro && state.lastStageSfx !== activeIdx) {
           state.lastStageSfx = activeIdx;
@@ -1411,33 +1807,35 @@
         }
 
         if (isOutro) {
-          drawFullInfographicMode(targetCtx, stages, stages.length - 1, 1, true, theme);
+          if (isV) drawFullInfographic9(targetCtx, VW, stages, stages.length - 1, 1, true, theme);
+          else drawFullInfographic16(targetCtx, VW, stages, stages.length - 1, 1, true, theme);
         } else if (state.layout === "infographic") {
-          drawFullInfographicMode(targetCtx, stages, activeIdx, localFrac, false, theme);
+          if (isV) drawFullInfographic9(targetCtx, VW, stages, activeIdx, localFrac, false, theme);
+          else drawFullInfographic16(targetCtx, VW, stages, activeIdx, localFrac, false, theme);
         } else if (state.layout === "cinematic") {
-          drawCinematicMode(targetCtx, stages, activeIdx, localFrac, theme);
+          drawCinematicMode(targetCtx, VW, VH, isV, stages, activeIdx, localFrac, theme);
         } else {
-          // Default Hybrid Mode: Reference Infographic Row on Top + Spotlight Card Below
-          drawInfographicRow(targetCtx, stages, activeIdx, localFrac, false, 358, 56, theme);
-          drawSpotlightCard(targetCtx, stages[activeIdx], activeIdx, stages.length, localFrac, theme);
+          if (isV) drawHybrid9(targetCtx, VW, stages, activeIdx, localFrac, theme);
+          else {
+            drawInfographicRow16(targetCtx, VW, stages, activeIdx, localFrac, false, 358, 56, theme);
+            drawSpotlightCard16(targetCtx, VW, stages[activeIdx], activeIdx, stages.length, localFrac, theme);
+          }
         }
       }
 
-      // 4. Source Credit & Progress Strip
       if (state.data.source) {
-        targetCtx.textAlign = "right"; targetCtx.textBaseline = "alphabetic";
-        targetCtx.fillStyle = theme.muted; targetCtx.font = "500 17px system-ui, sans-serif";
-        targetCtx.fillText(state.data.source, VW - 28, VH - 18);
+        targetCtx.textBaseline = "alphabetic";
+        targetCtx.fillStyle = theme.muted; targetCtx.font = `500 ${isV ? 20 : 17}px system-ui, sans-serif`;
+        if (isV) { targetCtx.textAlign = "center"; targetCtx.fillText(state.data.source, VW / 2, 1715); }
+        else { targetCtx.textAlign = "right"; targetCtx.fillText(state.data.source, VW - 28, VH - 18); }
       }
       const p = Math.min(1, Math.max(0, t / (state.totalDur || 1)));
-      targetCtx.fillStyle = theme.trackBg;
-      targetCtx.fillRect(0, VH - 6, VW, 6);
-      targetCtx.fillStyle = theme.accent;
-      targetCtx.fillRect(0, VH - 6, VW * p, 6);
+      targetCtx.fillStyle = theme.trackBg; targetCtx.fillRect(0, VH - 8, VW, 8);
+      targetCtx.fillStyle = theme.accent; targetCtx.fillRect(0, VH - 8, VW * p, 8);
     }
 
     /* =========================================================
-       Playback & Export Engine
+       Playback & Mobile-Safe Video Export
        ========================================================= */
     function updateBar() {
       $("slider").value = Math.round((state.elapsed / (state.totalDur || 1)) * 1000);
@@ -1457,8 +1855,7 @@
       const dt = Math.min(0.05, Math.max(0.001, (now - state.lastWall) / 1000));
       state.lastWall = now; state.elapsed += dt;
       if (state.elapsed >= state.totalDur) {
-        state.elapsed = state.totalDur;
-        stopBgm();
+        state.elapsed = state.totalDur; stopBgm();
         render(ctx, canvas.width, canvas.height, state.elapsed, false);
         updateBar(); state.playing = false; $("btnPlay").textContent = "▶ Play";
         return;
@@ -1467,6 +1864,17 @@
       render(ctx, canvas.width, canvas.height, state.elapsed, true);
       updateBar();
       requestAnimationFrame(loop);
+    }
+
+    function pickMimeType(formatPref, withAudio) {
+      const mp4List = withAudio
+        ? ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4;codecs=avc1.4d4028,mp4a.40.2", "video/mp4"]
+        : ["video/mp4;codecs=avc1.42E01E", "video/mp4"];
+      const webmList = withAudio
+        ? ["video/webm;codecs=vp8,opus", "video/webm;codecs=vp9,opus", "video/webm"]
+        : ["video/webm;codecs=vp8", "video/webm;codecs=vp9", "video/webm"];
+      const candidates = formatPref === "webm" ? [...webmList, ...mp4List] : [...mp4List, ...webmList];
+      return candidates.find(m => { try { return MediaRecorder.isTypeSupported(m); } catch (_) { return false; } }) || "";
     }
 
     function downloadBlob(blob, name) {
@@ -1482,79 +1890,118 @@
       state.playing = false; stopBgm();
       state.exporting = true; state.cancel = false; state.lastStageSfx = -1;
 
-      const res = Number($("selRes").value), fps = Number($("selFps").value);
-      const outW = res === 1080 ? 1920 : 1280, outH = res === 1080 ? 1080 : 720;
+      $("downloadReadyBox").classList.add("hidden");
+      if (state.lastExportUrl) { URL.revokeObjectURL(state.lastExportUrl); state.lastExportUrl = null; }
+
+      const res = Number($("selRes").value), fps = Number($("selFps").value), formatPref = $("selFormat").value;
+      const isV = state.aspect === "9:16";
+      const outW = isV ? (res === 1080 ? 1080 : 720) : (res === 1080 ? 1920 : 1280);
+      const outH = isV ? (res === 1080 ? 1920 : 1280) : (res === 1080 ? 1080 : 720);
       canvas.width = outW; canvas.height = outH;
+      render(ctx, outW, outH, 0, false);
 
       $("progBox").classList.remove("hidden");
       $("progFill").style.width = "0%";
-      $("progTxt").textContent = `Recording ${outW}×${outH} @ ${fps}fps... Tab khula rakhein.`;
+      $("progTxt").textContent = `Recording ${state.aspect} (${outW}×${outH}) @ ${fps}fps... Screen ON rakhein.`;
       $("btnExportVid").disabled = true; $("btnStop").disabled = false;
 
-      const hasAudio = state.sfx || Boolean(state.bgmBuffer);
-      if (hasAudio) ensureAudio(true, true);
+      const wantAudio = state.exportAudio && (state.sfx || Boolean(state.bgmBuffer));
+      let audioAttached = false;
+      if (wantAudio) {
+        const ac = ensureAudio(true, true);
+        if (ac && state.audioDest) { startAudioKeepAlive(); audioAttached = true; }
+      }
 
       const vStream = canvas.captureStream(fps);
       const tracks = [...vStream.getVideoTracks()];
-      if (hasAudio && state.audioDest) tracks.push(...state.audioDest.stream.getAudioTracks());
+      if (audioAttached && state.audioDest) tracks.push(...state.audioDest.stream.getAudioTracks());
       const stream = new MediaStream(tracks);
 
-      const mimes = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm"];
-      const mimeType = mimes.find(m => MediaRecorder.isTypeSupported(m)) || "";
+      const mimeType = pickMimeType(formatPref, audioAttached);
       const chunks = [];
-      const rec = new MediaRecorder(stream, {
-        mimeType: mimeType || undefined,
-        videoBitsPerSecond: res === 1080 ? 8_000_000 : 4_500_000
-      });
-      rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+      let rec;
+      try {
+        rec = new MediaRecorder(stream, {
+          mimeType: mimeType || undefined,
+          videoBitsPerSecond: res === 1080 ? 7_500_000 : 4_200_000
+        });
+      } catch (_) { rec = new MediaRecorder(stream); }
+
+      rec.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
       const done = new Promise(r => rec.onstop = r);
 
-      if (state.bgmBuffer) startBgm(0, true);
-      rec.start(250);
+      if (audioAttached && state.bgmBuffer) startBgm(0, true);
+      rec.start();
       const t0 = performance.now();
+      let recordedMs = 0;
 
       await new Promise(resolve => {
         function step(now) {
-          if (state.cancel) return resolve();
+          if (state.cancel) { recordedMs = Math.max(500, now - t0); return resolve(); }
           const t = (now - t0) / 1000;
           const ct = Math.min(t, state.totalDur);
-          const pct = Math.min(100, Math.round((t / state.totalDur) * 100));
+          const pct = Math.min(100, Math.round((ct / state.totalDur) * 100));
           $("progFill").style.width = pct + "%";
-          $("progTxt").textContent = `Exporting Video: ${pct}% (${fmtTime(t)} / ${fmtTime(state.totalDur)})`;
-          updateBgmGain(ct);
+          $("progTxt").textContent = `Exporting ${state.aspect}: ${pct}% (${fmtTime(ct)} / ${fmtTime(state.totalDur)})`;
+          if (audioAttached) updateBgmGain(ct);
           render(ctx, outW, outH, ct, true);
           state.elapsed = ct;
           updateBar();
-          if (t >= state.totalDur) return resolve();
+          if (t >= state.totalDur) { recordedMs = Math.round(state.totalDur * 1000); return resolve(); }
           requestAnimationFrame(step);
         }
         requestAnimationFrame(step);
       });
 
-      stopBgm();
+      stopBgm(); stopAudioKeepAlive();
       if (rec.state !== "inactive") rec.stop();
       await done;
 
       if (!state.cancel && chunks.length) {
-        const ext = mimeType.includes("mp4") ? "mp4" : "webm";
-        const blob = new Blob(chunks, { type: mimeType || "video/webm" });
-        downloadBlob(blob, `evolution_pro_${res}p.${ext}`);
-        $("progTxt").textContent = `Saved! evolution_pro_${res}p.${ext} (${(blob.size / 1048576).toFixed(1)} MB)`;
+        const finalMime = rec.mimeType || mimeType || "video/webm";
+        const isMp4 = finalMime.includes("mp4");
+        const ext = isMp4 ? "mp4" : "webm";
+        let blob = new Blob(chunks, { type: finalMime });
+
+        if (!isMp4) {
+          $("progTxt").textContent = "Finalizing WebM duration metadata...";
+          blob = await patchWebmDuration(blob, recordedMs || Math.round(state.totalDur * 1000));
+        }
+
+        const ratioTag = isV ? "9x16_shorts" : "16x9";
+        const fileName = `evolution_${ratioTag}_${res}p.${ext}`;
+        const url = URL.createObjectURL(blob);
+        state.lastExportUrl = url;
+
+        $("readyInfo").textContent = `✅ Ready: ${fileName} (${(blob.size / 1048576).toFixed(1)} MB • ${fmtTime(state.totalDur)})`;
+        $("exportPreviewVid").src = url;
+        $("btnManualDownload").href = url;
+        $("btnManualDownload").download = fileName;
+        $("downloadReadyBox").classList.remove("hidden");
+        $("progTxt").textContent = `Complete! File ready below (${fileName}).`;
+
+        try {
+          const a = document.createElement("a");
+          a.href = url; a.download = fileName;
+          document.body.appendChild(a); a.click(); a.remove();
+        } catch (_) {}
       } else {
         $("progTxt").textContent = "Export cancelled.";
       }
 
-      canvas.width = 1280; canvas.height = 720;
+      applyPreviewCanvasSize();
       state.exporting = false;
       $("btnExportVid").disabled = false; $("btnStop").disabled = true;
       render(ctx, canvas.width, canvas.height, state.elapsed, false);
     }
 
     function saveSnapshot() {
+      const { VW, VH } = getVirtualDims();
       const off = document.createElement("canvas");
-      off.width = 1920; off.height = 1080;
-      render(off.getContext("2d"), 1920, 1080, state.elapsed, false);
-      off.toBlob(blob => downloadBlob(blob, `evolution_pro_frame_${Math.round(state.elapsed)}s.png`), "image/png");
+      off.width = VW; off.height = VH;
+      render(off.getContext("2d"), VW, VH, state.elapsed, false);
+      const tag = state.aspect === "9:16" ? "9x16" : "16x9";
+      off.toBlob(blob => downloadBlob(blob, `evolution_${tag}_${Math.round(state.elapsed)}s.png`), "image/png");
     }
 
     /* =========================================================
@@ -1565,6 +2012,11 @@
       document.querySelectorAll(".panel").forEach(x => x.classList.remove("active"));
       b.classList.add("active"); $("tab-" + b.dataset.tab).classList.add("active");
     }));
+
+    $("btnRatio16").addEventListener("click", () => setAspectRatio("16:9"));
+    $("btnRatio9").addEventListener("click", () => setAspectRatio("9:16"));
+    $("selAspectDesign").addEventListener("change", e => setAspectRatio(e.target.value));
+    $("selAspectExport").addEventListener("change", e => setAspectRatio(e.target.value));
 
     $("btnPlay").addEventListener("click", () => {
       if (state.exporting) return;
@@ -1593,10 +2045,8 @@
       state.data.title = $("inpTitle").value;
       state.data.subtitle = $("inpSubtitle").value;
       state.data.source = $("inpSource").value;
-      state.theme = $("selTheme").value;
-      state.data.theme = state.theme;
-      state.layout = $("selLayout").value;
-      state.reveal = $("selReveal").value;
+      state.theme = $("selTheme").value; state.data.theme = state.theme;
+      state.layout = $("selLayout").value; state.reveal = $("selReveal").value;
       $("txtJson").value = JSON.stringify(state.data, null, 2);
       if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
     };
@@ -1618,18 +2068,16 @@
     $("chkIntro").addEventListener("change", e => { state.intro = e.target.checked; recalcDur(); resetPlayback(); });
     $("chkOutro").addEventListener("change", e => { state.outro = e.target.checked; recalcDur(); updateBar(); });
     $("chkSfx").addEventListener("change", e => { state.sfx = e.target.checked; });
+    $("chkExportAudio").addEventListener("change", e => { state.exportAudio = e.target.checked; });
 
-    // Bulk Photos Upload + Persistent IndexedDB Save
     $("inpBulkImages").addEventListener("change", async e => {
       for (const f of Array.from(e.target.files || [])) {
         const entry = await blobToEntry(f, f.name);
         if (entry) {
           const low = f.name.toLowerCase();
           const base = low.replace(/\.[^.]+$/, "");
-          state.photoLib.set(low, entry);
-          state.photoLib.set(base, entry);
-          await savePhotoDB(low, f.name, f);
-          await savePhotoDB(base, f.name, f);
+          state.photoLib.set(low, entry); state.photoLib.set(base, entry);
+          await savePhotoDB(low, f.name, f); await savePhotoDB(base, f.name, f);
         }
       }
       refreshPhotoListUI();
@@ -1637,19 +2085,15 @@
     });
 
     $("btnClearImg").addEventListener("click", async () => {
-      state.photoLib.clear();
-      state.stageDirectImgs.clear();
-      $("inpBulkImages").value = "";
-      await clearAllPhotosDB();
+      state.photoLib.clear(); state.stageDirectImgs.clear();
+      $("inpBulkImages").value = ""; await clearAllPhotosDB();
       refreshPhotoListUI();
       if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
     });
 
-    // MP3 Background Music Controls
     $("inpBgm").addEventListener("change", async e => {
       const f = e.target.files?.[0]; if (!f) return;
-      stopBgm();
-      $("bgmStatus").textContent = "Decoding audio...";
+      stopBgm(); $("bgmStatus").textContent = "Decoding audio...";
       try {
         const ac = ensureAudio(false, true);
         if (!ac) throw new Error("Web Audio unavailable");
@@ -1660,8 +2104,7 @@
         $("bgmStatus").textContent = `${nm} (${fmtTime(decoded.duration)})`;
         if (state.playing) startBgm(state.elapsed, false);
       } catch (err) {
-        state.bgmBuffer = null;
-        $("bgmStatus").textContent = "Audio decode failed";
+        state.bgmBuffer = null; $("bgmStatus").textContent = "Audio decode failed";
         alert("Valid MP3/WAV file upload karein.\n" + err.message);
       }
     });
@@ -1676,7 +2119,6 @@
     $("chkBgmLoop").addEventListener("change", e => { state.bgmLoop = e.target.checked; if (state.bgmSource) state.bgmSource.loop = state.bgmLoop; });
     $("chkBgmFade").addEventListener("change", e => { state.bgmFade = e.target.checked; updateBgmGain(state.elapsed); });
 
-    // Presets & Data
     $("btnPreset").addEventListener("click", () => {
       const p = $("selPreset").value;
       if (p === "life") state.data = buildLifePreset();
@@ -1693,12 +2135,9 @@
         const c = line.split(line.includes("\t") ? "\t" : ",").map(s => s.trim().replace(/^"|"$/g, ""));
         if (!c[0] && !c[1]) continue;
         stages.push({
-          timeLabel: c[0] || "",
-          name: c[1] || `Stage ${stages.length + 1}`,
-          shortLabel: c[2] || c[1] || "",
-          badge: c[3] || "",
-          image: c[4] || `${stages.length + 1}.jpg`,
-          fact: c[5] || ""
+          timeLabel: c[0] || "", name: c[1] || `Stage ${stages.length + 1}`,
+          shortLabel: c[2] || c[1] || "", badge: c[3] || "",
+          image: c[4] || `${stages.length + 1}.jpg`, fact: c[5] || ""
         });
       }
       if (!stages.length) return alert("Valid rows nahi mile!");
@@ -1723,6 +2162,7 @@
     $("btnStop").addEventListener("click", () => { state.cancel = true; });
     $("btnSnap").addEventListener("click", saveSnapshot);
 
+    applyPreviewCanvasSize();
     syncUI();
     restoreSavedPhotos();
   </script>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Format 7: 3D Planet & Size Comparison Studio (Persistent Library)</title>
+  <title>Format 7 PRO: 3D Planet Studio (Slow Spin + 9:16 Shorts + Mobile-Safe)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
@@ -28,21 +28,35 @@
       height: 100vh;
       overflow: hidden;
     }
-    .shell { display: grid; grid-template-columns: 1fr 390px; height: 100vh; }
+    .shell { display: grid; grid-template-columns: 1fr 405px; height: 100vh; }
 
     /* Left Preview Stage */
-    .stage { display: flex; flex-direction: column; padding: 16px 20px; gap: 12px; min-width: 0; }
-    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
-    .brand h1 { font-size: 16.5px; font-weight: 800; letter-spacing: -0.2px; }
+    .stage { display: flex; flex-direction: column; padding: 14px 18px; gap: 10px; min-width: 0; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 9px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+    .brand h1 { font-size: 16px; font-weight: 800; letter-spacing: -0.2px; }
     .brand span {
-      font-size: 11px; background: #dbeafe; color: #1d4ed8;
-      padding: 3px 8px; border-radius: 999px; margin-left: 6px; font-weight: 700;
+      font-size: 10.5px; background: #dbeafe; color: #1d4ed8;
+      padding: 3px 8px; border-radius: 999px; margin-left: 4px; font-weight: 700;
     }
+    .top-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* Instant 16:9 / 9:16 Switch */
+    .ratio-switch {
+      display: inline-flex; background: var(--panel); border: 1px solid var(--border-strong);
+      border-radius: 10px; padding: 3px; gap: 3px;
+    }
+    .ratio-btn {
+      border: none; background: transparent; color: var(--muted);
+      padding: 5px 11px; border-radius: 7px; font-size: 12px; font-weight: 700;
+      cursor: pointer; transition: 0.15s;
+    }
+    .ratio-btn.active { background: var(--accent); color: #ffffff; }
+
     .badge {
-      font-size: 12px; color: var(--muted); background: var(--panel);
-      border: 1px solid var(--border); padding: 5px 13px; border-radius: 999px; font-weight: 600;
+      font-size: 11.5px; color: var(--muted); background: var(--panel);
+      border: 1px solid var(--border); padding: 5px 11px; border-radius: 999px; font-weight: 600;
     }
 
     .canvas-box {
@@ -51,20 +65,20 @@
       padding: 12px; min-height: 0; overflow: hidden;
     }
     canvas {
-      max-width: 100%; max-height: 100%; aspect-ratio: 16 / 9;
+      max-width: 100%; max-height: 100%;
       border-radius: 10px; background: #121620;
       box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
     }
 
     .transport {
       display: flex; align-items: center; gap: 10px; background: var(--panel);
-      border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px;
+      border: 1px solid var(--border); border-radius: 12px; padding: 9px 14px;
       box-shadow: var(--shadow);
     }
-    #slider { flex: 1; accent-color: var(--accent); cursor: pointer; }
-    .time { font-family: ui-monospace, monospace; font-size: 12px; color: var(--muted); min-width: 96px; text-align: right; font-weight: 600; }
+    #slider { flex: 1; accent-color: var(--accent); cursor: pointer; min-width: 80px; }
+    .time { font-family: ui-monospace, monospace; font-size: 12px; color: var(--muted); min-width: 92px; text-align: right; font-weight: 600; }
 
-    /* Right Minimalist Sidebar */
+    /* Right Sidebar */
     .sidebar {
       background: var(--panel); border-left: 1px solid var(--border);
       display: flex; flex-direction: column; height: 100vh;
@@ -110,9 +124,11 @@
       background: var(--card); border: 1px solid var(--border); padding: 12px; border-radius: 11px;
     }
     .chk { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #334155; cursor: pointer; }
-    .chk input { width: 15px; height: 15px; accent-color: var(--accent); }
+    .chk input { width: 15px; height: 15px; accent-color: var(--accent); flex-shrink: 0; }
 
     .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      text-decoration: none;
       background: var(--surface-2); color: var(--text); border: 1px solid var(--border-strong);
       border-radius: 8px; padding: 8px 12px; font-size: 12.5px; font-weight: 600;
       cursor: pointer; text-align: center; transition: 0.15s;
@@ -130,7 +146,7 @@
 
     .lib-tags {
       display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px;
-      max-height: 115px; overflow-y: auto;
+      max-height: 110px; overflow-y: auto;
     }
     .lib-chip {
       font-size: 11px; font-weight: 600; background: #ffffff;
@@ -139,14 +155,23 @@
     }
 
     .prog-box { background: var(--card); border: 1px solid var(--border); border-radius: 11px; padding: 12px; }
-    .prog-box.hidden { display: none; }
     .track { height: 8px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
     .fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.15s; }
     .prog-txt { font-size: 11.5px; color: var(--muted); margin-top: 7px; font-weight: 600; }
 
+    .download-ready {
+      background: #ecfdf5; border: 1.5px solid #6ee7b7; border-radius: 11px;
+      padding: 12px; display: flex; flex-direction: column; gap: 9px;
+    }
+    .download-ready strong { font-size: 12.5px; color: #065f46; }
+    .download-ready video {
+      width: 100%; max-height: 210px; border-radius: 8px; background: #0f172a;
+    }
+
     @media (max-width: 960px) {
       body { height: auto; overflow: auto; }
       .shell { grid-template-columns: 1fr; height: auto; }
+      .canvas-box { min-height: 250px; max-height: 62vh; }
       .sidebar { height: auto; border-left: none; border-top: 1px solid var(--border); }
     }
   </style>
@@ -157,13 +182,21 @@
       <div class="topbar">
         <div class="brand">
           <span class="dot"></span>
-          <h1>3D Planet Studio <span>FORMAT 7 • SAVED LIBRARY</span></h1>
+          <h1>3D Planet Studio <span>16:9 + 9:16 SHORTS</span></h1>
         </div>
-        <div id="statusBadge" class="badge">Ready</div>
+        <div class="top-controls">
+          <div class="ratio-switch" role="group" aria-label="Aspect Ratio">
+            <button id="btnRatio16" class="ratio-btn active" data-ratio="16:9">📺 16:9 Video</button>
+            <button id="btnRatio9" class="ratio-btn" data-ratio="9:16">📱 9:16 Shorts</button>
+          </div>
+          <div id="statusBadge" class="badge">Ready</div>
+        </div>
       </div>
+
       <div class="canvas-box">
         <canvas id="stageCanvas" width="1280" height="720"></canvas>
       </div>
+
       <div class="transport">
         <button id="btnPlay" class="btn primary">▶ Play</button>
         <button id="btnReset" class="btn">⏮ Reset</button>
@@ -175,13 +208,21 @@
     <aside class="sidebar">
       <nav class="tabs">
         <button class="tab-btn active" data-tab="design">3D Style</button>
-        <button class="tab-btn" data-tab="library">Saved Media</button>
+        <button class="tab-btn" data-tab="library">Media &amp; Audio</button>
         <button class="tab-btn" data-tab="data">Data</button>
         <button class="tab-btn" data-tab="export">Export</button>
       </nav>
 
       <!-- TAB 1: 3D STYLE & DESIGN -->
       <section id="tab-design" class="panel active">
+        <div class="box">
+          <label>Video Format / Aspect Ratio</label>
+          <select id="selAspectDesign" class="mt">
+            <option value="16:9" selected>16:9 Landscape — YouTube Full Video</option>
+            <option value="9:16">9:16 Vertical — YouTube Shorts / Reels</option>
+          </select>
+        </div>
+
         <div class="field">
           <label>Video Title</label>
           <input id="inpTitle" type="text" />
@@ -196,7 +237,7 @@
         </div>
 
         <div class="box">
-          <label>3D Sphere & Rotation Look</label>
+          <label>3D Sphere &amp; Slow Rotation Controls</label>
           <div class="row2 mt">
             <div class="field">
               <label>3D Shading Style</label>
@@ -207,16 +248,21 @@
               </select>
             </div>
             <div class="field">
-              <label>Auto-Spin Rotation</label>
+              <label>Rotation Preset</label>
               <select id="selSpin">
-                <option value="gentle" selected>Gentle 3D Spin</option>
-                <option value="medium">Steady Spin</option>
+                <option value="ultra">Ultra Slow (Realistic)</option>
+                <option value="slow" selected>Slow &amp; Smooth</option>
+                <option value="gentle">Gentle Spin</option>
                 <option value="off">Static (No Spin)</option>
               </select>
             </div>
           </div>
           <div class="field mt">
-            <label>3D Light & Shadow Depth: <strong id="valLight">72%</strong></label>
+            <label>Fine-Tune Spin Speed: <strong id="valSpinSpeed">0.045 (Slow)</strong></label>
+            <input id="inpSpinSpeed" type="range" min="0" max="0.18" step="0.005" value="0.045" />
+          </div>
+          <div class="field mt">
+            <label>3D Light &amp; Shadow Depth: <strong id="valLight">72%</strong></label>
             <input id="inpLight" type="range" min="20" max="95" step="2" value="72" />
           </div>
         </div>
@@ -226,9 +272,9 @@
             <label>Eye-Friendly Theme</label>
             <select id="selTheme">
               <option value="slate" selected>Soft Matte Dark (Space)</option>
-              <option value="editorial">Clean White & Soft Blue</option>
+              <option value="editorial">Clean White &amp; Soft Blue</option>
               <option value="sage">Soft Sage Green</option>
-              <option value="sky">Calm Sky & Mist Blue</option>
+              <option value="sky">Calm Sky &amp; Mist Blue</option>
               <option value="paper">Warm Cream Paper</option>
             </select>
           </div>
@@ -260,16 +306,16 @@
           <label class="chk"><input id="chkZoom" type="checkbox" checked /><span>Dynamic Camera Zoom-Out</span></label>
           <label class="chk"><input id="chkRings" type="checkbox" checked /><span>Auto Ring Accent on Saturn-Type Items</span></label>
           <label class="chk"><input id="chkSlowMo" type="checkbox" checked /><span>Top 5 Suspense Slow-Mo</span></label>
-          <label class="chk"><input id="chkIntro" type="checkbox" checked /><span>3-Sec Clean Intro</span></label>
+          <label class="chk"><input id="chkIntro" type="checkbox" checked /><span>3-Sec Clean Intro (Untick for Fast Shorts)</span></label>
           <label class="chk"><input id="chkSfx" type="checkbox" checked /><span>Soft Audio SFX</span></label>
         </div>
       </section>
 
-      <!-- TAB 2: ONE-TIME PERSISTENT PHOTO & SPACE BG LIBRARY -->
+      <!-- TAB 2: PERSISTENT PHOTOS, SPACE BG & MP3 AUDIO -->
       <section id="tab-library" class="panel">
         <div class="box">
           <label>1. One-Time Planet / Object Photos (Saved in Browser)</label>
-          <p class="hint">Ek baar photos upload karein (naam rakhein: <code>earth.jpg</code>, <code>jupiter.png</code>, <code>sun.jpg</code> ya <code>1.jpg</code>..<code>11.jpg</code>). Agli baar naya JSON daalne par ye photos apne aap kaam karengi!</p>
+          <p class="hint">Ek baar photos upload karein (<code>earth.jpg</code>, <code>jupiter.png</code>, <code>sun.jpg</code> ya <code>1.jpg</code>..<code>11.jpg</code>). Agli baar naya JSON daalne par apne aap match hongi.</p>
           <input id="inpBulkPhotos" type="file" accept="image/*" multiple />
           <div class="inline mt">
             <span id="libPhotoCount" class="stat">0 saved photos</span>
@@ -280,7 +326,6 @@
 
         <div class="box">
           <label>2. One-Time Space / Nebula Backdrop (Saved in Browser)</label>
-          <p class="hint">Ek baar apni space photo upload kar lein — har naye video mein use kar sakein.</p>
           <input id="inpSpaceBg" type="file" accept="image/*" />
           <div class="inline mt">
             <span id="spaceBgStatus" class="stat">No space backdrop saved</span>
@@ -290,6 +335,23 @@
           <div class="field mt">
             <label>Backdrop Blur: <strong id="valBgBlur">2 px</strong></label>
             <input id="inpBgBlur" type="range" min="0" max="30" step="2" value="2" />
+          </div>
+        </div>
+
+        <div class="box">
+          <label>3. Background Music (MP3 / WAV / OGG)</label>
+          <input id="inpBgm" type="file" accept="audio/*" />
+          <div class="inline mt">
+            <span id="bgmStatus" class="stat">No music loaded</span>
+            <button id="btnClearBgm" class="btn sm danger">Clear</button>
+          </div>
+          <div class="field mt">
+            <label>Music Volume: <strong id="valBgmVol">24%</strong></label>
+            <input id="inpBgmVol" type="range" min="0" max="100" step="2" value="24" />
+          </div>
+          <div class="row2 mt">
+            <label class="chk"><input id="chkBgmLoop" type="checkbox" checked /><span>Auto-Loop</span></label>
+            <label class="chk"><input id="chkBgmFade" type="checkbox" checked /><span>2s Fade-Out</span></label>
           </div>
         </div>
       </section>
@@ -329,10 +391,18 @@
         </div>
       </section>
 
-      <!-- TAB 4: EXPORT -->
+      <!-- TAB 4: EXPORT (16:9 / 9:16 + MOBILE-SAFE) -->
       <section id="tab-export" class="panel">
         <div class="box">
-          <label>Batch Export Range (100 Items Safe)</label>
+          <label>1. Choose Export Aspect Ratio</label>
+          <select id="selAspectExport" class="mt">
+            <option value="16:9" selected>16:9 Landscape (YouTube — 1280×720 / 1920×1080)</option>
+            <option value="9:16">9:16 Vertical (Shorts / Reels — 720×1280 / 1080×1920)</option>
+          </select>
+        </div>
+
+        <div class="box">
+          <label>2. Batch Export Range (100 Items Safe)</label>
           <div class="row2 mt">
             <div class="field"><label>From Rank</label><input id="inpFrom" type="number" min="1" value="11" /></div>
             <div class="field"><label>To Rank</label><input id="inpTo" type="number" min="1" value="1" /></div>
@@ -347,13 +417,13 @@
         </div>
 
         <div class="box">
-          <label>Direct Video Export (No OBS Needed)</label>
+          <label>3. Mobile-Safe Direct Video Export</label>
           <div class="row2 mt">
             <div class="field">
-              <label>Resolution</label>
+              <label>Quality</label>
               <select id="selRes">
-                <option value="720" selected>720p (Fast / Safe)</option>
-                <option value="1080">1080p Full HD</option>
+                <option value="720" selected>720p HD (Mobile Safe)</option>
+                <option value="1080">1080p Full HD (Laptop Best)</option>
               </select>
             </div>
             <div class="field">
@@ -364,20 +434,41 @@
               </select>
             </div>
           </div>
+          <div class="field mt">
+            <label>Video Container Format</label>
+            <select id="selFormat">
+              <option value="auto" selected>Auto (Clean MP4 / Patched WebM)</option>
+              <option value="mp4">MP4 Preferred (Gallery / VITA Best)</option>
+              <option value="webm">WebM (Duration Header Patched)</option>
+            </select>
+          </div>
+          <label class="chk mt">
+            <input id="chkExportAudio" type="checkbox" checked />
+            <span>Include Audio (Untick for Ultra-Safe Silent Export on Mobile)</span>
+          </label>
           <div class="inline mt">
             <button id="btnExportVid" class="btn primary full">🎬 Export 3D Video</button>
             <button id="btnStop" class="btn danger" disabled>Stop</button>
           </div>
         </div>
 
-        <div class="box">
-          <label>Instant Snapshot / Thumbnail PNG</label>
-          <button id="btnSnap" class="btn success full mt">📸 Save Current Frame (1920×1080 PNG)</button>
-        </div>
-
         <div id="progBox" class="prog-box hidden">
           <div class="track"><div id="progFill" class="fill"></div></div>
           <p id="progTxt" class="prog-txt">Ready...</p>
+        </div>
+
+        <!-- Mobile-Safe Manual Download Box -->
+        <div id="downloadReadyBox" class="download-ready hidden">
+          <strong id="readyInfo">✅ Video Ready!</strong>
+          <video id="exportPreviewVid" controls playsinline></video>
+          <a id="btnManualDownload" class="btn success full" href="#" download>⬇️ Tap to Save Video to Device</a>
+          <p class="hint" style="margin-top:0;">Agar mobile browser auto-save na kare, toh upar green button par tap karein.</p>
+        </div>
+
+        <div class="box">
+          <label>Instant Snapshot / Thumbnail PNG</label>
+          <p class="hint">Active ratio ke hisaab se <code>1920×1080</code> (16:9) ya <code>1080×1920</code> (9:16) PNG save hoga.</p>
+          <button id="btnSnap" class="btn success full mt">📸 Save Current Frame PNG</button>
         </div>
       </section>
     </aside>
@@ -389,7 +480,7 @@
         bg1: "#0c1018", bg2: "#161e2e", dot: "rgba(255, 255, 255, 0.14)",
         accent: "#60a5fa", accentLight: "#93c5fd", accentDark: "#1d4ed8", accentText: "#0f172a",
         text: "#f8fafc", muted: "#cbd5e1", floorLine: "rgba(255, 255, 255, 0.24)", floorTint: "rgba(255, 255, 255, 0.03)",
-        cardBg: "rgba(20, 26, 38, 0.90)", cardBorder: "#364359", chipBg: "rgba(15, 20, 32, 0.85)", trackBg: "#364359",
+        cardBg: "rgba(20, 26, 38, 0.92)", cardBorder: "#364359", chipBg: "rgba(15, 20, 32, 0.85)", trackBg: "#364359",
         shadow: "rgba(0, 0, 0, 0.42)", shadowFocus: "rgba(0, 0, 0, 0.62)", light: false
       },
       editorial: {
@@ -456,14 +547,14 @@
 
     function buildStarsBlackHolesPreset() {
       return {
-        title: "Cosmic Giants: From Earth to Supermassive Black Holes",
-        subtitle: "Diameter in Million Kilometers (Log/Area Scale)",
+        title: "Cosmic Giants: Earth to Supermassive Black Holes",
+        subtitle: "Diameter in Million Kilometers (Scale Comparison)",
         source: "Source: NASA / ESA / Astrophysical Estimates",
         theme: "slate",
         prefix: "",
         unit: "M km",
         items: [
-          { rank: 8, name: "Earth", subtext: "Rocky Planet", value: 0.0127, displayValue: "0.0127M km (12,742 km)", image: "earth.jpg", fact: "A tiny speck compared to stars and black holes." },
+          { rank: 8, name: "Earth", subtext: "Rocky Planet", value: 0.0127, displayValue: "12,742 km", image: "earth.jpg", fact: "A tiny speck compared to stars and supermassive black holes." },
           { rank: 7, name: "The Sun", subtext: "Main-Sequence Star", value: 1.39, displayValue: "1.39 Million km", image: "sun.jpg", fact: "109 times wider than Earth's diameter." },
           { rank: 6, name: "Sirius A", subtext: "Brightest Night Star", value: 2.38, displayValue: "2.38 Million km", image: "sirius.jpg", fact: "About 1.7 times the diameter of our Sun." },
           { rank: 5, name: "Sagittarius A*", subtext: "Milky Way Black Hole", value: 24, displayValue: "~24 Million km", image: "blackhole.jpg", fact: "Supermassive black hole at the center of our galaxy (~4.3M solar masses)." },
@@ -498,22 +589,28 @@
       };
     }
 
-    const VW = 1920, VH = 1080;
-    const INTRO_SEC = 3.0, END_HOLD = 2.8;
-    const TARGET_SCREEN_R = 230;
-    const FLOOR_Y = 785, CENTER_Y = 515;
+    const INTRO_SEC = 3.0, END_HOLD = 2.6;
 
-    const DOTS = Array.from({ length: 85 }, () => ({
-      x: Math.random() * VW, y: 120 + Math.random() * (VH - 260), r: 1.4 + Math.random() * 2.2
+    // Normalized starfield dots so they work seamlessly in both 16:9 and 9:16
+    const DOTS = Array.from({ length: 90 }, () => ({
+      nx: Math.random(), ny: 0.08 + Math.random() * 0.80, r: 1.4 + Math.random() * 2.2
     }));
+
+    const SPIN_PRESETS = {
+      ultra: 0.022,
+      slow: 0.045,
+      gentle: 0.085,
+      off: 0
+    };
 
     const state = {
       data: buildPlanetsPreset(),
       activeItems: [],
       worldBubbles: [],
       timeline: [],
+      aspect: "16:9", // "16:9" | "9:16"
 
-      // Persistent Media Library (loaded from IndexedDB once, reused across any data!)
+      // Persistent Media Library (IndexedDB — preserves existing PlanetStudioMediaDB_v1!)
       photoLib: new Map(), // key -> { img, label }
       spaceBgImg: null,
       spaceBgLabel: "",
@@ -521,9 +618,17 @@
       bgBlurPx: 2,
       bgBlurCache: null,
 
+      // MP3 Background Music
+      bgmBuffer: null,
+      bgmSource: null,
+      bgmGain: null,
+      bgmVol: 0.24,
+      bgmLoop: true,
+      bgmFade: true,
+
       // 3D Sphere & Visual Settings
-      shade3d: "daynight", // "daynight" | "soft" | "flat"
-      spinMode: "gentle",  // "gentle" | "medium" | "off"
+      shade3d: "daynight",
+      spinSpeed: 0.045, // Much slower, realistic planet spin (wraps once every ~22s)
       lightDepth: 0.72,
       showRings: true,
 
@@ -535,6 +640,7 @@
       slowMo: true,
       intro: true,
       sfx: true,
+      exportAudio: true,
 
       playing: false,
       exporting: false,
@@ -544,12 +650,60 @@
       lastWall: 0,
       lastRankSfx: null,
       audioCtx: null,
-      audioDest: null
+      audioDest: null,
+      keepAliveOsc: null,
+      keepAliveGain: null,
+      lastExportUrl: null
     };
 
     const $ = id => document.getElementById(id);
     const canvas = $("stageCanvas");
     const ctx = canvas.getContext("2d");
+
+    function getLayoutDims() {
+      if (state.aspect === "9:16") {
+        return { VW: 1080, VH: 1920, TARGET_R: 235, FLOOR_Y: 1255, CENTER_Y: 880, isV: true };
+      }
+      return { VW: 1920, VH: 1080, TARGET_R: 230, FLOOR_Y: 785, CENTER_Y: 515, isV: false };
+    }
+
+    function applyPreviewCanvasSize() {
+      if (state.aspect === "9:16") {
+        canvas.width = 720;
+        canvas.height = 1280;
+        canvas.style.aspectRatio = "9 / 16";
+      } else {
+        canvas.width = 1280;
+        canvas.height = 720;
+        canvas.style.aspectRatio = "16 / 9";
+      }
+    }
+
+    function setAspectRatio(ratio) {
+      if (state.exporting) return;
+      state.aspect = ratio === "9:16" ? "9:16" : "16:9";
+      $("btnRatio16").classList.toggle("active", state.aspect === "16:9");
+      $("btnRatio9").classList.toggle("active", state.aspect === "9:16");
+      $("selAspectDesign").value = state.aspect;
+      $("selAspectExport").value = state.aspect;
+      state.bgBlurCache = null;
+      applyPreviewCanvasSize();
+      updateStatusBadge();
+      if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
+    }
+
+    function updateStatusBadge() {
+      $("statusBadge").textContent = `${state.aspect} • ${state.activeItems.length}/${state.data.items.length} • ${fmtTime(state.totalDur)}`;
+    }
+
+    function updateSpinLabel(spd) {
+      let tag = "Off";
+      if (spd > 0 && spd <= 0.03) tag = "Ultra Slow";
+      else if (spd <= 0.06) tag = "Slow";
+      else if (spd <= 0.11) tag = "Gentle";
+      else if (spd > 0.11) tag = "Medium";
+      $("valSpinSpeed").textContent = `${spd.toFixed(3)} (${tag})`;
+    }
 
     /* =========================================================
        IndexedDB One-Time Persistent Photo Storage
@@ -571,16 +725,7 @@
     async function savePhotoToDB(key, label, blob) {
       try {
         const db = await openMediaDB();
-        const tx = db.transaction("photos", "readwrite");
-        tx.objectStore("photos").put({ key, label, blob });
-      } catch (_) {}
-    }
-
-    async function deletePhotoFromDB(key) {
-      try {
-        const db = await openMediaDB();
-        const tx = db.transaction("photos", "readwrite");
-        tx.objectStore("photos").delete(key);
+        db.transaction("photos", "readwrite").objectStore("photos").put({ key, label, blob });
       } catch (_) {}
     }
 
@@ -618,8 +763,7 @@
     async function restoreSavedLibrary() {
       try {
         const db = await openMediaDB();
-        const pTx = db.transaction("photos", "readonly");
-        const pReq = pTx.objectStore("photos").getAll();
+        const pReq = db.transaction("photos", "readonly").objectStore("photos").getAll();
         pReq.onsuccess = async () => {
           for (const rec of (pReq.result || [])) {
             const img = await blobToImage(rec.blob);
@@ -629,8 +773,7 @@
           if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
         };
 
-        const mTx = db.transaction("meta", "readonly");
-        const mReq = mTx.objectStore("meta").get("spaceBg");
+        const mReq = db.transaction("meta", "readonly").objectStore("meta").get("spaceBg");
         mReq.onsuccess = async () => {
           const rec = mReq.result;
           if (rec && rec.blob) {
@@ -656,26 +799,27 @@
       $("libTags").innerHTML = Array.from(uniqueEntries.keys())
         .map(lbl => `<span class="lib-chip">🖼️ ${escapeHtml(lbl)}</span>`)
         .join("");
-
-      $("spaceBgStatus").textContent = state.spaceBgImg
-        ? `Saved: ${state.spaceBgLabel}`
-        : "No space backdrop saved";
+      $("spaceBgStatus").textContent = state.spaceBgImg ? `Saved: ${state.spaceBgLabel}` : "No space backdrop saved";
     }
 
     function escapeHtml(s) {
       return String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[m]));
     }
 
-    // --- Fast Cached Space Backdrop ---
+    // --- Fast Cached Space Backdrop (Ratio-Aware) ---
     function getBlurredSpaceBg() {
       if (!state.spaceBgImg) return null;
       const r = state.bgBlurPx;
       if (r === 0) return state.spaceBgImg;
-      if (state.bgBlurCache && state.bgBlurCache.radius === r) return state.bgBlurCache.canvas;
+      const cacheKey = `${r}_${state.aspect}`;
+      if (state.bgBlurCache && state.bgBlurCache.key === cacheKey) return state.bgBlurCache.canvas;
 
+      const bw = state.aspect === "9:16" ? 270 : 480;
+      const bh = state.aspect === "9:16" ? 480 : 270;
       const factor = Math.max(2, Math.min(20, Math.round(r * 0.65)));
-      const sw = Math.max(24, Math.round(480 / factor));
-      const sh = Math.max(14, Math.round(270 / factor));
+      const sw = Math.max(20, Math.round(bw / factor));
+      const sh = Math.max(20, Math.round(bh / factor));
+
       const s1 = document.createElement("canvas");
       s1.width = sw; s1.height = sh;
       const c1 = s1.getContext("2d");
@@ -685,29 +829,191 @@
       c1.drawImage(state.spaceBgImg, (sw - dw) / 2, (sh - dh) / 2, dw, dh);
 
       const out = document.createElement("canvas");
-      out.width = 480; out.height = 270;
+      out.width = bw; out.height = bh;
       const octx = out.getContext("2d");
       try { octx.filter = `blur(${Math.max(2, Math.round(r * 0.35))}px)`; } catch (_) {}
-      octx.drawImage(s1, -10, -10, 500, 290);
+      octx.drawImage(s1, -10, -10, bw + 20, bh + 20);
       octx.filter = "none";
 
-      state.bgBlurCache = { radius: r, canvas: out };
+      state.bgBlurCache = { key: cacheKey, canvas: out };
       return out;
     }
 
-    // --- Soft Audio SFX ---
-    function ensureAudio(forExport = false) {
-      if (!state.sfx) return;
+    /* =========================================================
+       WebM Duration Header Patcher (Fixes 1-Second Gallery / VITA Bug)
+       ========================================================= */
+    function readVint(bytes, pos) {
+      if (pos >= bytes.length) return null;
+      const first = bytes[pos];
+      if (first === 0) return null;
+      let len = 1, mask = 0x80;
+      while (len <= 8 && (first & mask) === 0) { mask >>= 1; len++; }
+      if (pos + len > bytes.length) return null;
+      let val = first & (mask - 1);
+      for (let i = 1; i < len; i++) val = val * 256 + bytes[pos + i];
+      return { val, len };
+    }
+
+    function encodeVint(val) {
+      if (val < 126) return [0x80 | val];
+      if (val < 16382) return [0x40 | (val >> 8), val & 0xFF];
+      if (val < 2097150) return [0x20 | (val >> 16), (val >> 8) & 0xFF, val & 0xFF];
+      return [0x10 | (val >> 24), (val >> 16) & 0xFF, (val >> 8) & 0xFF, val & 0xFF];
+    }
+
+    async function patchWebmDuration(blob, durationMs) {
+      try {
+        const buf = await blob.arrayBuffer();
+        const bytes = new Uint8Array(buf);
+        if (bytes.length < 64 || bytes[0] !== 0x1A || bytes[1] !== 0x45 || bytes[2] !== 0xDF || bytes[3] !== 0xA3) return blob;
+        const ebmlSize = readVint(bytes, 4);
+        if (!ebmlSize) return blob;
+        let pos = 4 + ebmlSize.len + ebmlSize.val;
+
+        if (pos + 12 >= bytes.length || bytes[pos] !== 0x18 || bytes[pos + 1] !== 0x53 || bytes[pos + 2] !== 0x80 || bytes[pos + 3] !== 0x67) return blob;
+        const segSize = readVint(bytes, pos + 4);
+        if (!segSize) return blob;
+        const segIsUnknown = (segSize.len === 8 && bytes[pos + 4] === 0x01 && bytes[pos + 5] === 0xFF && bytes[pos + 11] === 0xFF);
+        pos = pos + 4 + segSize.len;
+
+        let infoPos = -1, infoSizeObj = null;
+        if (bytes[pos] === 0x11 && bytes[pos + 1] === 0x4D && bytes[pos + 2] === 0x9B && bytes[pos + 3] === 0x74) return blob;
+        if (bytes[pos] === 0x15 && bytes[pos + 1] === 0x49 && bytes[pos + 2] === 0xA9 && bytes[pos + 3] === 0x66) {
+          infoPos = pos;
+          infoSizeObj = readVint(bytes, pos + 4);
+        }
+        if (infoPos < 0 || !infoSizeObj) return blob;
+
+        const infoBodyStart = infoPos + 4 + infoSizeObj.len;
+        const infoBodyEnd = infoBodyStart + infoSizeObj.val;
+        if (infoBodyEnd > bytes.length) return blob;
+
+        let timecodeScale = 1000000, durPos = -1, durDataLen = 0, p = infoBodyStart;
+        while (p < infoBodyEnd) {
+          const idByte = bytes[p];
+          let idLen = 1, m = 0x80;
+          while (idLen <= 4 && (idByte & m) === 0) { m >>= 1; idLen++; }
+          if (p + idLen >= infoBodyEnd) break;
+          const sz = readVint(bytes, p + idLen);
+          if (!sz) break;
+          const dataStart = p + idLen + sz.len;
+          if (idLen === 3 && bytes[p] === 0x2A && bytes[p + 1] === 0xD7 && bytes[p + 2] === 0xB1) {
+            let ts = 0;
+            for (let k = 0; k < sz.val; k++) ts = ts * 256 + bytes[dataStart + k];
+            if (ts > 0) timecodeScale = ts;
+          } else if (idLen === 2 && bytes[p] === 0x44 && bytes[p + 1] === 0x89) {
+            durPos = dataStart; durDataLen = sz.val;
+          }
+          p = dataStart + sz.val;
+        }
+
+        const scaledDur = (durationMs * 1000000) / timecodeScale;
+        if (durPos > 0 && (durDataLen === 4 || durDataLen === 8)) {
+          const out = new Uint8Array(bytes);
+          const dv = new DataView(out.buffer, durPos, durDataLen);
+          if (durDataLen === 8) dv.setFloat64(0, scaledDur, false);
+          else dv.setFloat32(0, scaledDur, false);
+          return new Blob([out], { type: blob.type || "video/webm" });
+        }
+
+        if (!segIsUnknown) return blob;
+        const durEl = new Uint8Array(11);
+        durEl[0] = 0x44; durEl[1] = 0x89; durEl[2] = 0x88;
+        new DataView(durEl.buffer, 3, 8).setFloat64(0, scaledDur, false);
+
+        const newInfoVint = encodeVint(infoSizeObj.val + 11);
+        const sizeDelta = 11 + (newInfoVint.length - infoSizeObj.len);
+        const out = new Uint8Array(bytes.length + sizeDelta);
+
+        let w = 0;
+        out.set(bytes.subarray(0, infoPos + 4), w); w += infoPos + 4;
+        out.set(newInfoVint, w); w += newInfoVint.length;
+        out.set(bytes.subarray(infoBodyStart, infoBodyEnd), w); w += (infoBodyEnd - infoBodyStart);
+        out.set(durEl, w); w += durEl.length;
+        out.set(bytes.subarray(infoBodyEnd), w);
+
+        return new Blob([out], { type: blob.type || "video/webm" });
+      } catch (_) {
+        return blob;
+      }
+    }
+
+    /* =========================================================
+       Audio Engine (Zero-Stall Keep-Alive + Soft SFX + MP3 BGM)
+       ========================================================= */
+    function ensureAudio(forExport = false, forceCreate = false) {
+      if (!forceCreate && !state.sfx && !state.bgmBuffer) return null;
       if (!state.audioCtx) {
         const AC = window.AudioContext || window.webkitAudioContext;
         if (AC) state.audioCtx = new AC();
       }
       if (state.audioCtx && state.audioCtx.state === "suspended") state.audioCtx.resume();
       if (forExport && state.audioCtx) state.audioDest = state.audioCtx.createMediaStreamDestination();
+      return state.audioCtx;
+    }
+
+    function startAudioKeepAlive() {
+      stopAudioKeepAlive();
+      if (!state.audioCtx || !state.audioDest) return;
+      try {
+        const osc = state.audioCtx.createOscillator();
+        const gain = state.audioCtx.createGain();
+        osc.type = "sine"; osc.frequency.setValueAtTime(30, state.audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.00002, state.audioCtx.currentTime);
+        osc.connect(gain); gain.connect(state.audioDest);
+        osc.start();
+        state.keepAliveOsc = osc; state.keepAliveGain = gain;
+      } catch (_) {}
+    }
+
+    function stopAudioKeepAlive() {
+      if (state.keepAliveOsc) { try { state.keepAliveOsc.stop(); state.keepAliveOsc.disconnect(); } catch (_) {} state.keepAliveOsc = null; }
+      if (state.keepAliveGain) { try { state.keepAliveGain.disconnect(); } catch (_) {} state.keepAliveGain = null; }
+    }
+
+    function stopBgm() {
+      if (state.bgmSource) { try { state.bgmSource.stop(); state.bgmSource.disconnect(); } catch (_) {} state.bgmSource = null; }
+      if (state.bgmGain) { try { state.bgmGain.disconnect(); } catch (_) {} state.bgmGain = null; }
+    }
+
+    function computeBgmGain(t) {
+      let v = state.bgmVol;
+      if (state.bgmFade && state.totalDur > 2.6) {
+        const rem = Math.max(0, state.totalDur - t);
+        if (rem < 2.2) v = state.bgmVol * (rem / 2.2);
+      }
+      return Math.max(0, v);
+    }
+
+    function updateBgmGain(t) {
+      if (!state.bgmGain || !state.audioCtx) return;
+      state.bgmGain.gain.setTargetAtTime(computeBgmGain(t), state.audioCtx.currentTime, 0.04);
+    }
+
+    function startBgm(offsetSec = 0, forExport = false) {
+      stopBgm();
+      if (!state.bgmBuffer || !state.audioCtx) return;
+      const ac = state.audioCtx;
+      const dur = state.bgmBuffer.duration || 1;
+      if (!state.bgmLoop && offsetSec >= dur) return;
+
+      const src = ac.createBufferSource();
+      src.buffer = state.bgmBuffer;
+      src.loop = state.bgmLoop;
+      const gain = ac.createGain();
+      gain.gain.setValueAtTime(computeBgmGain(offsetSec), ac.currentTime);
+
+      src.connect(gain);
+      if (!forExport) gain.connect(ac.destination);
+      else if (state.audioDest) gain.connect(state.audioDest);
+
+      src.start(0, Math.max(0, state.bgmLoop ? (offsetSec % dur) : offsetSec));
+      state.bgmSource = src; state.bgmGain = gain;
     }
 
     function playSfx(rank) {
       if (!state.sfx || !state.audioCtx) return;
+      if (state.exporting && !state.exportAudio) return;
       const ac = state.audioCtx, now = ac.currentTime;
       const out = state.exporting && state.audioDest ? state.audioDest : ac.destination;
       if (rank <= 3) {
@@ -716,27 +1022,27 @@
           const o = ac.createOscillator(), g = ac.createGain();
           o.type = "sine"; o.frequency.setValueAtTime(f, now + i * 0.05);
           g.gain.setValueAtTime(0.0001, now + i * 0.05);
-          g.gain.exponentialRampToValueAtTime(0.055, now + i * 0.05 + 0.02);
-          g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.05 + 0.5);
+          g.gain.exponentialRampToValueAtTime(0.052, now + i * 0.05 + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.05 + 0.48);
           o.connect(g); g.connect(out);
-          if (state.exporting && state.audioDest) g.connect(ac.destination);
-          o.start(now + i * 0.05); o.stop(now + i * 0.05 + 0.55);
+          o.start(now + i * 0.05); o.stop(now + i * 0.05 + 0.52);
         });
       } else {
         const o = ac.createOscillator(), g = ac.createGain();
         o.type = "sine";
         o.frequency.setValueAtTime(220, now);
-        o.frequency.exponentialRampToValueAtTime(380, now + 0.075);
+        o.frequency.exponentialRampToValueAtTime(360, now + 0.075);
         g.gain.setValueAtTime(0.0001, now);
-        g.gain.exponentialRampToValueAtTime(0.036, now + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.034, now + 0.015);
         g.gain.exponentialRampToValueAtTime(0.0001, now + 0.1);
         o.connect(g); g.connect(out);
-        if (state.exporting && state.audioDest) g.connect(ac.destination);
         o.start(now); o.stop(now + 0.11);
       }
     }
 
-    // --- World Geometry & Camera Timeline ---
+    /* =========================================================
+       World Geometry & Camera Timeline
+       ========================================================= */
     function computeRadius(val, minV, maxV) {
       const v = Math.max(0.001, Number(val) || 0.001);
       const base = Math.max(0.001, minV);
@@ -772,7 +1078,7 @@
         if (i === 0) cursorX = 0;
         else {
           const prev = state.worldBubbles[i - 1];
-          const gap = Math.max(prev.r, r) * 0.42;
+          const gap = Math.max(prev.r, r) * 0.44;
           cursorX = prev.x + prev.r + r + gap;
         }
         state.worldBubbles.push({ item, x: cursorX, r, idx: i });
@@ -799,10 +1105,10 @@
       return c * c * (3 - 2 * c);
     }
 
-    function sampleCamera(t) {
+    function sampleCamera(t, targetR) {
       const bubbles = state.worldBubbles;
       if (!bubbles.length) return { camX: 0, zoom: 1, focusIdx: 0 };
-      if (bubbles.length === 1) return { camX: bubbles[0].x, zoom: TARGET_SCREEN_R / bubbles[0].r, focusIdx: 0 };
+      if (bubbles.length === 1) return { camX: bubbles[0].x, zoom: targetR / bubbles[0].r, focusIdx: 0 };
 
       const tl = state.timeline;
       let i0 = 0, i1 = 0, frac = 0;
@@ -825,10 +1131,10 @@
       let zoom;
       if (state.dynZoom) {
         const camR = b0.r * Math.pow(b1.r / b0.r, frac);
-        zoom = TARGET_SCREEN_R / Math.max(1, camR);
+        zoom = targetR / Math.max(1, camR);
       } else {
         const maxR = Math.max(...bubbles.map(b => b.r), 1);
-        zoom = (TARGET_SCREEN_R * 1.15) / maxR;
+        zoom = (targetR * 1.15) / maxR;
       }
 
       return { camX, zoom, focusIdx: frac >= 0.5 ? i1 : i0 };
@@ -858,10 +1164,9 @@
       state.activeItems = list.length ? list : [...(state.data.items || [])].sort((x, y) => y.rank - x.rank);
       rebuildWorld();
       resetPlayback();
-      $("statusBadge").textContent = `Active: ${state.activeItems.length}/${state.data.items.length} • ${fmtTime(state.totalDur)}`;
+      updateStatusBadge();
     }
 
-    // Smart matching by image filename, base name, rank, or planet name
     function getImg(item) {
       if (!item) return null;
       const raw = (item.image || "").trim().toLowerCase();
@@ -876,18 +1181,14 @@
       );
     }
 
-    function getSpinSpeed() {
-      if (state.spinMode === "off") return 0;
-      if (state.spinMode === "medium") return 0.55;
-      return 0.22;
-    }
-
     function isRingCandidate(item) {
       const txt = `${item.name || ""} ${item.subtext || ""}`.toLowerCase();
       return txt.includes("saturn") || txt.includes("ring");
     }
 
-    // --- Drawing Helpers ---
+    /* =========================================================
+       Drawing Helpers (Responsive 16:9 + 9:16 Shorts)
+       ========================================================= */
     function rrect(c, x, y, w, h, r) {
       const rr = Math.min(r, w / 2, h / 2);
       c.beginPath();
@@ -899,7 +1200,30 @@
       c.closePath();
     }
 
-    function getOrbColors(rank, theme) {
+    function drawWrapped(c, text, x, y, maxW, lineH, maxLines = 3, align = "left") {
+      c.textAlign = align;
+      const words = String(text || "").split(/\s+/);
+      const lines = [];
+      let cur = "";
+      for (const w of words) {
+        const test = cur ? `${cur} ${w}` : w;
+        if (c.measureText(test).width > maxW && cur) {
+          lines.push(cur); cur = w;
+          if (lines.length === maxLines - 1) break;
+        } else cur = test;
+      }
+      if (cur) lines.push(cur);
+      lines.slice(0, maxLines).forEach((ln, i) => {
+        let out = ln;
+        if (i === maxLines - 1 && c.measureText(out).width > maxW) {
+          while (out.length > 3 && c.measureText(out + "...").width > maxW) out = out.slice(0, -1);
+          out += "...";
+        }
+        c.fillText(out, x, y + i * lineH);
+      });
+    }
+
+    function getOrbColors(rank) {
       if (rank === 1) return { c1: "#f5c451", c2: "#c2821c", c3: "#7c4d09", badge: "#d97706", badgeTxt: "#ffffff" };
       if (rank === 2) return { c1: "#cbd5e1", c2: "#64748b", c3: "#334155", badge: "#64748b", badgeTxt: "#ffffff" };
       if (rank === 3) return { c1: "#e6a076", c2: "#b45a2c", c3: "#733414", badge: "#c2592c", badgeTxt: "#ffffff" };
@@ -907,7 +1231,8 @@
       return { c1: p[0], c2: p[1], c3: p[2], badge: p[1], badgeTxt: "#ffffff" };
     }
 
-    function drawBackground(c, t, cam, theme) {
+    function drawBackground(c, dims, t, cam, theme) {
+      const { VW, VH, FLOOR_Y } = dims;
       const bg = c.createLinearGradient(0, 0, 0, VH);
       bg.addColorStop(0, theme.bg1); bg.addColorStop(1, theme.bg2);
       c.fillStyle = bg; c.fillRect(0, 0, VW, VH);
@@ -916,7 +1241,7 @@
       if (state.useSpaceBg && state.spaceBgImg) {
         const src = getBlurredSpaceBg();
         if (src) {
-          const zoom = 1.04 + 0.03 * Math.sin(t * 0.25);
+          const zoom = 1.04 + 0.025 * Math.sin(t * 0.22);
           const ir = src.width / src.height, br = VW / VH;
           let dw = VW * zoom, dh = VH * zoom;
           if (ir > br) dw = dh * ir; else dh = dw / ir;
@@ -928,11 +1253,11 @@
       }
 
       if (!drewSpace) {
-        const pxShift = (cam.camX * cam.zoom * 0.08) % VW;
+        const pxShift = (cam.camX * cam.zoom * 0.07) % VW;
         c.fillStyle = theme.dot;
         for (const d of DOTS) {
-          const sx = ((d.x - pxShift) % VW + VW) % VW;
-          c.beginPath(); c.arc(sx, d.y, d.r, 0, Math.PI * 2); c.fill();
+          const sx = ((d.nx * VW - pxShift) % VW + VW) % VW;
+          c.beginPath(); c.arc(sx, d.ny * VH, d.r, 0, Math.PI * 2); c.fill();
         }
       }
 
@@ -949,15 +1274,16 @@
       }
     }
 
-    // Renders a 3D-shaded / auto-spinning planet or sphere
-    function draw3DSphere(c, bubble, sx, sy, sr, t, isFocus, theme) {
-      if (sr < 1.2 || sx + sr < -160 || sx - sr > VW + 160) return;
+    function draw3DSphere(c, dims, bubble, sx, sy, sr, t, isFocus, theme) {
+      const { VW, FLOOR_Y, isV } = dims;
+      if (sr < 1.2 || sx + sr < -180 || sx - sr > VW + 180) return;
 
       const item = bubble.item;
-      const col = getOrbColors(item.rank, theme);
+      const col = getOrbColors(item.rank);
       const img = getImg(item);
       const depth = state.lightDepth;
-      const spinPhase = (t * getSpinSpeed() + bubble.idx * 0.9) % 1;
+      // When spinSpeed === 0, keep centered (0 shift); otherwise smooth slow wrap
+      const spinPhase = state.spinSpeed > 0 ? ((t * state.spinSpeed) % 1) : 0;
 
       c.save();
 
@@ -969,14 +1295,14 @@
         c.fill();
       }
 
-      // Back Ring (Saturn-like tilted ring behind sphere)
+      // Saturn-style Tilted Ring (back & front halves)
       const drawRingHalf = (backHalf) => {
         if (!state.showRings || !isRingCandidate(item) || sr < 18) return;
         c.save();
         c.translate(sx, sy);
         c.rotate(-0.28);
         c.beginPath();
-        c.ellipse(0, 0, sr * 1.68, sr * 0.36, 0, backHalf ? Math.PI : 0, backHalf ? Math.PI * 2 : Math.PI);
+        c.ellipse(0, 0, sr * 1.66, sr * 0.35, 0, backHalf ? Math.PI : 0, backHalf ? Math.PI * 2 : Math.PI);
         c.strokeStyle = theme.light ? "rgba(180, 150, 100, 0.55)" : "rgba(226, 204, 158, 0.52)";
         c.lineWidth = Math.max(3, sr * 0.11);
         c.stroke();
@@ -1005,17 +1331,17 @@
           if (ir > 1) dw = dh * ir; else dh = dw / ir;
           c.drawImage(img, sx - dw / 2, sy - dh / 2, dw, dh);
         } else {
-          // Seamless horizontal wrap for rotating 3D globe illusion
           const ir = img.width / img.height;
           let tileW = sr * 2, tileH = sr * 2;
           if (ir > 1) tileW = tileH * ir; else tileH = tileW / ir;
-          // Ensure tile covers full diameter cleanly
           const drawW = Math.max(sr * 2.1, tileW);
           const drawH = Math.max(sr * 2.1, tileH);
           const shift = spinPhase * drawW;
 
           c.drawImage(img, sx - drawW / 2 - shift, sy - drawH / 2, drawW, drawH);
-          c.drawImage(img, sx - drawW / 2 - shift + drawW, sy - drawH / 2, drawW, drawH);
+          if (state.spinSpeed > 0) {
+            c.drawImage(img, sx - drawW / 2 - shift + drawW, sy - drawH / 2, drawW, drawH);
+          }
 
           // 3D Spherical Day-Night Terminator & Curvature Shading
           const lightX = sx - sr * 0.36;
@@ -1036,16 +1362,12 @@
         }
         c.restore();
       } else {
-        // Procedural 3D Sphere when no photo is attached
         const lightX = sx - sr * 0.34;
         const lightY = sy - sr * 0.36;
         const grad = c.createRadialGradient(lightX, lightY, sr * 0.08, sx, sy, sr);
-        grad.addColorStop(0, col.c1);
-        grad.addColorStop(0.62, col.c2);
-        grad.addColorStop(1, col.c3);
+        grad.addColorStop(0, col.c1); grad.addColorStop(0.62, col.c2); grad.addColorStop(1, col.c3);
         c.beginPath(); c.arc(sx, sy, sr, 0, Math.PI * 2);
-        c.fillStyle = grad;
-        c.fill();
+        c.fillStyle = grad; c.fill();
 
         if (state.shade3d === "daynight" && sr > 18) {
           c.save();
@@ -1060,7 +1382,7 @@
         }
       }
 
-      // Soft Top-Left Highlight
+      // Soft Specular Highlight
       if (state.shade3d !== "flat" && sr > 22) {
         c.beginPath();
         c.ellipse(sx - sr * 0.28, sy - sr * 0.34, sr * 0.24, sr * 0.12, -0.55, 0, Math.PI * 2);
@@ -1070,149 +1392,223 @@
 
       // Sphere Rim
       c.beginPath(); c.arc(sx, sy, sr, 0, Math.PI * 2);
-      c.lineWidth = isFocus ? 2.8 : 1.6;
+      c.lineWidth = isFocus ? 3 : 1.6;
       c.strokeStyle = isFocus ? col.badge : (theme.light ? "rgba(255,255,255,0.75)" : "rgba(255,255,255,0.22)");
       c.stroke();
 
       drawRingHalf(false);
 
       // Labels Above & Below Sphere
-      if (sr > 22) {
+      if (sr > 24) {
         const topY = sy - sr;
-        const clampedTop = Math.max(175, topY);
+        const clampedTop = Math.max(isV ? 370 : 175, topY);
         c.textAlign = "center";
         c.textBaseline = "alphabetic";
 
-        if (sr > 45) {
-          const pillW = item.rank >= 100 ? 74 : 60;
-          const pillH = sr > 80 ? 32 : 25;
-          rrect(c, sx - pillW / 2, clampedTop - pillH - 46, pillW, pillH, 9);
+        if (sr > 48) {
+          const pillW = item.rank >= 100 ? (isV ? 88 : 74) : (isV ? 74 : 60);
+          const pillH = sr > 80 ? (isV ? 40 : 32) : 25;
+          const gapLbl = isV ? 56 : 46;
+          rrect(c, sx - pillW / 2, clampedTop - pillH - gapLbl, pillW, pillH, 10);
           c.fillStyle = col.badge; c.fill();
           c.fillStyle = col.badgeTxt;
-          c.font = `800 ${sr > 80 ? 18 : 14.5}px system-ui, sans-serif`;
-          c.fillText(`#${item.rank}`, sx, clampedTop - 46 - pillH * 0.24);
+          c.font = `800 ${sr > 80 ? (isV ? 23 : 18) : 14.5}px system-ui, sans-serif`;
+          c.fillText(`#${item.rank}`, sx, clampedTop - gapLbl - pillH * 0.23);
         }
 
         c.fillStyle = theme.text;
-        c.font = `800 ${sr > 110 ? 27 : sr > 55 ? 20 : 15.5}px system-ui, sans-serif`;
+        c.font = `800 ${sr > 110 ? (isV ? 36 : 27) : sr > 55 ? (isV ? 24 : 20) : 15.5}px system-ui, sans-serif`;
         let lbl = String(item.name || "");
         if (lbl.length > 20) lbl = lbl.slice(0, 18) + "...";
-        c.fillText(lbl, sx, clampedTop - 20);
+        c.fillText(lbl, sx, clampedTop - (isV ? 24 : 20));
 
         if (sr > 55) {
           c.fillStyle = col.badge;
-          c.font = `800 ${sr > 110 ? 23 : 17.5}px system-ui, sans-serif`;
-          c.fillText(item.displayValue || String(item.value), sx, sy + sr + 34);
+          c.font = `800 ${sr > 110 ? (isV ? 30 : 23) : 17.5}px system-ui, sans-serif`;
+          c.fillText(item.displayValue || String(item.value), sx, sy + sr + (isV ? 46 : 34));
         }
       }
 
       c.restore();
     }
 
-    function drawSpotlightBar(c, bubble, firstBubble, theme) {
+    function drawSpotlightBar(c, dims, bubble, firstBubble, theme) {
       if (!bubble) return;
+      const { VW, isV } = dims;
       const item = bubble.item;
-      const col = getOrbColors(item.rank, theme);
-      const bw = 1480, bh = 94, bx = (VW - bw) / 2, by = 928;
+      const col = getOrbColors(item.rank);
 
-      c.save();
-      c.shadowColor = theme.shadow; c.shadowBlur = 18; c.shadowOffsetY = 5;
-      rrect(c, bx, by, bw, bh, 18);
-      c.fillStyle = theme.cardBg; c.fill();
-      c.shadowBlur = 0; c.shadowOffsetY = 0;
-      c.lineWidth = 1.5; c.strokeStyle = theme.cardBorder; c.stroke();
-
-      c.save();
-      rrect(c, bx, by, bw, bh, 18); c.clip();
-      c.fillStyle = col.badge; c.fillRect(bx, by, 6, bh);
-      c.restore();
-
-      rrect(c, bx + 22, by + 18, 92, 58, 12);
-      c.fillStyle = col.badge; c.fill();
-      c.fillStyle = col.badgeTxt; c.font = "800 26px system-ui, sans-serif";
-      c.textAlign = "center"; c.textBaseline = "middle";
-      c.fillText(`#${item.rank}`, bx + 68, by + 48);
-
-      c.textAlign = "left"; c.textBaseline = "alphabetic";
-      c.fillStyle = theme.text; c.font = "800 24px system-ui, sans-serif";
-      const headline = `${item.name}  •  ${item.displayValue || item.value}${item.subtext ? "  (" + item.subtext + ")" : ""}`;
-      c.fillText(headline.slice(0, 68), bx + 134, by + 41);
-
-      c.fillStyle = theme.muted; c.font = "500 19.5px system-ui, sans-serif";
-      c.fillText(String(item.fact || "").slice(0, 92), bx + 134, by + 74);
-
+      let multTxt = "";
       if (firstBubble && firstBubble.item.value > 0) {
         const mult = (Number(item.value) || 0) / Number(firstBubble.item.value);
-        const multTxt = mult >= 100 ? `${Math.round(mult).toLocaleString()}×` : `${mult.toFixed(1)}×`;
-        const pillW = 236;
-        rrect(c, bx + bw - pillW - 18, by + 17, pillW, 60, 12);
-        c.fillStyle = theme.chipBg; c.fill();
-        c.lineWidth = 1; c.strokeStyle = theme.cardBorder; c.stroke();
-        c.textAlign = "center";
-        c.fillStyle = col.badge; c.font = "800 23px system-ui, sans-serif";
-        c.fillText(multTxt, bx + bw - pillW / 2 - 18, by + 44);
-        c.fillStyle = theme.muted; c.font = "600 13.5px system-ui, sans-serif";
-        c.fillText(`vs ${String(firstBubble.item.name).slice(0, 15)}`, bx + bw - pillW / 2 - 18, by + 66);
+        multTxt = mult >= 100 ? `${Math.round(mult).toLocaleString()}×` : `${mult.toFixed(1)}×`;
       }
+
+      c.save();
+
+      if (isV) {
+        // 9:16 Vertical Shorts Spotlight Card (Safe above Shorts bottom buttons)
+        const bw = 960, bh = 232, bx = (VW - bw) / 2, by = 1390;
+        c.shadowColor = theme.shadow; c.shadowBlur = 22; c.shadowOffsetY = 6;
+        rrect(c, bx, by, bw, bh, 22);
+        c.fillStyle = theme.cardBg; c.fill();
+        c.shadowBlur = 0; c.shadowOffsetY = 0;
+        c.lineWidth = 1.6; c.strokeStyle = theme.cardBorder; c.stroke();
+
+        c.save();
+        rrect(c, bx, by, bw, bh, 22); c.clip();
+        c.fillStyle = col.badge; c.fillRect(bx, by, bw, 7);
+        c.restore();
+
+        // Top Row inside Vertical Card
+        rrect(c, bx + 24, by + 28, 92, 62, 14);
+        c.fillStyle = col.badge; c.fill();
+        c.fillStyle = col.badgeTxt; c.font = "800 30px system-ui, sans-serif";
+        c.textAlign = "center"; c.textBaseline = "middle";
+        c.fillText(`#${item.rank}`, bx + 70, by + 60);
+
+        c.textAlign = "left"; c.textBaseline = "alphabetic";
+        c.fillStyle = theme.text; c.font = "800 32px system-ui, sans-serif";
+        c.fillText(String(item.name || "").slice(0, 22), bx + 136, by + 56);
+
+        c.fillStyle = col.badge; c.font = "700 22px system-ui, sans-serif";
+        const subLine = `${item.displayValue || item.value}${item.subtext ? " • " + item.subtext : ""}`;
+        c.fillText(subLine.slice(0, 34), bx + 136, by + 88);
+
+        if (multTxt) {
+          const pillW = 210;
+          rrect(c, bx + bw - pillW - 22, by + 26, pillW, 66, 14);
+          c.fillStyle = theme.chipBg; c.fill();
+          c.lineWidth = 1.2; c.strokeStyle = theme.cardBorder; c.stroke();
+          c.textAlign = "center";
+          c.fillStyle = col.badge; c.font = "800 26px system-ui, sans-serif";
+          c.fillText(multTxt, bx + bw - pillW / 2 - 22, by + 56);
+          c.fillStyle = theme.muted; c.font = "600 15px system-ui, sans-serif";
+          c.fillText(`vs ${String(firstBubble.item.name).slice(0, 14)}`, bx + bw - pillW / 2 - 22, by + 80);
+        }
+
+        // Fact Box below inside Vertical Card
+        rrect(c, bx + 24, by + 112, bw - 48, 96, 14);
+        c.fillStyle = theme.chipBg; c.fill();
+        c.fillStyle = theme.muted; c.font = "500 24px system-ui, sans-serif";
+        drawWrapped(c, item.fact || "", bx + 42, by + 150, bw - 84, 34, 2, "left");
+      } else {
+        // 16:9 Landscape Spotlight Bar
+        const bw = 1480, bh = 94, bx = (VW - bw) / 2, by = 928;
+        c.shadowColor = theme.shadow; c.shadowBlur = 18; c.shadowOffsetY = 5;
+        rrect(c, bx, by, bw, bh, 18);
+        c.fillStyle = theme.cardBg; c.fill();
+        c.shadowBlur = 0; c.shadowOffsetY = 0;
+        c.lineWidth = 1.5; c.strokeStyle = theme.cardBorder; c.stroke();
+
+        c.save();
+        rrect(c, bx, by, bw, bh, 18); c.clip();
+        c.fillStyle = col.badge; c.fillRect(bx, by, 6, bh);
+        c.restore();
+
+        rrect(c, bx + 22, by + 18, 92, 58, 12);
+        c.fillStyle = col.badge; c.fill();
+        c.fillStyle = col.badgeTxt; c.font = "800 26px system-ui, sans-serif";
+        c.textAlign = "center"; c.textBaseline = "middle";
+        c.fillText(`#${item.rank}`, bx + 68, by + 48);
+
+        c.textAlign = "left"; c.textBaseline = "alphabetic";
+        c.fillStyle = theme.text; c.font = "800 24px system-ui, sans-serif";
+        const headline = `${item.name}  •  ${item.displayValue || item.value}${item.subtext ? "  (" + item.subtext + ")" : ""}`;
+        c.fillText(headline.slice(0, 68), bx + 134, by + 41);
+
+        c.fillStyle = theme.muted; c.font = "500 19.5px system-ui, sans-serif";
+        c.fillText(String(item.fact || "").slice(0, 92), bx + 134, by + 74);
+
+        if (multTxt) {
+          const pillW = 236;
+          rrect(c, bx + bw - pillW - 18, by + 17, pillW, 60, 12);
+          c.fillStyle = theme.chipBg; c.fill();
+          c.lineWidth = 1; c.strokeStyle = theme.cardBorder; c.stroke();
+          c.textAlign = "center";
+          c.fillStyle = col.badge; c.font = "800 23px system-ui, sans-serif";
+          c.fillText(multTxt, bx + bw - pillW / 2 - 18, by + 44);
+          c.fillStyle = theme.muted; c.font = "600 13.5px system-ui, sans-serif";
+          c.fillText(`vs ${String(firstBubble.item.name).slice(0, 15)}`, bx + bw - pillW / 2 - 18, by + 66);
+        }
+      }
+
       c.restore();
     }
 
-    function drawIntro(c, t, theme) {
+    function drawIntro(c, dims, t, theme) {
+      const { VW, VH, isV } = dims;
       const f = Math.min(1, t / INTRO_SEC);
       const alpha = f > 0.8 ? 1 - (f - 0.8) / 0.2 : 1;
+      const cw = isV ? 820 : 660;
+      const ch = isV ? 430 : 335;
+      const cx = (VW - cw) / 2, cy = (VH - ch) / 2;
 
       c.save(); c.globalAlpha = alpha;
       c.shadowColor = theme.shadowFocus; c.shadowBlur = 32; c.shadowOffsetY = 12;
-      rrect(c, VW / 2 - 330, 325, 660, 335, 26);
+      rrect(c, cx, cy, cw, ch, 26);
       c.fillStyle = theme.cardBg; c.fill();
       c.shadowBlur = 0; c.shadowOffsetY = 0;
 
       c.save();
-      rrect(c, VW / 2 - 330, 325, 660, 335, 26); c.clip();
-      c.fillStyle = theme.accent; c.fillRect(VW / 2 - 330, 325, 660, 6);
+      rrect(c, cx, cy, cw, ch, 26); c.clip();
+      c.fillStyle = theme.accent; c.fillRect(cx, cy, cw, 7);
       c.restore();
-      rrect(c, VW / 2 - 330, 325, 660, 335, 26);
+      rrect(c, cx, cy, cw, ch, 26);
       c.lineWidth = 1.5; c.strokeStyle = theme.cardBorder; c.stroke();
 
-      [66, 46, 26].forEach((r, idx) => {
-        c.beginPath(); c.arc(VW / 2, 434, r, 0, Math.PI * 2);
+      const ringCy = cy + (isV ? 132 : 109);
+      [68, 47, 26].forEach((r, idx) => {
+        c.beginPath(); c.arc(VW / 2, ringCy, r, 0, Math.PI * 2);
         c.strokeStyle = theme.accent; c.globalAlpha = alpha * (0.22 + idx * 0.26);
         c.lineWidth = 2.8; c.stroke();
       });
       c.globalAlpha = alpha;
 
-      c.textAlign = "center";
-      c.fillStyle = theme.text; c.font = "800 30px system-ui, sans-serif";
-      c.fillText("3D SCALE COMPARISON", VW / 2, 548);
+      c.textAlign = "center"; c.textBaseline = "alphabetic";
+      c.fillStyle = theme.text; c.font = `800 ${isV ? 36 : 30}px system-ui, sans-serif`;
+      c.fillText("3D SCALE COMPARISON", VW / 2, cy + (isV ? 255 : 223));
 
       const hi = state.activeItems[0]?.rank ?? "", lo = state.activeItems[state.activeItems.length - 1]?.rank ?? "";
-      c.fillStyle = theme.muted; c.font = "600 21px system-ui, sans-serif";
-      c.fillText(`Smallest (#${hi})  →  Giant (#${lo})`, VW / 2, 592);
+      c.fillStyle = theme.muted; c.font = `600 ${isV ? 26 : 21}px system-ui, sans-serif`;
+      c.fillText(`Smallest (#${hi})  →  Giant (#${lo})`, VW / 2, cy + (isV ? 308 : 267));
 
-      rrect(c, VW / 2 - 200, 624, 400, 8, 4);
+      const bw = isV ? 520 : 400;
+      rrect(c, VW / 2 - bw / 2, cy + ch - 52, bw, 9, 5);
       c.fillStyle = theme.trackBg; c.fill();
-      rrect(c, VW / 2 - 200, 624, 400 * f, 8, 4);
+      rrect(c, VW / 2 - bw / 2, cy + ch - 52, bw * f, 9, 5);
       c.fillStyle = theme.accent; c.fill();
       c.restore();
     }
 
     function render(targetCtx, w, h, t, doSfx = false) {
+      const dims = getLayoutDims();
+      const { VW, VH, TARGET_R, FLOOR_Y, CENTER_Y, isV } = dims;
       targetCtx.setTransform(w / VW, 0, 0, h / VH, 0, 0);
       const theme = THEMES[state.theme] || THEMES.slate;
       const isIntro = state.intro && t < INTRO_SEC;
-      const cam = sampleCamera(t);
+      const cam = sampleCamera(t, TARGET_R);
 
-      drawBackground(targetCtx, t, cam, theme);
+      drawBackground(targetCtx, dims, t, cam, theme);
 
+      // Header (Shorts-safe top margin in 9:16)
       targetCtx.textAlign = "center"; targetCtx.textBaseline = "alphabetic";
-      targetCtx.fillStyle = theme.text; targetCtx.font = "800 44px system-ui, sans-serif";
-      targetCtx.fillText(state.data.title || "", VW / 2, 64);
-
-      targetCtx.fillStyle = theme.muted; targetCtx.font = "500 22px system-ui, sans-serif";
-      targetCtx.fillText(state.data.subtitle || "", VW / 2, 100);
+      targetCtx.fillStyle = theme.text;
+      if (isV) {
+        targetCtx.font = "800 50px system-ui, sans-serif";
+        drawWrapped(targetCtx, state.data.title || "", VW / 2, 152, VW - 96, 58, 2, "center");
+        targetCtx.fillStyle = theme.muted;
+        targetCtx.font = "600 26px system-ui, sans-serif";
+        targetCtx.fillText(String(state.data.subtitle || "").slice(0, 48), VW / 2, 250);
+      } else {
+        targetCtx.font = "800 44px system-ui, sans-serif";
+        targetCtx.fillText(String(state.data.title || "").slice(0, 66), VW / 2, 64);
+        targetCtx.fillStyle = theme.muted; targetCtx.font = "500 22px system-ui, sans-serif";
+        targetCtx.fillText(String(state.data.subtitle || "").slice(0, 92), VW / 2, 100);
+      }
 
       if (isIntro) {
-        drawIntro(targetCtx, t, theme);
+        drawIntro(targetCtx, dims, t, theme);
       } else if (state.worldBubbles.length) {
         const focusBubble = state.worldBubbles[cam.focusIdx];
 
@@ -1221,14 +1617,14 @@
           const sx = VW / 2 + (b.x - cam.camX) * cam.zoom;
           const sr = b.r * cam.zoom;
           const sy = state.align === "floor" ? FLOOR_Y - sr : CENTER_Y;
-          draw3DSphere(targetCtx, b, sx, sy, sr, t, false, theme);
+          draw3DSphere(targetCtx, dims, b, sx, sy, sr, t, false, theme);
         });
 
         if (focusBubble) {
           const sx = VW / 2 + (focusBubble.x - cam.camX) * cam.zoom;
           const sr = focusBubble.r * cam.zoom;
           const sy = state.align === "floor" ? FLOOR_Y - sr : CENTER_Y;
-          draw3DSphere(targetCtx, focusBubble, sx, sy, sr, t, true, theme);
+          draw3DSphere(targetCtx, dims, focusBubble, sx, sy, sr, t, true, theme);
 
           if (doSfx && state.lastRankSfx !== focusBubble.item.rank) {
             state.lastRankSfx = focusBubble.item.rank;
@@ -1236,31 +1632,39 @@
           }
         }
 
-        drawSpotlightBar(targetCtx, focusBubble, state.worldBubbles[0], theme);
+        drawSpotlightBar(targetCtx, dims, focusBubble, state.worldBubbles[0], theme);
       }
 
       if (state.data.source) {
-        targetCtx.textAlign = "right"; targetCtx.fillStyle = theme.muted;
-        targetCtx.font = "500 17px system-ui, sans-serif";
-        targetCtx.fillText(state.data.source, VW - 28, VH - 18);
+        targetCtx.textBaseline = "alphabetic";
+        targetCtx.fillStyle = theme.muted;
+        targetCtx.font = `500 ${isV ? 20 : 17}px system-ui, sans-serif`;
+        if (isV) {
+          targetCtx.textAlign = "center";
+          targetCtx.fillText(state.data.source, VW / 2, 1690);
+        } else {
+          targetCtx.textAlign = "right";
+          targetCtx.fillText(state.data.source, VW - 28, VH - 18);
+        }
       }
       const p = Math.min(1, Math.max(0, t / (state.totalDur || 1)));
       targetCtx.fillStyle = theme.trackBg;
-      targetCtx.fillRect(0, VH - 6, VW, 6);
+      targetCtx.fillRect(0, VH - 8, VW, 8);
       targetCtx.fillStyle = theme.accent;
-      targetCtx.fillRect(0, VH - 6, VW * p, 6);
+      targetCtx.fillRect(0, VH - 8, VW * p, 8);
     }
 
-    // --- Playback ---
+    /* =========================================================
+       Playback Controls
+       ========================================================= */
     function updateBar() {
       $("slider").value = Math.round((state.elapsed / (state.totalDur || 1)) * 1000);
       $("timeLabel").textContent = `${fmtTime(state.elapsed)} / ${fmtTime(state.totalDur)}`;
     }
 
     function resetPlayback() {
-      state.playing = false;
-      state.elapsed = 0;
-      state.lastRankSfx = null;
+      state.playing = false; stopBgm();
+      state.elapsed = 0; state.lastRankSfx = null;
       $("btnPlay").textContent = "▶ Play";
       updateBar();
       render(ctx, canvas.width, canvas.height, 0, false);
@@ -1269,22 +1673,35 @@
     function loop(now) {
       if (!state.playing) return;
       const dt = Math.min(0.05, Math.max(0.001, (now - state.lastWall) / 1000));
-      state.lastWall = now;
-      state.elapsed += dt;
+      state.lastWall = now; state.elapsed += dt;
       if (state.elapsed >= state.totalDur) {
         state.elapsed = state.totalDur;
+        stopBgm();
         render(ctx, canvas.width, canvas.height, state.elapsed, false);
-        updateBar();
-        state.playing = false;
-        $("btnPlay").textContent = "▶ Play";
+        updateBar(); state.playing = false; $("btnPlay").textContent = "▶ Play";
         return;
       }
+      updateBgmGain(state.elapsed);
       render(ctx, canvas.width, canvas.height, state.elapsed, true);
       updateBar();
       requestAnimationFrame(loop);
     }
 
-    // --- Direct Video & PNG Export ---
+    /* =========================================================
+       Mobile-Safe Direct Video & PNG Export (16:9 + 9:16)
+       ========================================================= */
+    function pickMimeType(formatPref, withAudio) {
+      const mp4List = withAudio
+        ? ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4;codecs=avc1.4d4028,mp4a.40.2", "video/mp4"]
+        : ["video/mp4;codecs=avc1.42E01E", "video/mp4"];
+      const webmList = withAudio
+        ? ["video/webm;codecs=vp8,opus", "video/webm;codecs=vp9,opus", "video/webm"]
+        : ["video/webm;codecs=vp8", "video/webm;codecs=vp9", "video/webm"];
+
+      const candidates = formatPref === "webm" ? [...webmList, ...mp4List] : [...mp4List, ...webmList];
+      return candidates.find(m => { try { return MediaRecorder.isTypeSupported(m); } catch (_) { return false; } }) || "";
+    }
+
     function downloadBlob(blob, name) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -1295,92 +1712,153 @@
 
     async function exportVideo() {
       if (state.exporting || !state.activeItems.length) return;
-      state.playing = false; state.exporting = true; state.cancel = false; state.lastRankSfx = null;
+      state.playing = false; stopBgm();
+      state.exporting = true; state.cancel = false; state.lastRankSfx = null;
 
-      const res = Number($("selRes").value), fps = Number($("selFps").value);
-      const outW = res === 1080 ? 1920 : 1280, outH = res === 1080 ? 1080 : 720;
+      $("downloadReadyBox").classList.add("hidden");
+      if (state.lastExportUrl) { URL.revokeObjectURL(state.lastExportUrl); state.lastExportUrl = null; }
+
+      const res = Number($("selRes").value);
+      const fps = Number($("selFps").value);
+      const formatPref = $("selFormat").value;
+      const isV = state.aspect === "9:16";
+      const outW = isV ? (res === 1080 ? 1080 : 720) : (res === 1080 ? 1920 : 1280);
+      const outH = isV ? (res === 1080 ? 1920 : 1280) : (res === 1080 ? 1080 : 720);
+
       canvas.width = outW; canvas.height = outH;
+      render(ctx, outW, outH, 0, false);
 
       $("progBox").classList.remove("hidden");
       $("progFill").style.width = "0%";
-      $("progTxt").textContent = `Recording ${outW}×${outH} @ ${fps}fps... Tab khula rakhein.`;
+      $("progTxt").textContent = `Recording ${state.aspect} (${outW}×${outH}) @ ${fps}fps... Screen ON rakhein.`;
       $("btnExportVid").disabled = true; $("btnStop").disabled = false;
 
-      ensureAudio(true);
+      const wantAudio = state.exportAudio && (state.sfx || Boolean(state.bgmBuffer));
+      let audioAttached = false;
+      if (wantAudio) {
+        const ac = ensureAudio(true, true);
+        if (ac && state.audioDest) { startAudioKeepAlive(); audioAttached = true; }
+      }
+
       const vStream = canvas.captureStream(fps);
       const tracks = [...vStream.getVideoTracks()];
-      if (state.sfx && state.audioDest) tracks.push(...state.audioDest.stream.getAudioTracks());
+      if (audioAttached && state.audioDest) tracks.push(...state.audioDest.stream.getAudioTracks());
       const stream = new MediaStream(tracks);
 
-      const mimes = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm"];
-      const mimeType = mimes.find(m => MediaRecorder.isTypeSupported(m)) || "";
+      const mimeType = pickMimeType(formatPref, audioAttached);
       const chunks = [];
-      const rec = new MediaRecorder(stream, {
-        mimeType: mimeType || undefined,
-        videoBitsPerSecond: res === 1080 ? 8_000_000 : 4_500_000
-      });
-      rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+      let rec;
+      try {
+        rec = new MediaRecorder(stream, {
+          mimeType: mimeType || undefined,
+          videoBitsPerSecond: res === 1080 ? 7_500_000 : 4_200_000
+        });
+      } catch (_) {
+        rec = new MediaRecorder(stream);
+      }
+
+      rec.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
       const done = new Promise(r => rec.onstop = r);
 
-      rec.start(250);
+      if (audioAttached && state.bgmBuffer) startBgm(0, true);
+      rec.start(); // No 250ms timeslice -> clean mobile duration header
       const t0 = performance.now();
+      let recordedMs = 0;
 
       await new Promise(resolve => {
         function step(now) {
-          if (state.cancel) return resolve();
+          if (state.cancel) { recordedMs = Math.max(500, now - t0); return resolve(); }
           const t = (now - t0) / 1000;
-          const pct = Math.min(100, Math.round((t / state.totalDur) * 100));
+          const ct = Math.min(t, state.totalDur);
+          const pct = Math.min(100, Math.round((ct / state.totalDur) * 100));
           $("progFill").style.width = pct + "%";
-          $("progTxt").textContent = `Exporting 3D Video: ${pct}% (${fmtTime(t)} / ${fmtTime(state.totalDur)})`;
-          render(ctx, outW, outH, Math.min(t, state.totalDur), true);
-          state.elapsed = Math.min(t, state.totalDur);
+          $("progTxt").textContent = `Exporting 3D ${state.aspect}: ${pct}% (${fmtTime(ct)} / ${fmtTime(state.totalDur)})`;
+          if (audioAttached) updateBgmGain(ct);
+          render(ctx, outW, outH, ct, true);
+          state.elapsed = ct;
           updateBar();
-          if (t >= state.totalDur) return resolve();
+          if (t >= state.totalDur) { recordedMs = Math.round(state.totalDur * 1000); return resolve(); }
           requestAnimationFrame(step);
         }
         requestAnimationFrame(step);
       });
 
+      stopBgm();
+      stopAudioKeepAlive();
       if (rec.state !== "inactive") rec.stop();
       await done;
 
       if (!state.cancel && chunks.length) {
-        const ext = mimeType.includes("mp4") ? "mp4" : "webm";
-        const blob = new Blob(chunks, { type: mimeType || "video/webm" });
+        const finalMime = rec.mimeType || mimeType || "video/webm";
+        const isMp4 = finalMime.includes("mp4");
+        const ext = isMp4 ? "mp4" : "webm";
+        let blob = new Blob(chunks, { type: finalMime });
+
+        if (!isMp4) {
+          $("progTxt").textContent = "Finalizing WebM duration metadata...";
+          blob = await patchWebmDuration(blob, recordedMs || Math.round(state.totalDur * 1000));
+        }
+
         const hi = state.activeItems[0]?.rank ?? "start", lo = state.activeItems[state.activeItems.length - 1]?.rank ?? "end";
-        downloadBlob(blob, `3d_planets_${hi}_to_${lo}_${res}p.${ext}`);
-        $("progTxt").textContent = `Saved! 3d_planets_${hi}_to_${lo}_${res}p.${ext} (${(blob.size / 1048576).toFixed(1)} MB)`;
+        const ratioTag = isV ? "9x16_shorts" : "16x9";
+        const fileName = `3d_planets_${ratioTag}_${hi}_to_${lo}_${res}p.${ext}`;
+        const url = URL.createObjectURL(blob);
+        state.lastExportUrl = url;
+
+        $("readyInfo").textContent = `✅ Ready: ${fileName} (${(blob.size / 1048576).toFixed(1)} MB • ${fmtTime(state.totalDur)})`;
+        $("exportPreviewVid").src = url;
+        $("btnManualDownload").href = url;
+        $("btnManualDownload").download = fileName;
+        $("downloadReadyBox").classList.remove("hidden");
+        $("progTxt").textContent = `Complete! File ready below (${fileName}).`;
+
+        try {
+          const a = document.createElement("a");
+          a.href = url; a.download = fileName;
+          document.body.appendChild(a); a.click(); a.remove();
+        } catch (_) {}
       } else {
         $("progTxt").textContent = "Export cancelled.";
       }
 
-      canvas.width = 1280; canvas.height = 720;
+      applyPreviewCanvasSize();
       state.exporting = false;
       $("btnExportVid").disabled = false; $("btnStop").disabled = true;
       render(ctx, canvas.width, canvas.height, state.elapsed, false);
     }
 
     function saveSnapshot() {
+      const { VW, VH } = getLayoutDims();
       const off = document.createElement("canvas");
-      off.width = 1920; off.height = 1080;
-      render(off.getContext("2d"), 1920, 1080, state.elapsed, false);
-      off.toBlob(blob => downloadBlob(blob, `3d_frame_${Math.round(state.elapsed)}s.png`), "image/png");
+      off.width = VW; off.height = VH;
+      render(off.getContext("2d"), VW, VH, state.elapsed, false);
+      const tag = state.aspect === "9:16" ? "9x16" : "16x9";
+      off.toBlob(blob => downloadBlob(blob, `3d_planets_${tag}_${Math.round(state.elapsed)}s.png`), "image/png");
     }
 
-    // --- Event Bindings ---
+    /* =========================================================
+       Event Bindings
+       ========================================================= */
     document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => {
       document.querySelectorAll(".tab-btn").forEach(x => x.classList.remove("active"));
       document.querySelectorAll(".panel").forEach(x => x.classList.remove("active"));
       b.classList.add("active"); $("tab-" + b.dataset.tab).classList.add("active");
     }));
 
+    // Synced 16:9 / 9:16 Switchers
+    $("btnRatio16").addEventListener("click", () => setAspectRatio("16:9"));
+    $("btnRatio9").addEventListener("click", () => setAspectRatio("9:16"));
+    $("selAspectDesign").addEventListener("change", e => setAspectRatio(e.target.value));
+    $("selAspectExport").addEventListener("change", e => setAspectRatio(e.target.value));
+
     $("btnPlay").addEventListener("click", () => {
       if (state.exporting) return;
-      if (state.playing) { state.playing = false; $("btnPlay").textContent = "▶ Play"; }
+      if (state.playing) { state.playing = false; stopBgm(); $("btnPlay").textContent = "▶ Play"; }
       else {
         ensureAudio(false);
         if (state.elapsed >= state.totalDur - 0.05) { state.elapsed = 0; state.lastRankSfx = null; }
         state.playing = true; state.lastWall = performance.now();
+        startBgm(state.elapsed, false);
         $("btnPlay").textContent = "⏸ Pause";
         requestAnimationFrame(loop);
       }
@@ -1392,6 +1870,9 @@
       updateBar();
       render(ctx, canvas.width, canvas.height, state.elapsed, false);
     });
+    $("slider").addEventListener("change", () => {
+      if (!state.exporting && state.playing && state.bgmBuffer) startBgm(state.elapsed, false);
+    });
 
     const redraw = () => {
       state.data.title = $("inpTitle").value;
@@ -1401,12 +1882,26 @@
       state.data.theme = state.theme;
       state.align = $("selAlign").value;
       state.shade3d = $("selShade3d").value;
-      state.spinMode = $("selSpin").value;
       $("txtJson").value = JSON.stringify(state.data, null, 2);
       if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
     };
-    ["inpTitle", "inpSubtitle", "inpSource", "selTheme", "selAlign", "selShade3d", "selSpin"].forEach(id => {
+    ["inpTitle", "inpSubtitle", "inpSource", "selTheme", "selAlign", "selShade3d"].forEach(id => {
       $(id).addEventListener("input", redraw); $(id).addEventListener("change", redraw);
+    });
+
+    // Rotation Preset + Fine-Tune Speed Slider
+    $("selSpin").addEventListener("change", e => {
+      const spd = SPIN_PRESETS[e.target.value] ?? 0.045;
+      state.spinSpeed = spd;
+      $("inpSpinSpeed").value = spd;
+      updateSpinLabel(spd);
+      if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
+    });
+    $("inpSpinSpeed").addEventListener("input", e => {
+      const spd = Number(e.target.value);
+      state.spinSpeed = spd;
+      updateSpinLabel(spd);
+      if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
     });
 
     $("inpLight").addEventListener("input", e => {
@@ -1423,16 +1918,16 @@
     $("inpPace").addEventListener("input", e => {
       state.pace = Number(e.target.value);
       $("valPace").textContent = state.pace.toFixed(1) + "s";
-      rebuildWorld(); updateBar();
-      $("statusBadge").textContent = `Active: ${state.activeItems.length}/${state.data.items.length} • ${fmtTime(state.totalDur)}`;
+      rebuildWorld(); updateBar(); updateStatusBadge();
     });
     $("chkZoom").addEventListener("change", e => { state.dynZoom = e.target.checked; if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false); });
     $("chkRings").addEventListener("change", e => { state.showRings = e.target.checked; if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false); });
-    $("chkSlowMo").addEventListener("change", e => { state.slowMo = e.target.checked; rebuildWorld(); updateBar(); });
-    $("chkIntro").addEventListener("change", e => { state.intro = e.target.checked; rebuildWorld(); resetPlayback(); });
+    $("chkSlowMo").addEventListener("change", e => { state.slowMo = e.target.checked; rebuildWorld(); updateBar(); updateStatusBadge(); });
+    $("chkIntro").addEventListener("change", e => { state.intro = e.target.checked; rebuildWorld(); resetPlayback(); updateStatusBadge(); });
     $("chkSfx").addEventListener("change", e => { state.sfx = e.target.checked; });
+    $("chkExportAudio").addEventListener("change", e => { state.exportAudio = e.target.checked; });
 
-    // One-Time Bulk Photos Upload (Saved to IndexedDB)
+    // One-Time Bulk Photos Upload (IndexedDB)
     $("inpBulkPhotos").addEventListener("change", async e => {
       for (const f of Array.from(e.target.files || [])) {
         const img = await blobToImage(f);
@@ -1451,34 +1946,25 @@
     });
 
     $("btnClearPhotos").addEventListener("click", async () => {
-      state.photoLib.clear();
-      $("inpBulkPhotos").value = "";
-      await clearAllPhotosDB();
-      refreshLibraryUI();
+      state.photoLib.clear(); $("inpBulkPhotos").value = "";
+      await clearAllPhotosDB(); refreshLibraryUI();
       if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
     });
 
-    // One-Time Space Backdrop Upload (Saved to IndexedDB)
+    // One-Time Space Backdrop Upload (IndexedDB)
     $("inpSpaceBg").addEventListener("change", async e => {
       const f = e.target.files?.[0]; if (!f) return;
       const img = await blobToImage(f);
       if (img) {
-        state.spaceBgImg = img;
-        state.spaceBgLabel = f.name;
-        state.bgBlurCache = null;
-        await saveSpaceBgToDB(f.name, f);
-        refreshLibraryUI();
+        state.spaceBgImg = img; state.spaceBgLabel = f.name; state.bgBlurCache = null;
+        await saveSpaceBgToDB(f.name, f); refreshLibraryUI();
         if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
       }
     });
 
     $("btnClearSpaceBg").addEventListener("click", async () => {
-      state.spaceBgImg = null;
-      state.spaceBgLabel = "";
-      state.bgBlurCache = null;
-      $("inpSpaceBg").value = "";
-      await clearSpaceBgDB();
-      refreshLibraryUI();
+      state.spaceBgImg = null; state.spaceBgLabel = ""; state.bgBlurCache = null;
+      $("inpSpaceBg").value = ""; await clearSpaceBgDB(); refreshLibraryUI();
       if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
     });
 
@@ -1487,12 +1973,43 @@
       if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
     });
     $("inpBgBlur").addEventListener("input", e => {
-      state.bgBlurPx = Number(e.target.value);
-      state.bgBlurCache = null;
+      state.bgBlurPx = Number(e.target.value); state.bgBlurCache = null;
       $("valBgBlur").textContent = `${state.bgBlurPx} px`;
       if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
     });
 
+    // MP3 Background Music Controls
+    $("inpBgm").addEventListener("change", async e => {
+      const f = e.target.files?.[0]; if (!f) return;
+      stopBgm();
+      $("bgmStatus").textContent = "Decoding audio...";
+      try {
+        const ac = ensureAudio(false, true);
+        if (!ac) throw new Error("Web Audio unavailable");
+        const buf = await f.arrayBuffer();
+        const decoded = await ac.decodeAudioData(buf.slice(0));
+        state.bgmBuffer = decoded;
+        const nm = f.name.length > 22 ? f.name.slice(0, 19) + "..." : f.name;
+        $("bgmStatus").textContent = `${nm} (${fmtTime(decoded.duration)})`;
+        if (state.playing) startBgm(state.elapsed, false);
+      } catch (err) {
+        state.bgmBuffer = null;
+        $("bgmStatus").textContent = "Audio decode failed";
+        alert("Valid MP3/WAV file upload karein.\n" + err.message);
+      }
+    });
+    $("btnClearBgm").addEventListener("click", () => {
+      stopBgm(); state.bgmBuffer = null; $("inpBgm").value = ""; $("bgmStatus").textContent = "No music loaded";
+    });
+    $("inpBgmVol").addEventListener("input", e => {
+      const pct = Number(e.target.value);
+      state.bgmVol = pct / 100; $("valBgmVol").textContent = `${pct}%`;
+      updateBgmGain(state.elapsed);
+    });
+    $("chkBgmLoop").addEventListener("change", e => { state.bgmLoop = e.target.checked; if (state.bgmSource) state.bgmSource.loop = state.bgmLoop; });
+    $("chkBgmFade").addEventListener("change", e => { state.bgmFade = e.target.checked; updateBgmGain(state.elapsed); });
+
+    // Presets & Data
     $("btnPreset").addEventListener("click", () => {
       const p = $("selPreset").value;
       if (p === "stars_blackholes") state.data = buildStarsBlackHolesPreset();
@@ -1542,6 +2059,8 @@
     $("btnStop").addEventListener("click", () => { state.cancel = true; });
     $("btnSnap").addEventListener("click", saveSnapshot);
 
+    applyPreviewCanvasSize();
+    updateSpinLabel(state.spinSpeed);
     syncUI();
     refreshLibraryUI();
     restoreSavedLibrary();
