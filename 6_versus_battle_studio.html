@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Format 6: Minimalist Versus / Head-to-Head Studio</title>
+  <title>Format 6 PRO: Versus Battle Studio (Blur BG + Smooth Transitions + 9:16 Shorts)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
@@ -28,21 +28,35 @@
       height: 100vh;
       overflow: hidden;
     }
-    .shell { display: grid; grid-template-columns: 1fr 385px; height: 100vh; }
+    .shell { display: grid; grid-template-columns: 1fr 410px; height: 100vh; }
 
     /* Left Preview Stage */
-    .stage { display: flex; flex-direction: column; padding: 16px 20px; gap: 12px; min-width: 0; }
-    .topbar { display: flex; align-items: center; justify-content: space-between; }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
-    .brand h1 { font-size: 16.5px; font-weight: 800; letter-spacing: -0.2px; }
+    .stage { display: flex; flex-direction: column; padding: 14px 18px; gap: 10px; min-width: 0; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 9px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+    .brand h1 { font-size: 16px; font-weight: 800; letter-spacing: -0.2px; }
     .brand span {
-      font-size: 11px; background: #dbeafe; color: #1d4ed8;
-      padding: 3px 8px; border-radius: 999px; margin-left: 6px; font-weight: 700;
+      font-size: 10.5px; background: #dbeafe; color: #1d4ed8;
+      padding: 3px 8px; border-radius: 999px; margin-left: 4px; font-weight: 700;
     }
+    .top-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* Instant 16:9 / 9:16 Switch */
+    .ratio-switch {
+      display: inline-flex; background: var(--panel); border: 1px solid var(--border-strong);
+      border-radius: 10px; padding: 3px; gap: 3px;
+    }
+    .ratio-btn {
+      border: none; background: transparent; color: var(--muted);
+      padding: 5px 11px; border-radius: 7px; font-size: 12px; font-weight: 700;
+      cursor: pointer; transition: 0.15s;
+    }
+    .ratio-btn.active { background: var(--accent); color: #ffffff; }
+
     .badge {
-      font-size: 12px; color: var(--muted); background: var(--panel);
-      border: 1px solid var(--border); padding: 5px 13px; border-radius: 999px; font-weight: 600;
+      font-size: 11.5px; color: var(--muted); background: var(--panel);
+      border: 1px solid var(--border); padding: 5px 11px; border-radius: 999px; font-weight: 600;
     }
 
     .canvas-box {
@@ -51,49 +65,52 @@
       padding: 12px; min-height: 0; overflow: hidden;
     }
     canvas {
-      max-width: 100%; max-height: 100%; aspect-ratio: 16 / 9;
+      max-width: 100%; max-height: 100%;
       border-radius: 10px; background: #ffffff;
       box-shadow: 0 10px 30px rgba(15, 23, 42, 0.10);
     }
 
     .transport {
       display: flex; align-items: center; gap: 10px; background: var(--panel);
-      border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px;
+      border: 1px solid var(--border); border-radius: 12px; padding: 9px 14px;
       box-shadow: var(--shadow);
     }
-    #slider { flex: 1; accent-color: var(--accent); cursor: pointer; }
+    #slider { flex: 1; accent-color: var(--accent); cursor: pointer; min-width: 80px; }
     .time { font-family: ui-monospace, monospace; font-size: 12px; color: var(--muted); min-width: 96px; text-align: right; font-weight: 600; }
 
-    /* Right Minimalist Sidebar */
+    /* Right Sidebar */
     .sidebar {
       background: var(--panel); border-left: 1px solid var(--border);
       display: flex; flex-direction: column; height: 100vh;
     }
     .tabs {
-      display: grid; grid-template-columns: repeat(3, 1fr);
+      display: grid; grid-template-columns: repeat(4, 1fr);
       border-bottom: 1px solid var(--border); background: var(--card);
     }
     .tab-btn {
-      background: transparent; color: var(--muted); border: none; padding: 13px 6px;
-      font-size: 13px; font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent;
+      background: transparent; color: var(--muted); border: none; padding: 13px 4px;
+      font-size: 12.5px; font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent;
       transition: 0.15s;
     }
     .tab-btn:hover { color: var(--text); }
     .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); background: var(--panel); }
 
-    .panel { display: none; flex: 1; overflow-y: auto; padding: 16px; flex-direction: column; gap: 13px; }
+    .panel { display: none; flex: 1; overflow-y: auto; padding: 15px; flex-direction: column; gap: 12px; }
     .panel.active { display: flex; }
 
     .field { display: flex; flex-direction: column; gap: 5px; }
     .field label, .box > label { font-size: 12px; font-weight: 700; color: #334155; }
-    input[type="text"], select, textarea {
+    input[type="text"], input[type="number"], select, textarea {
       width: 100%; background: #ffffff; color: var(--text); border: 1px solid var(--border-strong);
       border-radius: 8px; padding: 8px 10px; font-size: 12.5px; font-family: inherit;
-      transition: border-color 0.15s;
+    }
+    input[type="color"] {
+      width: 100%; height: 34px; border: 1px solid var(--border-strong);
+      border-radius: 8px; background: #ffffff; padding: 2px; cursor: pointer;
     }
     textarea { font-family: ui-monospace, Consolas, monospace; font-size: 11px; resize: vertical; line-height: 1.45; }
     input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
-    input[type="file"] { font-size: 11px; color: var(--muted); margin-top: 5px; width: 100%; }
+    input[type="file"] { font-size: 11.5px; color: var(--muted); margin-top: 6px; width: 100%; }
 
     .box { background: var(--card); border: 1px solid var(--border); border-radius: 11px; padding: 12px; }
     .hint { font-size: 11.5px; color: var(--muted); margin-top: 4px; line-height: 1.45; }
@@ -102,16 +119,19 @@
     .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
     .inline { display: flex; gap: 8px; align-items: center; }
     .mt { margin-top: 8px; }
-    .stat { font-size: 11px; color: var(--success); font-weight: 600; }
+    .stat { font-size: 11.5px; color: var(--success); font-weight: 600; flex: 1; }
+    .hidden { display: none !important; }
 
     .toggles {
       display: flex; flex-direction: column; gap: 9px;
       background: var(--card); border: 1px solid var(--border); padding: 12px; border-radius: 11px;
     }
     .chk { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #334155; cursor: pointer; }
-    .chk input { width: 15px; height: 15px; accent-color: var(--accent); }
+    .chk input { width: 15px; height: 15px; accent-color: var(--accent); flex-shrink: 0; }
 
     .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      text-decoration: none;
       background: var(--surface-2); color: var(--text); border: 1px solid var(--border-strong);
       border-radius: 8px; padding: 8px 12px; font-size: 12.5px; font-weight: 600;
       cursor: pointer; text-align: center; transition: 0.15s;
@@ -127,15 +147,59 @@
     .btn.sm { padding: 6px 8px; font-size: 11.5px; }
     .btn.full { width: 100%; }
 
+    /* Fighter & Round Photo Cards */
+    .fighter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 8px; }
+    .fighter-card {
+      background: #ffffff; border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px; display: flex; flex-direction: column; align-items: center; gap: 7px;
+    }
+    .fighter-preview {
+      width: 68px; height: 68px; border-radius: 50%; background: var(--surface-2);
+      border: 2px solid var(--border); display: grid; place-items: center;
+      font-size: 18px; font-weight: 800; color: var(--muted); overflow: hidden;
+    }
+    .fighter-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .fighter-card strong { font-size: 12px; text-align: center; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .photo-list {
+      display: flex; flex-direction: column; gap: 6px;
+      max-height: 210px; overflow-y: auto; padding-right: 2px;
+    }
+    .photo-item {
+      display: grid; grid-template-columns: 40px 1fr auto; gap: 8px; align-items: center;
+      background: #ffffff; border: 1px solid var(--border); border-radius: 9px; padding: 6px 8px;
+      cursor: pointer; transition: border-color 0.15s;
+    }
+    .photo-item:hover { border-color: var(--accent); }
+    .photo-thumb {
+      width: 40px; height: 40px; border-radius: 8px; background: var(--surface-2);
+      border: 1px solid var(--border); display: grid; place-items: center;
+      font-size: 11px; font-weight: 800; color: var(--muted); overflow: hidden;
+    }
+    .photo-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .photo-meta { min-width: 0; }
+    .photo-meta strong { display: block; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .photo-meta span { font-size: 10.5px; color: var(--muted); }
+    .photo-actions { display: flex; gap: 4px; align-items: center; }
+
     .prog-box { background: var(--card); border: 1px solid var(--border); border-radius: 11px; padding: 12px; }
-    .prog-box.hidden { display: none; }
     .track { height: 8px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
     .fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.15s; }
     .prog-txt { font-size: 11.5px; color: var(--muted); margin-top: 7px; font-weight: 600; }
 
+    .download-ready {
+      background: #ecfdf5; border: 1.5px solid #6ee7b7; border-radius: 11px;
+      padding: 12px; display: flex; flex-direction: column; gap: 9px;
+    }
+    .download-ready strong { font-size: 12.5px; color: #065f46; }
+    .download-ready video {
+      width: 100%; max-height: 210px; border-radius: 8px; background: #0f172a;
+    }
+
     @media (max-width: 960px) {
       body { height: auto; overflow: auto; }
       .shell { grid-template-columns: 1fr; height: auto; }
+      .canvas-box { min-height: 250px; max-height: 62vh; }
       .sidebar { height: auto; border-left: none; border-top: 1px solid var(--border); }
     }
   </style>
@@ -146,13 +210,21 @@
       <div class="topbar">
         <div class="brand">
           <span class="dot"></span>
-          <h1>Versus Battle Studio <span>FORMAT 6 • CLEAN</span></h1>
+          <h1>Versus Battle Studio <span>FORMAT 6 PRO • 16:9 + 9:16</span></h1>
         </div>
-        <div id="statusBadge" class="badge">Ready</div>
+        <div class="top-controls">
+          <div class="ratio-switch" role="group" aria-label="Aspect Ratio">
+            <button id="btnRatio16" class="ratio-btn active" data-ratio="16:9">📺 16:9 Video</button>
+            <button id="btnRatio9" class="ratio-btn" data-ratio="9:16">📱 9:16 Shorts</button>
+          </div>
+          <div id="statusBadge" class="badge">Ready</div>
+        </div>
       </div>
+
       <div class="canvas-box">
         <canvas id="stageCanvas" width="1280" height="720"></canvas>
       </div>
+
       <div class="transport">
         <button id="btnPlay" class="btn primary">▶ Play Battle</button>
         <button id="btnReset" class="btn">⏮ Reset</button>
@@ -163,20 +235,37 @@
 
     <aside class="sidebar">
       <nav class="tabs">
-        <button class="tab-btn active" data-tab="design">Design</button>
-        <button class="tab-btn" data-tab="data">Match & Photos</button>
+        <button class="tab-btn active" data-tab="design">Design &amp; FX</button>
+        <button class="tab-btn" data-tab="media">Photos &amp; Audio</button>
+        <button class="tab-btn" data-tab="data">Battle Data</button>
         <button class="tab-btn" data-tab="export">Export</button>
       </nav>
 
-      <!-- DESIGN TAB -->
+      <!-- TAB 1: DESIGN, BLUR BACKDROP & SMOOTH TRANSITIONS -->
       <section id="tab-design" class="panel active">
+        <div class="box">
+          <label>Video Format / Aspect Ratio</label>
+          <select id="selAspectDesign" class="mt">
+            <option value="16:9" selected>16:9 Landscape — YouTube Full Video</option>
+            <option value="9:16">9:16 Vertical — YouTube Shorts / Reels</option>
+          </select>
+        </div>
+
         <div class="field">
-          <label>Battle Title</label>
+          <label>Main Title</label>
           <input id="inpTitle" type="text" />
         </div>
         <div class="field">
           <label>Subtitle</label>
           <input id="inpSubtitle" type="text" />
+        </div>
+        <div class="row2">
+          <div class="field"><label>Fighter A Name</label><input id="inpNameA" type="text" /></div>
+          <div class="field"><label>Fighter B Name</label><input id="inpNameB" type="text" /></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Fighter A Color</label><input id="inpColA" type="color" value="#2563eb" /></div>
+          <div class="field"><label>Fighter B Color</label><input id="inpColB" type="color" value="#059669" /></div>
         </div>
         <div class="field">
           <label>Source Credit</label>
@@ -185,78 +274,145 @@
 
         <div class="row2">
           <div class="field">
-            <label>Eye-Friendly Theme</label>
-            <select id="selTheme">
-              <option value="editorial" selected>Clean Blue vs Sage Green</option>
-              <option value="ocean">Calm Sky vs Warm Coral</option>
-              <option value="sage">Forest Green vs Slate Blue</option>
-              <option value="paper">Warm Cream Paper (Ochre vs Teal)</option>
-              <option value="slate">Soft Matte Dark (No Neon)</option>
+            <label>Battle Mode</label>
+            <select id="selMode">
+              <option value="duel" selected>Round Spotlight Duel</option>
+              <option value="board">Tale-of-the-Tape Board</option>
             </select>
           </div>
           <div class="field">
-            <label>Battle Layout Mode</label>
-            <select id="selMode">
-              <option value="spotlight" selected>Round-by-Round Spotlight</option>
-              <option value="board">Full Tale-of-the-Tape Board</option>
+            <label>Eye-Friendly Theme</label>
+            <select id="selTheme">
+              <option value="editorial" selected>Clean White &amp; Soft Blue</option>
+              <option value="sage">Soft Sage Green</option>
+              <option value="sky">Calm Sky &amp; Mist Blue</option>
+              <option value="paper">Warm Cream Paper</option>
+              <option value="slate">Soft Matte Dark</option>
             </select>
           </div>
         </div>
 
-        <div class="field">
-          <label>Duration Per Round: <strong id="valRoundSec">3.2 sec</strong></label>
-          <input id="inpRoundSec" type="range" min="1.8" max="5.5" step="0.2" value="3.2" />
+        <div class="row2">
+          <div class="field">
+            <label>Round Transition FX</label>
+            <select id="selTrans">
+              <option value="slide" selected>Smooth Slide &amp; Fade</option>
+              <option value="zoom">Cinematic Zoom Crossfade</option>
+              <option value="wipe">Soft Curtain Wipe</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Time/Round: <strong id="valPace">3.4s</strong></label>
+            <input id="inpPace" type="range" min="1.6" max="6.0" step="0.2" value="3.4" />
+          </div>
+        </div>
+
+        <!-- Advanced Blurred Image Backdrop Controls -->
+        <div class="box">
+          <label>Image Background Blur Effect</label>
+          <select id="selBlurMode" class="mt">
+            <option value="split" selected>Split Dual Blur (Fighter A | Fighter B)</option>
+            <option value="winner">Dynamic Round Winner / Custom Photo Crossfade</option>
+            <option value="off">Clean Minimalist Theme (No Photo BG)</option>
+          </select>
+          <label class="chk mt"><input id="chkKenBurns" type="checkbox" checked /><span>Smooth Slow Zoom &amp; Winner Shift on Blur BG</span></label>
+          <div class="row2 mt">
+            <div class="field">
+              <label>Blur Depth: <strong id="valBlur">20 px</strong></label>
+              <input id="inpBlur" type="range" min="4" max="36" step="2" value="20" />
+            </div>
+            <div class="field">
+              <label>Soft Tint Veil: <strong id="valVeil">56%</strong></label>
+              <input id="inpVeil" type="range" min="20" max="88" step="2" value="56" />
+            </div>
+          </div>
         </div>
 
         <div class="toggles">
-          <label class="chk"><input id="chkScore" type="checkbox" checked /><span>Show Live Scoreboard (Auto Points)</span></label>
-          <label class="chk"><input id="chkIntro" type="checkbox" checked /><span>3-Sec Clean VS Face-Off Intro</span></label>
-          <label class="chk"><input id="chkFinale" type="checkbox" checked /><span>Clean Winner Finale Card</span></label>
-          <label class="chk"><input id="chkSfx" type="checkbox" checked /><span>Soft Audio SFX (Gentle Tick + Chime)</span></label>
+          <label class="chk"><input id="chkStatBars" type="checkbox" checked /><span>Show Animated Tug-of-War Stat Bars</span></label>
+          <label class="chk"><input id="chkIntro" type="checkbox" checked /><span>2.8-Sec VS Face-Off Intro (Untick for Fast Shorts)</span></label>
+          <label class="chk"><input id="chkOutro" type="checkbox" checked /><span>3.0-Sec Final Champion Reveal Card</span></label>
+          <label class="chk"><input id="chkSfx" type="checkbox" checked /><span>Soft Audio SFX (Round Clash + Point Chime + Trophy)</span></label>
         </div>
       </section>
 
-      <!-- MATCH & PHOTOS TAB -->
+      <!-- TAB 2: PERSISTENT PHOTOS & MP3 AUDIO -->
+      <section id="tab-media" class="panel">
+        <div class="box">
+          <label>1. Fighter A &amp; Fighter B Photos (Saved in Browser)</label>
+          <p class="hint">Ye dono photos cards par aur <strong>Blurred Background</strong> mein smoothly use hoti hain (<code>IndexedDB</code> saved).</p>
+          <div class="fighter-grid">
+            <div class="fighter-card">
+              <div id="thumbA" class="fighter-preview">A</div>
+              <strong id="lblFighterA">Fighter A</strong>
+              <div class="inline">
+                <label class="btn sm primary">Upload A<input id="inpImgA" type="file" accept="image/*" hidden /></label>
+                <button id="btnClearA" class="btn sm danger">✕</button>
+              </div>
+            </div>
+            <div class="fighter-card">
+              <div id="thumbB" class="fighter-preview">B</div>
+              <strong id="lblFighterB">Fighter B</strong>
+              <div class="inline">
+                <label class="btn sm primary">Upload B<input id="inpImgB" type="file" accept="image/*" hidden /></label>
+                <button id="btnClearB" class="btn sm danger">✕</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="box">
+          <div class="inline" style="justify-content:space-between;">
+            <label>2. Optional Per-Round Backdrop Photos</label>
+            <button id="btnClearRounds" class="btn sm danger">Clear</button>
+          </div>
+          <p class="hint" style="margin-bottom:8px;">Agar kisi round mein alag blurred background photo chahiye (jaise Rocket, Stadium, Map), toh yahan lagayein. Click karke us round par jump karein:</p>
+          <div id="roundPhotoList" class="photo-list"></div>
+        </div>
+
+        <div class="box">
+          <label>3. Background Music (MP3 / WAV / OGG)</label>
+          <input id="inpBgm" type="file" accept="audio/*" />
+          <div class="inline mt">
+            <span id="bgmStatus" class="stat">No music loaded</span>
+            <button id="btnClearBgm" class="btn sm danger">Clear</button>
+          </div>
+          <div class="field mt">
+            <label>Music Volume: <strong id="valBgmVol">25%</strong></label>
+            <input id="inpBgmVol" type="range" min="0" max="100" step="2" value="25" />
+          </div>
+          <div class="row2 mt">
+            <label class="chk"><input id="chkBgmLoop" type="checkbox" checked /><span>Auto-Loop</span></label>
+            <label class="chk"><input id="chkBgmFade" type="checkbox" checked /><span>2.2s Fade-Out</span></label>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: BATTLE DATA -->
       <section id="tab-data" class="panel">
         <div class="box">
-          <label>Quick Ready-Made Battle Presets</label>
+          <label>Ready Head-to-Head Battle Presets</label>
           <div class="inline mt">
             <select id="selPreset">
-              <option value="movies">Avatar vs Avengers: Endgame</option>
-              <option value="countries">India vs China (2026 Comparison)</option>
-              <option value="titans">Godzilla vs Kong (Stats Battle)</option>
+              <option value="earth_jupiter">Earth vs Jupiter (Planetary Showdown)</option>
+              <option value="india_china">India vs China (Scale &amp; Facts)</option>
+              <option value="chandrayaan">Chandrayaan-1 vs Chandrayaan-3 (ISRO)</option>
+              <option value="movies">Avatar vs Avengers: Endgame (Cinema)</option>
             </select>
             <button id="btnPreset" class="btn">Load</button>
           </div>
         </div>
 
         <div class="box">
-          <label>1. Contender Photos (Left & Right)</label>
-          <div class="row2 mt">
-            <div class="field">
-              <label>Left Photo / Flag</label>
-              <input id="inpLeftImg" type="file" accept="image/*" />
-              <span id="leftImgStatus" class="stat">Default emblem</span>
-            </div>
-            <div class="field">
-              <label>Right Photo / Flag</label>
-              <input id="inpRightImg" type="file" accept="image/*" />
-              <span id="rightImgStatus" class="stat">Default emblem</span>
-            </div>
-          </div>
-          <button id="btnClearImgs" class="btn sm danger full mt">Reset Both Photos</button>
+          <label>Excel / Google Sheets Paste</label>
+          <p class="hint">Columns: <code>category, valA, valB, winner(A/B/tie), fact</code><br/>Numbers automatically detect hokar comparison bars banate hain.</p>
+          <textarea id="txtCsv" rows="3" placeholder="Diameter&#9;12,742 km&#9;139,820 km&#9;B&#9;Jupiter is nearly 11 times wider than Earth."></textarea>
+          <button id="btnCsv" class="btn full mt">Load Sheet Rounds</button>
         </div>
 
         <div class="box">
-          <label>2. Excel / Google Sheets Stats Paste</label>
-          <p class="hint">Columns: <code>Stat Name, LeftNum, LeftText, RightNum, RightText, LowerWins(yes/no), Note</code></p>
-          <textarea id="txtCsv" rows="3" placeholder="Box Office&#9;2.92&#9;$2.92B&#9;2.94&#9;$2.94B&#9;no&#9;Endgame reclaimed #1 after re-releases."></textarea>
-          <button id="btnCsv" class="btn full mt">Load Stats Rows</button>
-        </div>
-
-        <div class="box">
-          <label>3. Battle JSON Editor</label>
-          <textarea id="txtJson" rows="7" spellcheck="false"></textarea>
+          <label>Battle JSON Editor</label>
+          <textarea id="txtJson" rows="9" spellcheck="false"></textarea>
           <div class="row3 mt">
             <button id="btnApplyJson" class="btn primary sm">Apply JSON</button>
             <button id="btnSaveJson" class="btn sm">Save .json</button>
@@ -268,16 +424,24 @@
         </div>
       </section>
 
-      <!-- EXPORT TAB -->
+      <!-- TAB 4: EXPORT (16:9 / 9:16 + MOBILE-SAFE) -->
       <section id="tab-export" class="panel">
         <div class="box">
-          <label>Direct Video Export (No OBS Needed)</label>
+          <label>1. Choose Export Aspect Ratio</label>
+          <select id="selAspectExport" class="mt">
+            <option value="16:9" selected>16:9 Landscape (YouTube — 1280×720 / 1920×1080)</option>
+            <option value="9:16">9:16 Vertical (Shorts / Reels — 720×1280 / 1080×1920)</option>
+          </select>
+        </div>
+
+        <div class="box">
+          <label>2. Mobile-Safe Direct Video Export</label>
           <div class="row2 mt">
             <div class="field">
-              <label>Resolution</label>
+              <label>Quality</label>
               <select id="selRes">
-                <option value="720" selected>720p (Fast / Safe)</option>
-                <option value="1080">1080p Full HD</option>
+                <option value="720" selected>720p HD (Mobile Safe)</option>
+                <option value="1080">1080p Full HD (Laptop Best)</option>
               </select>
             </div>
             <div class="field">
@@ -288,232 +452,240 @@
               </select>
             </div>
           </div>
+          <div class="field mt">
+            <label>Video Container Format</label>
+            <select id="selFormat">
+              <option value="auto" selected>Auto (Clean MP4 / Patched WebM)</option>
+              <option value="mp4">MP4 Preferred (Gallery / VITA Best)</option>
+              <option value="webm">WebM (Duration Header Patched)</option>
+            </select>
+          </div>
+          <label class="chk mt">
+            <input id="chkExportAudio" type="checkbox" checked />
+            <span>Include Audio (Untick for Ultra-Safe Silent Export on Mobile)</span>
+          </label>
           <div class="inline mt">
-            <button id="btnExportVid" class="btn primary full">🎬 Export Battle Video</button>
+            <button id="btnExportVid" class="btn primary full">🎬 Export Versus Video</button>
             <button id="btnStop" class="btn danger" disabled>Stop</button>
           </div>
-        </div>
-
-        <div class="box">
-          <label>Instant Thumbnail / Frame PNG</label>
-          <p class="hint">Slider ko VS Intro ya Winner Reveal par rok kar 1080p YouTube Thumbnail PNG save karein.</p>
-          <button id="btnSnap" class="btn success full mt">📸 Save Current Frame (1920×1080 PNG)</button>
         </div>
 
         <div id="progBox" class="prog-box hidden">
           <div class="track"><div id="progFill" class="fill"></div></div>
           <p id="progTxt" class="prog-txt">Ready...</p>
         </div>
+
+        <!-- Mobile-Safe Manual Download Box -->
+        <div id="downloadReadyBox" class="download-ready hidden">
+          <strong id="readyInfo">✅ Video Ready!</strong>
+          <video id="exportPreviewVid" controls playsinline></video>
+          <a id="btnManualDownload" class="btn success full" href="#" download>⬇️ Tap to Save Video to Device</a>
+          <p class="hint" style="margin-top:0;">Agar mobile browser auto-save na kare, toh upar green button par tap karein.</p>
+        </div>
+
+        <div class="box">
+          <label>Instant Snapshot / Thumbnail PNG</label>
+          <p class="hint">Active ratio ke hisaab se <code>1920×1080</code> (16:9) ya <code>1080×1920</code> (9:16) PNG save hoga.</p>
+          <button id="btnSnap" class="btn success full mt">📸 Save Current Frame PNG</button>
+        </div>
       </section>
     </aside>
   </div>
 
   <script>
-    // Soft, Minimalist, Zero-Neon Themes for Comfortable Long Viewing
     const THEMES = {
       editorial: {
-        bg1: "#f8fafc", bg2: "#eef3f9", dot: "rgba(15, 23, 42, 0.055)",
-        left1: "#2563eb", left2: "#3b82f6", leftSoft: "#eff6ff",
-        right1: "#059669", right2: "#10b981", rightSoft: "#ecfdf5",
-        gold: "#b47412", goldSoft: "#fef9ec",
-        cardBg: "#ffffff", cardBorder: "#dbe3ee", trackBg: "#e8eef6", panelIdle: "#f8fafc",
-        text: "#0f172a", muted: "#475569", badgeText: "#ffffff",
-        shadow: "rgba(15, 23, 42, 0.08)", shadowFocus: "rgba(15, 23, 42, 0.14)", light: true
-      },
-      ocean: {
-        bg1: "#f4f8fc", bg2: "#e8f0f9", dot: "rgba(2, 132, 199, 0.06)",
-        left1: "#0284c7", left2: "#38bdf8", leftSoft: "#f0f9ff",
-        right1: "#c2593f", right2: "#df785b", rightSoft: "#fdf4f2",
-        gold: "#b47412", goldSoft: "#fef9ec",
-        cardBg: "#ffffff", cardBorder: "#d2e2f2", trackBg: "#e3edf7", panelIdle: "#f7fafd",
-        text: "#0c1f33", muted: "#47627d", badgeText: "#ffffff",
-        shadow: "rgba(12, 31, 51, 0.08)", shadowFocus: "rgba(12, 31, 51, 0.14)", light: true
+        bg1: "#f8fafc", bg2: "#eef3f9", veilRgb: "248, 250, 252", dot: "rgba(15, 23, 42, 0.055)",
+        cardBg: "rgba(255, 255, 255, 0.94)", cardBorder: "#dbe3ee", chipBg: "rgba(241, 245, 249, 0.92)", trackBg: "#cbd5e1",
+        accent: "#2563eb", accentText: "#ffffff", gold: "#d97706",
+        text: "#0f172a", muted: "#475569", shadow: "rgba(15, 23, 42, 0.10)", shadowFocus: "rgba(37, 99, 235, 0.18)", light: true
       },
       sage: {
-        bg1: "#f4faf6", bg2: "#e8f3ec", dot: "rgba(21, 128, 61, 0.06)",
-        left1: "#15803d", left2: "#22c55e", leftSoft: "#f0fdf4",
-        right1: "#334e68", right2: "#486581", rightSoft: "#f1f5f9",
-        gold: "#9a6324", goldSoft: "#faf5eb",
-        cardBg: "#ffffff", cardBorder: "#d2e5d9", trackBg: "#e4f0e8", panelIdle: "#f7fbf8",
-        text: "#0f2419", muted: "#476656", badgeText: "#ffffff",
-        shadow: "rgba(15, 36, 25, 0.08)", shadowFocus: "rgba(15, 36, 25, 0.14)", light: true
+        bg1: "#f4faf6", bg2: "#e8f3ec", veilRgb: "244, 250, 246", dot: "rgba(21, 128, 61, 0.06)",
+        cardBg: "rgba(255, 255, 255, 0.94)", cardBorder: "#d2e5d9", chipBg: "rgba(238, 247, 241, 0.92)", trackBg: "#b9d7c5",
+        accent: "#15803d", accentText: "#ffffff", gold: "#d97706",
+        text: "#0f2419", muted: "#476656", shadow: "rgba(15, 36, 25, 0.09)", shadowFocus: "rgba(21, 128, 61, 0.18)", light: true
+      },
+      sky: {
+        bg1: "#f3f8fd", bg2: "#e5eff9", veilRgb: "243, 248, 253", dot: "rgba(2, 132, 199, 0.06)",
+        cardBg: "rgba(255, 255, 255, 0.94)", cardBorder: "#d0e1f2", chipBg: "rgba(237, 245, 252, 0.92)", trackBg: "#b9d5ee",
+        accent: "#0284c7", accentText: "#ffffff", gold: "#d97706",
+        text: "#0c1f33", muted: "#47627d", shadow: "rgba(12, 31, 51, 0.09)", shadowFocus: "rgba(2, 132, 199, 0.18)", light: true
       },
       paper: {
-        bg1: "#faf7f0", bg2: "#f0e8da", dot: "rgba(120, 82, 42, 0.06)",
-        left1: "#9a6324", left2: "#c58b43", leftSoft: "#faf3e8",
-        right1: "#0f766e", right2: "#14b8a6", rightSoft: "#eefaf8",
-        gold: "#9a6324", goldSoft: "#f7efe0",
-        cardBg: "#fffdf9", cardBorder: "#e2d6c3", trackBg: "#efe6d8", panelIdle: "#faf6ee",
-        text: "#292017", muted: "#685847", badgeText: "#ffffff",
-        shadow: "rgba(41, 32, 23, 0.08)", shadowFocus: "rgba(41, 32, 23, 0.14)", light: true
+        bg1: "#faf7f0", bg2: "#f0e8da", veilRgb: "250, 247, 240", dot: "rgba(120, 82, 42, 0.06)",
+        cardBg: "rgba(255, 253, 249, 0.94)", cardBorder: "#e2d6c3", chipBg: "rgba(245, 239, 228, 0.92)", trackBg: "#d5c5ac",
+        accent: "#9a6324", accentText: "#ffffff", gold: "#b45309",
+        text: "#292017", muted: "#685847", shadow: "rgba(41, 32, 23, 0.09)", shadowFocus: "rgba(154, 99, 36, 0.18)", light: true
       },
       slate: {
-        bg1: "#181d26", bg2: "#202734", dot: "rgba(255, 255, 255, 0.045)",
-        left1: "#60a5fa", left2: "#3b82f6", leftSoft: "rgba(96, 165, 250, 0.13)",
-        right1: "#34d399", right2: "#10b981", rightSoft: "rgba(52, 211, 153, 0.13)",
-        gold: "#eab308", goldSoft: "rgba(234, 179, 8, 0.14)",
-        cardBg: "#252e3d", cardBorder: "#364359", trackBg: "#1d2431", panelIdle: "#1f2735",
-        text: "#edf2f7", muted: "#9aa8bc", badgeText: "#0f172a",
-        shadow: "rgba(0, 0, 0, 0.25)", shadowFocus: "rgba(0, 0, 0, 0.40)", light: false
+        bg1: "#121722", bg2: "#1b2333", veilRgb: "16, 22, 33", dot: "rgba(255, 255, 255, 0.055)",
+        cardBg: "rgba(30, 39, 54, 0.92)", cardBorder: "#364359", chipBg: "rgba(20, 27, 39, 0.88)", trackBg: "#3d4c66",
+        accent: "#60a5fa", accentText: "#0f172a", gold: "#f59e0b",
+        text: "#f1f5f9", muted: "#9aa8bc", shadow: "rgba(0, 0, 0, 0.34)", shadowFocus: "rgba(0, 0, 0, 0.56)", light: false
       }
     };
 
+    function buildEarthJupiterPreset() {
+      return {
+        title: "Earth vs Jupiter",
+        subtitle: "Rocky Home World vs King of the Solar System",
+        source: "Source: NASA Planetary Fact Sheet",
+        theme: "slate",
+        fighterA: { name: "Earth", tag: "3rd Planet • Rocky", color: "#2563eb" },
+        fighterB: { name: "Jupiter", tag: "5th Planet • Gas Giant", color: "#d97706" },
+        rounds: [
+          { category: "Equatorial Diameter", valA: "12,742 km", valB: "139,820 km", numA: 12742, numB: 139820, winner: "B", fact: "Jupiter is nearly 11 times wider than Earth — over 1,300 Earths could fit inside its volume." },
+          { category: "Confirmed Moons", valA: "1 Moon", valB: "95 Moons", numA: 1, numB: 95, winner: "B", fact: "Jupiter acts like a mini solar system with giant moons like Ganymede, Europa, and Io." },
+          { category: "Length of 1 Day (Spin)", valA: "24 Hours", valB: "9.9 Hours", numA: 24, numB: 9.9, winner: "B", fact: "Despite its colossal size, Jupiter has the fastest rotation of any planet in our Solar System." },
+          { category: "Surface Density", valA: "5.51 g/cm³", valB: "1.33 g/cm³", numA: 5.51, numB: 1.33, winner: "A", fact: "Earth is the densest planet in the Solar System thanks to its heavy iron-nickel core." },
+          { category: "Gravity Pull", valA: "9.8 m/s²", valB: "24.8 m/s²", numA: 9.8, numB: 24.8, winner: "B", fact: "Jupiter's gravity is roughly 2.5× stronger than Earth's, shielding inner planets from comets." },
+          { category: "Orbital Speed", valA: "29.8 km/s", valB: "13.1 km/s", numA: 29.8, numB: 13.1, winner: "A", fact: "Being closer to the Sun, Earth races around its orbit more than twice as fast as Jupiter." },
+          { category: "Liquid Oceans & Life", valA: "Thriving Biosphere", valB: "No Solid Surface", numA: 100, numB: 10, winner: "A", fact: "Earth remains the only known world with surface liquid water and a living ecosystem." },
+          { category: "Mass (Earth = 1)", valA: "1× Earth", valB: "318× Earths", numA: 1, numB: 318, winner: "B", fact: "Jupiter holds more than twice the combined mass of every other planet in our Solar System." }
+        ]
+      };
+    }
+
+    function buildIndiaChinaPreset() {
+      return {
+        title: "India vs China",
+        subtitle: "Asia's Two Giants — Key Scale & Growth Metrics",
+        source: "Source: UN, World Bank & IMF Data",
+        theme: "editorial",
+        fighterA: { name: "India", tag: "South Asia", color: "#2563eb" },
+        fighterB: { name: "China", tag: "East Asia", color: "#dc2626" },
+        rounds: [
+          { category: "Total Population", valA: "1.46 Billion", valB: "1.41 Billion", numA: 1460, numB: 1410, winner: "A", fact: "India became the world's most populous nation with a younger demographic profile." },
+          { category: "Total Land Area", valA: "3.29M km²", valB: "9.60M km²", numA: 3.29, numB: 9.60, winner: "B", fact: "China is roughly 2.9 times larger in geographic area, spanning plateaus, deserts, and plains." },
+          { category: "Median Age (Youth Edge)", valA: "28.8 Years", valB: "39.8 Years", numA: 72, numB: 48, winner: "A", fact: "India has a decade-younger median age, providing a large working-age workforce for decades." },
+          { category: "Nominal GDP", valA: "$4.3 Trillion", valB: "$18.8 Trillion", numA: 4.3, numB: 18.8, winner: "B", fact: "China leads as the world's #2 economy, while India stands among the global Top 4." },
+          { category: "GDP Growth Momentum", valA: "~6.5% / yr", valB: "~4.5% / yr", numA: 6.5, numB: 4.5, winner: "A", fact: "India currently holds the title of the world's fastest-growing major economy." },
+          { category: "High-Speed Rail Network", valA: "Under Construction", valB: "45,000+ km", numA: 15, numB: 100, winner: "B", fact: "China operates over two-thirds of the entire world's operational high-speed rail tracks." },
+          { category: "Real-Time Digital Payments", valA: "UPI Global #1", valB: "Alipay / WeChat", numA: 100, numB: 82, winner: "A", fact: "India's UPI processes the highest volume of instant real-time digital transactions on Earth." },
+          { category: "Renewable & Space Ambition", valA: "Moon South Pole #1", valB: "Tiangong Station", numA: 90, numB: 90, winner: "tie", fact: "Both nations achieved landmark lunar missions and lead global solar energy expansion." }
+        ]
+      };
+    }
+
+    function buildChandrayaanPreset() {
+      return {
+        title: "Chandrayaan-1 vs Chandrayaan-3",
+        subtitle: "15 Years of ISRO Lunar Engineering Leap (2008 → 2023)",
+        source: "Source: ISRO Mission Archives",
+        theme: "sky",
+        fighterA: { name: "Chandrayaan-1", tag: "2008 • Orbiter", color: "#0284c7" },
+        fighterB: { name: "Chandrayaan-3", tag: "2023 • Soft Lander", color: "#059669" },
+        rounds: [
+          { category: "Launch Vehicle", valA: "PSLV-XL (C11)", valB: "LVM3-M4 (Heavy)", numA: 55, numB: 100, winner: "B", fact: "Chandrayaan-3 flew on India's heaviest operational rocket, the LVM3 (Bahubali)." },
+          { category: "Total Launch Mass", valA: "1,380 kg", valB: "3,900 kg", numA: 1380, numB: 3900, winner: "B", fact: "With propulsion module, Vikram lander, and Pragyan rover, Chandrayaan-3 was nearly 3× heavier." },
+          { category: "Mission Budget Efficiency", valA: "₹386 Crore", valB: "₹615 Crore", numA: 92, numB: 88, winner: "A", fact: "Both missions stunned the world by costing less than major Hollywood sci-fi films." },
+          { category: "Lunar Surface Landing", valA: "Moon Impact Probe", valB: "Soft Landing (South)", numA: 45, numB: 100, winner: "B", fact: "Chandrayaan-3 made India the first nation ever to soft-land near the lunar south pole." },
+          { category: "Surface Mobility", valA: "Orbiter Only", valB: "Pragyan 6-Wheel Rover", numA: 25, numB: 100, winner: "B", fact: "Pragyan rolled over 100 meters on the Moon, confirming sulfur and other surface elements." },
+          { category: "Landmark Discovery", valA: "Confirmed Lunar Water", valB: "South Pole Plasma & Temp", numA: 100, numB: 90, winner: "A", fact: "Chandrayaan-1 revolutionized lunar science by confirming water molecules on the Moon." },
+          { category: "Bonus Hop & Return Test", valA: "312 Days Orbit", valB: "Lander Hop + Earth Return", numA: 65, numB: 100, winner: "B", fact: "Vikram performed a 40cm lunar hop and the Propulsion Module returned safely to Earth orbit." }
+        ]
+      };
+    }
+
     function buildMoviesPreset() {
       return {
-        title: "AVATAR vs AVENGERS: ENDGAME",
-        subtitle: "Ultimate Box Office Titans — Head-to-Head Comparison",
-        source: "Source: Box Office Mojo / IMDb / Academy Awards",
-        theme: "editorial",
-        left: { name: "Avatar", subtext: "2009 • James Cameron" },
-        right: { name: "Avengers: Endgame", subtext: "2019 • Russo Brothers" },
-        stats: [
-          { label: "Worldwide Box Office", leftVal: 2.924, leftDisplay: "$2.924 B", rightVal: 2.943, rightDisplay: "$2.943 B", note: "Endgame edged ahead globally after theatrical re-releases." },
-          { label: "Opening Weekend (Global)", leftVal: 241, leftDisplay: "$241 M", rightVal: 1223, rightDisplay: "$1.22 B", note: "Endgame shattered every opening-weekend record in cinema history." },
-          { label: "Production Budget", leftVal: 237, leftDisplay: "$237 M", rightVal: 356, rightDisplay: "$356 M", lowerWins: true, note: "Lower budget wins: Avatar delivered a higher return per dollar spent." },
-          { label: "IMDb User Rating", leftVal: 7.9, leftDisplay: "7.9 / 10", rightVal: 8.4, rightDisplay: "8.4 / 10", note: "Endgame holds one of the highest audience ratings for a blockbuster." },
-          { label: "Academy Awards (Oscars)", leftVal: 3, leftDisplay: "3 Wins", rightVal: 0, rightDisplay: "0 Wins", note: "Avatar won Cinematography, Visual Effects, and Art Direction." },
-          { label: "Theatrical Runtime", leftVal: 162, leftDisplay: "162 min", rightVal: 181, rightDisplay: "181 min", note: "Endgame packed a 3-hour climax wrapping up 22 MCU movies." },
-          { label: "Box Office Legs (Multiplier)", leftVal: 12.1, leftDisplay: "12.1×", rightVal: 2.4, rightDisplay: "2.4×", note: "Avatar stayed at #1 for weeks through unprecedented word-of-mouth." }
+        title: "Avatar vs Avengers: Endgame",
+        subtitle: "The Ultimate Box Office & Cinematic Titans Battle",
+        source: "Source: Box Office Mojo & Industry Records",
+        theme: "paper",
+        fighterA: { name: "Avatar (2009)", tag: "James Cameron", color: "#0284c7" },
+        fighterB: { name: "Avengers: Endgame", tag: "Marvel Studios", color: "#7c3aed" },
+        rounds: [
+          { category: "Worldwide Box Office", valA: "$2.92 Billion", valB: "$2.80 Billion", numA: 2.92, numB: 2.80, winner: "A", fact: "Avatar retook the #1 all-time box office crown following global re-releases." },
+          { category: "Opening Weekend (Global)", valA: "$242 Million", valB: "$1.22 Billion", numA: 242, numB: 1220, winner: "B", fact: "Endgame shattered cinema history by crossing $1 Billion in its opening weekend alone." },
+          { category: "Production Budget", valA: "$237 Million", valB: "$356 Million", numA: 90, numB: 70, winner: "A", fact: "Avatar delivered groundbreaking 3D & performance capture on a significantly leaner budget." },
+          { category: "Academy Awards (Oscars)", valA: "3 Wins (9 Noms)", valB: "0 Wins (1 Nom)", numA: 9, numB: 1, winner: "A", fact: "Avatar won Best Cinematography, Art Direction, and Visual Effects, plus a Best Picture nod." },
+          { category: "IMDb Audience Score", valA: "7.9 / 10", valB: "8.4 / 10", numA: 7.9, numB: 8.4, winner: "B", fact: "Endgame paid off an 11-year, 22-film cinematic saga with huge audience acclaim." },
+          { category: "Theatrical Legs / Longevity", valA: "34 Weeks Top Run", valB: "20 Weeks Run", numA: 34, numB: 20, winner: "A", fact: "Word-of-mouth kept Avatar dominating IMAX screens worldwide for months." },
+          { category: "Cultural Impact", valA: "3D Cinema Revolution", valB: "Peak Shared Universe", numA: 95, numB: 95, winner: "tie", fact: "Both films permanently reshaped how global blockbusters are filmed and experienced." }
         ]
       };
     }
 
-    function buildCountriesPreset() {
-      return {
-        title: "INDIA vs CHINA",
-        subtitle: "2026 Asian Giants — Key Metrics Head-to-Head",
-        source: "Source: UN / IMF / World Bank Estimates",
-        theme: "ocean",
-        left: { name: "India", subtext: "South Asia • Republic" },
-        right: { name: "China", subtext: "East Asia • PRC" },
-        stats: [
-          { label: "Total Population (2026)", leftVal: 1478, leftDisplay: "1.48 B", rightVal: 1412, rightDisplay: "1.41 B", note: "India leads globally with a younger, still-expanding population." },
-          { label: "Nominal GDP (Trillion USD)", leftVal: 4.3, leftDisplay: "$4.3 T", rightVal: 19.5, rightDisplay: "$19.5 T", note: "China remains the world's second-largest economy by nominal GDP." },
-          { label: "GDP Annual Growth Rate", leftVal: 6.7, leftDisplay: "6.7%", rightVal: 4.5, rightDisplay: "4.5%", note: "India is the fastest-growing major economy among G20 nations." },
-          { label: "Total Land Area", leftVal: 3.29, leftDisplay: "3.29M km²", rightVal: 9.60, rightDisplay: "9.60M km²", note: "China spans nearly three times India's geographical area." },
-          { label: "Median Age (Younger Wins)", leftVal: 28.8, leftDisplay: "28.8 yrs", rightVal: 40.2, rightDisplay: "40.2 yrs", lowerWins: true, note: "India's younger workforce powers a long-term demographic dividend." },
-          { label: "Internet Users", leftVal: 900, leftDisplay: "900 M+", rightVal: 1110, rightDisplay: "1.11 B", note: "Both nations represent the two largest digital markets on Earth." }
-        ]
-      };
-    }
-
-    function buildTitansPreset() {
-      return {
-        title: "GODZILLA vs KONG",
-        subtitle: "MonsterVerse Apex Titans — Power & Combat Breakdown",
-        source: "Source: Monarch Official Titan Profiles",
-        theme: "sage",
-        left: { name: "Godzilla", subtext: "King of the Monsters" },
-        right: { name: "Kong", subtext: "King of Hollow Earth" },
-        stats: [
-          { label: "Height (Meters)", leftVal: 120, leftDisplay: "120 m", rightVal: 103, rightDisplay: "103 m", note: "Godzilla towers above Kong with a massive armored frame." },
-          { label: "Weight (Metric Tons)", leftVal: 99634, leftDisplay: "99,634 t", rightVal: 90000, rightDisplay: "90,000 t", note: "Godzilla's sheer mass makes direct collisions devastating." },
-          { label: "Ranged Energy Power", leftVal: 100, leftDisplay: "100 / 100", rightVal: 35, rightDisplay: "35 / 100", note: "Atomic Breath can drill straight into the Hollow Earth." },
-          { label: "Agility & Speed", leftVal: 68, leftDisplay: "68 / 100", rightVal: 95, rightDisplay: "95 / 100", note: "Kong leaps across skyscrapers and dodges beam attacks rapidly." },
-          { label: "Battle Intelligence & Tools", leftVal: 80, leftDisplay: "80 / 100", rightVal: 98, rightDisplay: "98 / 100", note: "Kong wields the dorsal-plate Battle Axe and BEAST Glove." },
-          { label: "Durability & Armor", leftVal: 99, leftDisplay: "99 / 100", rightVal: 84, rightDisplay: "84 / 100", note: "Godzilla survived nuclear detonations and an orbital drop." }
-        ]
-      };
-    }
-
-    const VW = 1920, VH = 1080;
-    const INTRO_SEC = 3.0;
-    const FINALE_SEC = 4.0;
+    const INTRO_SEC = 2.8;
+    const OUTRO_SEC = 3.0;
 
     const state = {
-      data: buildMoviesPreset(),
-      leftImg: null,
-      rightImg: null,
-      theme: "editorial",
-      mode: "spotlight",
-      roundSec: 3.2,
-      showScore: true,
+      data: buildEarthJupiterPreset(),
+      aspect: "16:9", // "16:9" | "9:16"
+      mode: "duel",   // "duel" | "board"
+      theme: "slate",
+      transition: "slide", // "slide" | "zoom" | "wipe"
+      blurMode: "split",   // "split" | "winner" | "off"
+      kenBurns: true,
+      blurPx: 20,
+      veilPct: 56,
+      statBars: true,
+      pace: 3.4,
       intro: true,
-      finale: true,
+      outro: true,
       sfx: true,
+      exportAudio: true,
+
+      // Persistent Photos (IndexedDB)
+      imgA: null, // { img, url, label }
+      imgB: null,
+      roundImgs: new Map(), // roundIdx (1-based key `round_1`) -> { img, url, label }
+      blurCache: new WeakMap(),
+
+      // MP3 Background Music
+      bgmBuffer: null,
+      bgmSource: null,
+      bgmGain: null,
+      bgmVol: 0.25,
+      bgmLoop: true,
+      bgmFade: true,
+
       playing: false,
       exporting: false,
       cancel: false,
       elapsed: 0,
-      totalDur: 28,
+      totalDur: 33,
       lastWall: 0,
-      lastSfxKey: "",
+      lastRoundStartSfx: -1,
+      lastRoundWinSfx: -1,
+      playedOutroSfx: false,
       audioCtx: null,
-      audioDest: null
+      audioDest: null,
+      keepAliveOsc: null,
+      keepAliveGain: null,
+      lastExportUrl: null
     };
 
     const $ = id => document.getElementById(id);
     const canvas = $("stageCanvas");
     const ctx = canvas.getContext("2d");
 
-    // --- Soft Audio SFX ---
-    function ensureAudio(forExport = false) {
-      if (!state.sfx) return;
-      if (!state.audioCtx) {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (AC) state.audioCtx = new AC();
-      }
-      if (state.audioCtx && state.audioCtx.state === "suspended") state.audioCtx.resume();
-      if (forExport && state.audioCtx) state.audioDest = state.audioCtx.createMediaStreamDestination();
+    function getVirtualDims() {
+      return state.aspect === "9:16" ? { VW: 1080, VH: 1920, isV: true } : { VW: 1920, VH: 1080, isV: false };
     }
 
-    function playBattleSfx(type) {
-      if (!state.sfx || !state.audioCtx) return;
-      const ac = state.audioCtx, now = ac.currentTime;
-      const out = state.exporting && state.audioDest ? state.audioDest : ac.destination;
-
-      const emit = (freq, start, dur, vol = 0.045, slideTo = null) => {
-        const o = ac.createOscillator(), g = ac.createGain();
-        o.type = "sine";
-        o.frequency.setValueAtTime(freq, now + start);
-        if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, now + start + dur);
-        g.gain.setValueAtTime(0.0001, now + start);
-        g.gain.exponentialRampToValueAtTime(vol, now + start + 0.015);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + start + dur);
-        o.connect(g); g.connect(out);
-        if (state.exporting && state.audioDest) g.connect(ac.destination);
-        o.start(now + start); o.stop(now + start + dur + 0.04);
-      };
-
-      if (type === "round") {
-        emit(250, 0, 0.075, 0.036, 420);
-      } else if (type === "point") {
-        emit(493.88, 0, 0.14, 0.05);
-        emit(659.25, 0.055, 0.22, 0.05);
-      } else if (type === "victory") {
-        [392.0, 493.88, 587.33, 783.99].forEach((f, i) => emit(f, i * 0.065, 0.52, 0.055));
+    function applyPreviewCanvasSize() {
+      if (state.aspect === "9:16") {
+        canvas.width = 720; canvas.height = 1280;
+        canvas.style.aspectRatio = "9 / 16";
+      } else {
+        canvas.width = 1280; canvas.height = 720;
+        canvas.style.aspectRatio = "16 / 9";
       }
     }
 
-    // --- Winner Calculation ---
-    function getStatWinner(stat) {
-      if (stat.winner === "left" || stat.winner === "right" || stat.winner === "tie") return stat.winner;
-      const l = Number(stat.leftVal) || 0;
-      const r = Number(stat.rightVal) || 0;
-      if (l === r) return "tie";
-      if (stat.lowerWins) return l < r ? "left" : "right";
-      return l > r ? "left" : "right";
-    }
-
-    function computeScoresUpTo(completedCount) {
-      let left = 0, right = 0, ties = 0;
-      const stats = state.data.stats || [];
-      for (let i = 0; i < Math.min(completedCount, stats.length); i++) {
-        const w = getStatWinner(stats[i]);
-        if (w === "left") left++;
-        else if (w === "right") right++;
-        else ties++;
-      }
-      return { left, right, ties };
-    }
-
-    function recalcDuration() {
-      const n = (state.data.stats || []).length;
-      const intro = state.intro ? INTRO_SEC : 0;
-      const fin = state.finale ? FINALE_SEC : 2.0;
-      state.totalDur = intro + Math.max(1, n) * state.roundSec + fin;
-      const sc = computeScoresUpTo(n);
-      $("statusBadge").textContent = `${n} Rounds • Final ${sc.left}–${sc.right} • ${fmtTime(state.totalDur)}`;
+    function setAspectRatio(ratio) {
+      if (state.exporting) return;
+      state.aspect = ratio === "9:16" ? "9:16" : "16:9";
+      $("btnRatio16").classList.toggle("active", state.aspect === "16:9");
+      $("btnRatio9").classList.toggle("active", state.aspect === "9:16");
+      $("selAspectDesign").value = state.aspect;
+      $("selAspectExport").value = state.aspect;
+      applyPreviewCanvasSize();
+      updateStatusBadge();
+      if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
     }
 
     function fmtTime(s) {
@@ -521,22 +693,436 @@
       return `${String(Math.floor(n / 60)).padStart(2, "0")}:${String(n % 60).padStart(2, "0")}`;
     }
 
-    function syncUI() {
-      $("inpTitle").value = state.data.title || "";
-      $("inpSubtitle").value = state.data.subtitle || "";
-      $("inpSource").value = state.data.source || "";
-      if (THEMES[state.data.theme]) { state.theme = state.data.theme; $("selTheme").value = state.theme; }
-      $("txtJson").value = JSON.stringify(state.data, null, 2);
-      recalcDuration();
-      resetPlayback();
+    function recalcDur() {
+      const n = (state.data.rounds || []).length;
+      const intro = state.intro ? INTRO_SEC : 0;
+      const outro = state.outro ? OUTRO_SEC : 1.0;
+      state.totalDur = intro + Math.max(1, n) * state.pace + outro;
+      updateStatusBadge();
     }
 
-    // --- Drawing Helpers ---
+    function updateStatusBadge() {
+      const n = (state.data.rounds || []).length;
+      $("statusBadge").textContent = `${state.aspect} • ${n} Rounds • ${fmtTime(state.totalDur)}`;
+    }
+
+    /* =========================================================
+       IndexedDB Persistent Photo Storage (Fighter A, B & Rounds)
+       ========================================================= */
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error("No IndexedDB"));
+        const req = indexedDB.open("VersusStudioMediaDB_v1", 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains("photos")) db.createObjectStore("photos", { keyPath: "key" });
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function savePhotoDB(key, label, blob) {
+      try { const db = await openDB(); db.transaction("photos", "readwrite").objectStore("photos").put({ key, label, blob }); } catch (_) {}
+    }
+    async function deletePhotoDB(key) {
+      try { const db = await openDB(); db.transaction("photos", "readwrite").objectStore("photos").delete(key); } catch (_) {}
+    }
+
+    function blobToEntry(blob, label) {
+      return new Promise((resolve) => {
+        const url = URL.createObjectURL(blob);
+        const img = new Image();
+        img.onload = () => resolve({ img, url, label });
+        img.onerror = () => resolve(null);
+        img.src = url;
+      });
+    }
+
+    async function restoreSavedPhotos() {
+      try {
+        const db = await openDB();
+        const req = db.transaction("photos", "readonly").objectStore("photos").getAll();
+        req.onsuccess = async () => {
+          for (const rec of (req.result || [])) {
+            const entry = await blobToEntry(rec.blob, rec.label);
+            if (!entry) continue;
+            if (rec.key === "fighter_a") state.imgA = entry;
+            else if (rec.key === "fighter_b") state.imgB = entry;
+            else if (rec.key.startsWith("round_")) state.roundImgs.set(rec.key, entry);
+          }
+          refreshMediaUI();
+          if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
+        };
+      } catch (_) {}
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function refreshMediaUI() {
+      const fA = state.data.fighterA || { name: "Fighter A" };
+      const fB = state.data.fighterB || { name: "Fighter B" };
+      $("lblFighterA").textContent = fA.name || "Fighter A";
+      $("lblFighterB").textContent = fB.name || "Fighter B";
+
+      const thA = $("thumbA"), thB = $("thumbB");
+      thA.innerHTML = state.imgA?.url ? `<img src="${state.imgA.url}" alt="A" />` : escapeHtml((fA.name || "A").slice(0, 2).toUpperCase());
+      thB.innerHTML = state.imgB?.url ? `<img src="${state.imgB.url}" alt="B" />` : escapeHtml((fB.name || "B").slice(0, 2).toUpperCase());
+
+      const list = $("roundPhotoList");
+      list.innerHTML = "";
+      (state.data.rounds || []).forEach((rd, idx) => {
+        const key = `round_${idx + 1}`;
+        const entry = state.roundImgs.get(key) || null;
+        const row = document.createElement("div");
+        row.className = "photo-item";
+
+        const thumb = document.createElement("div");
+        thumb.className = "photo-thumb";
+        if (entry?.url) thumb.innerHTML = `<img src="${entry.url}" alt="" />`;
+        else thumb.textContent = `R${idx + 1}`;
+
+        const meta = document.createElement("div");
+        meta.className = "photo-meta";
+        meta.innerHTML = `<strong>R${idx + 1}. ${escapeHtml(rd.category || "Round")}</strong><span>${entry ? "Custom BG saved" : "Uses Fighter Blur"}</span>`;
+
+        const acts = document.createElement("div");
+        acts.className = "photo-actions";
+        const lbl = document.createElement("label");
+        lbl.className = "btn sm primary";
+        lbl.textContent = entry ? "Change" : "+ BG";
+        const inp = document.createElement("input");
+        inp.type = "file"; inp.accept = "image/*"; inp.hidden = true;
+        inp.addEventListener("change", async e => {
+          e.stopPropagation();
+          const f = e.target.files?.[0]; if (!f) return;
+          const loaded = await blobToEntry(f, f.name);
+          if (loaded) {
+            state.roundImgs.set(key, loaded);
+            await savePhotoDB(key, f.name, f);
+            refreshMediaUI();
+            jumpToRound(idx);
+          }
+        });
+        lbl.appendChild(inp);
+        lbl.addEventListener("click", e => e.stopPropagation());
+        acts.appendChild(lbl);
+
+        if (entry) {
+          const del = document.createElement("button");
+          del.className = "btn sm danger"; del.textContent = "✕";
+          del.addEventListener("click", async e => {
+            e.stopPropagation();
+            state.roundImgs.delete(key);
+            await deletePhotoDB(key);
+            refreshMediaUI();
+            if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
+          });
+          acts.appendChild(del);
+        }
+
+        row.appendChild(thumb); row.appendChild(meta); row.appendChild(acts);
+        row.addEventListener("click", () => jumpToRound(idx));
+        list.appendChild(row);
+      });
+    }
+
+    function jumpToRound(idx) {
+      if (state.exporting) return;
+      state.playing = false; stopBgm();
+      $("btnPlay").textContent = "▶ Play Battle";
+      const intro = state.intro ? INTRO_SEC : 0;
+      state.elapsed = Math.min(state.totalDur, intro + idx * state.pace + state.pace * 0.65);
+      updateBar();
+      render(ctx, canvas.width, canvas.height, state.elapsed, false);
+    }
+
+    /* =========================================================
+       Fast Offscreen Cached Blurred Backdrop (Zero-Lag 60fps)
+       ========================================================= */
+    function getBlurredCanvas(img) {
+      if (!img) return null;
+      const r = state.blurPx;
+      const key = `${r}_${state.aspect}`;
+      let map = state.blurCache.get(img);
+      if (!map) { map = new Map(); state.blurCache.set(img, map); }
+      if (map.has(key)) return map.get(key);
+
+      const bw = state.aspect === "9:16" ? 270 : 480;
+      const bh = state.aspect === "9:16" ? 480 : 270;
+      const factor = Math.max(2, Math.min(20, Math.round(r * 0.65)));
+      const sw = Math.max(18, Math.round(bw / factor));
+      const sh = Math.max(18, Math.round(bh / factor));
+
+      const s1 = document.createElement("canvas");
+      s1.width = sw; s1.height = sh;
+      const c1 = s1.getContext("2d");
+      c1.imageSmoothingEnabled = true; c1.imageSmoothingQuality = "high";
+      const ir = img.width / img.height, br = sw / sh;
+      let dw = sw, dh = sh;
+      if (ir > br) dw = sh * ir; else dh = sw / ir;
+      c1.drawImage(img, (sw - dw) / 2, (sh - dh) * 0.28, dw, dh);
+
+      const out = document.createElement("canvas");
+      out.width = bw; out.height = bh;
+      const oc = out.getContext("2d");
+      oc.imageSmoothingEnabled = true; oc.imageSmoothingQuality = "high";
+      try { oc.filter = `blur(${Math.max(2, Math.round(r * 0.35))}px)`; } catch (_) {}
+      oc.drawImage(s1, -12, -12, bw + 24, bh + 24);
+      oc.filter = "none";
+
+      map.set(key, out);
+      return out;
+    }
+
+    /* =========================================================
+       WebM Duration Header Patcher (Fixes 1-Second Gallery / VITA Bug)
+       ========================================================= */
+    function readVint(bytes, pos) {
+      if (pos >= bytes.length) return null;
+      const first = bytes[pos];
+      if (first === 0) return null;
+      let len = 1, mask = 0x80;
+      while (len <= 8 && (first & mask) === 0) { mask >>= 1; len++; }
+      if (pos + len > bytes.length) return null;
+      let val = first & (mask - 1);
+      for (let i = 1; i < len; i++) val = val * 256 + bytes[pos + i];
+      return { val, len };
+    }
+
+    function encodeVint(val) {
+      if (val < 126) return [0x80 | val];
+      if (val < 16382) return [0x40 | (val >> 8), val & 0xFF];
+      if (val < 2097150) return [0x20 | (val >> 16), (val >> 8) & 0xFF, val & 0xFF];
+      return [0x10 | (val >> 24), (val >> 16) & 0xFF, (val >> 8) & 0xFF, val & 0xFF];
+    }
+
+    async function patchWebmDuration(blob, durationMs) {
+      try {
+        const buf = await blob.arrayBuffer();
+        const bytes = new Uint8Array(buf);
+        if (bytes.length < 64 || bytes[0] !== 0x1A || bytes[1] !== 0x45 || bytes[2] !== 0xDF || bytes[3] !== 0xA3) return blob;
+        const ebmlSize = readVint(bytes, 4);
+        if (!ebmlSize) return blob;
+        let pos = 4 + ebmlSize.len + ebmlSize.val;
+
+        if (pos + 12 >= bytes.length || bytes[pos] !== 0x18 || bytes[pos + 1] !== 0x53 || bytes[pos + 2] !== 0x80 || bytes[pos + 3] !== 0x67) return blob;
+        const segSize = readVint(bytes, pos + 4);
+        if (!segSize) return blob;
+        const segIsUnknown = (segSize.len === 8 && bytes[pos + 4] === 0x01 && bytes[pos + 5] === 0xFF && bytes[pos + 11] === 0xFF);
+        pos = pos + 4 + segSize.len;
+
+        let infoPos = -1, infoSizeObj = null;
+        if (bytes[pos] === 0x11 && bytes[pos + 1] === 0x4D && bytes[pos + 2] === 0x9B && bytes[pos + 3] === 0x74) return blob;
+        if (bytes[pos] === 0x15 && bytes[pos + 1] === 0x49 && bytes[pos + 2] === 0xA9 && bytes[pos + 3] === 0x66) {
+          infoPos = pos; infoSizeObj = readVint(bytes, pos + 4);
+        }
+        if (infoPos < 0 || !infoSizeObj) return blob;
+
+        const infoBodyStart = infoPos + 4 + infoSizeObj.len;
+        const infoBodyEnd = infoBodyStart + infoSizeObj.val;
+        if (infoBodyEnd > bytes.length) return blob;
+
+        let timecodeScale = 1000000, durPos = -1, durDataLen = 0, p = infoBodyStart;
+        while (p < infoBodyEnd) {
+          const idByte = bytes[p];
+          let idLen = 1, m = 0x80;
+          while (idLen <= 4 && (idByte & m) === 0) { m >>= 1; idLen++; }
+          if (p + idLen >= infoBodyEnd) break;
+          const sz = readVint(bytes, p + idLen);
+          if (!sz) break;
+          const dataStart = p + idLen + sz.len;
+          if (idLen === 3 && bytes[p] === 0x2A && bytes[p + 1] === 0xD7 && bytes[p + 2] === 0xB1) {
+            let ts = 0;
+            for (let k = 0; k < sz.val; k++) ts = ts * 256 + bytes[dataStart + k];
+            if (ts > 0) timecodeScale = ts;
+          } else if (idLen === 2 && bytes[p] === 0x44 && bytes[p + 1] === 0x89) {
+            durPos = dataStart; durDataLen = sz.val;
+          }
+          p = dataStart + sz.val;
+        }
+
+        const scaledDur = (durationMs * 1000000) / timecodeScale;
+        if (durPos > 0 && (durDataLen === 4 || durDataLen === 8)) {
+          const out = new Uint8Array(bytes);
+          const dv = new DataView(out.buffer, durPos, durDataLen);
+          if (durDataLen === 8) dv.setFloat64(0, scaledDur, false);
+          else dv.setFloat32(0, scaledDur, false);
+          return new Blob([out], { type: blob.type || "video/webm" });
+        }
+
+        if (!segIsUnknown) return blob;
+        const durEl = new Uint8Array(11);
+        durEl[0] = 0x44; durEl[1] = 0x89; durEl[2] = 0x88;
+        new DataView(durEl.buffer, 3, 8).setFloat64(0, scaledDur, false);
+
+        const newInfoVint = encodeVint(infoSizeObj.val + 11);
+        const sizeDelta = 11 + (newInfoVint.length - infoSizeObj.len);
+        const out = new Uint8Array(bytes.length + sizeDelta);
+
+        let w = 0;
+        out.set(bytes.subarray(0, infoPos + 4), w); w += infoPos + 4;
+        out.set(newInfoVint, w); w += newInfoVint.length;
+        out.set(bytes.subarray(infoBodyStart, infoBodyEnd), w); w += (infoBodyEnd - infoBodyStart);
+        out.set(durEl, w); w += durEl.length;
+        out.set(bytes.subarray(infoBodyEnd), w);
+
+        return new Blob([out], { type: blob.type || "video/webm" });
+      } catch (_) {
+        return blob;
+      }
+    }
+
+    /* =========================================================
+       Audio Engine (Zero-Stall Keep-Alive + Duel SFX + MP3 BGM)
+       ========================================================= */
+    function ensureAudio(forExport = false, forceCreate = false) {
+      if (!forceCreate && !state.sfx && !state.bgmBuffer) return null;
+      if (!state.audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) state.audioCtx = new AC();
+      }
+      if (state.audioCtx && state.audioCtx.state === "suspended") state.audioCtx.resume();
+      if (forExport && state.audioCtx) state.audioDest = state.audioCtx.createMediaStreamDestination();
+      return state.audioCtx;
+    }
+
+    function startAudioKeepAlive() {
+      stopAudioKeepAlive();
+      if (!state.audioCtx || !state.audioDest) return;
+      try {
+        const osc = state.audioCtx.createOscillator();
+        const gain = state.audioCtx.createGain();
+        osc.type = "sine"; osc.frequency.setValueAtTime(30, state.audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.00002, state.audioCtx.currentTime);
+        osc.connect(gain); gain.connect(state.audioDest);
+        osc.start();
+        state.keepAliveOsc = osc; state.keepAliveGain = gain;
+      } catch (_) {}
+    }
+
+    function stopAudioKeepAlive() {
+      if (state.keepAliveOsc) { try { state.keepAliveOsc.stop(); state.keepAliveOsc.disconnect(); } catch (_) {} state.keepAliveOsc = null; }
+      if (state.keepAliveGain) { try { state.keepAliveGain.disconnect(); } catch (_) {} state.keepAliveGain = null; }
+    }
+
+    function stopBgm() {
+      if (state.bgmSource) { try { state.bgmSource.stop(); state.bgmSource.disconnect(); } catch (_) {} state.bgmSource = null; }
+      if (state.bgmGain) { try { state.bgmGain.disconnect(); } catch (_) {} state.bgmGain = null; }
+    }
+
+    function computeBgmGain(t) {
+      let v = state.bgmVol;
+      if (state.bgmFade && state.totalDur > 2.6) {
+        const rem = Math.max(0, state.totalDur - t);
+        if (rem < 2.2) v = state.bgmVol * (rem / 2.2);
+      }
+      return Math.max(0, v);
+    }
+
+    function updateBgmGain(t) {
+      if (!state.bgmGain || !state.audioCtx) return;
+      state.bgmGain.gain.setTargetAtTime(computeBgmGain(t), state.audioCtx.currentTime, 0.04);
+    }
+
+    function startBgm(offsetSec = 0, forExport = false) {
+      stopBgm();
+      if (!state.bgmBuffer || !state.audioCtx) return;
+      const ac = state.audioCtx;
+      const dur = state.bgmBuffer.duration || 1;
+      if (!state.bgmLoop && offsetSec >= dur) return;
+
+      const src = ac.createBufferSource();
+      src.buffer = state.bgmBuffer;
+      src.loop = state.bgmLoop;
+      const gain = ac.createGain();
+      gain.gain.setValueAtTime(computeBgmGain(offsetSec), ac.currentTime);
+
+      src.connect(gain);
+      if (!forExport) gain.connect(ac.destination);
+      else if (state.audioDest) gain.connect(state.audioDest);
+
+      src.start(0, Math.max(0, state.bgmLoop ? (offsetSec % dur) : offsetSec));
+      state.bgmSource = src; state.bgmGain = gain;
+    }
+
+    function playDuelSfx(kind) {
+      if (!state.sfx || !state.audioCtx) return;
+      if (state.exporting && !state.exportAudio) return;
+      const ac = state.audioCtx, now = ac.currentTime;
+      const out = state.exporting && state.audioDest ? state.audioDest : ac.destination;
+
+      if (kind === "round") {
+        // Soft rising whoosh-pop
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = "sine"; o.frequency.setValueAtTime(210, now);
+        o.frequency.exponentialRampToValueAtTime(340, now + 0.09);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.exponentialRampToValueAtTime(0.032, now + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
+        o.connect(g); g.connect(out);
+        o.start(now); o.stop(now + 0.13);
+      } else if (kind === "point") {
+        [440, 554.37].forEach((f, i) => {
+          const o = ac.createOscillator(), g = ac.createGain();
+          o.type = "sine"; o.frequency.setValueAtTime(f, now + i * 0.045);
+          g.gain.setValueAtTime(0.0001, now + i * 0.045);
+          g.gain.exponentialRampToValueAtTime(0.048, now + i * 0.045 + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.045 + 0.28);
+          o.connect(g); g.connect(out);
+          o.start(now + i * 0.045); o.stop(now + i * 0.045 + 0.30);
+        });
+      } else if (kind === "trophy") {
+        [392.0, 493.88, 587.33, 783.99].forEach((f, i) => {
+          const o = ac.createOscillator(), g = ac.createGain();
+          o.type = "sine"; o.frequency.setValueAtTime(f, now + i * 0.06);
+          g.gain.setValueAtTime(0.0001, now + i * 0.06);
+          g.gain.exponentialRampToValueAtTime(0.055, now + i * 0.06 + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.06 + 0.56);
+          o.connect(g); g.connect(out);
+          o.start(now + i * 0.06); o.stop(now + i * 0.06 + 0.60);
+        });
+      }
+    }
+
+    /* =========================================================
+       Easing, Score Math & Drawing Helpers
+       ========================================================= */
     function easeOutCubic(x) { const c = Math.max(0, Math.min(1, x)); return 1 - Math.pow(1 - c, 3); }
-    function easeOutBack(x) {
-      const c = Math.max(0, Math.min(1, x));
-      const c1 = 1.70158, c3 = c1 + 1;
-      return 1 + c3 * Math.pow(c - 1, 3) + c1 * Math.pow(c - 1, 2);
+    function easeInCubic(x) { const c = Math.max(0, Math.min(1, x)); return c * c * c; }
+    function easeOutBack(x) { const c = Math.max(0, Math.min(1, x)); const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(c - 1, 3) + c1 * Math.pow(c - 1, 2); }
+    function smoothstep(x) { const c = Math.max(0, Math.min(1, x)); return c * c * (3 - 2 * c); }
+
+    function normWinner(w) {
+      const s = String(w || "").trim().toUpperCase();
+      if (s === "A" || s === "1" || s === "LEFT") return "A";
+      if (s === "B" || s === "2" || s === "RIGHT") return "B";
+      return "TIE";
+    }
+
+    function computeScoresUpTo(rounds, activeIdx, revealedCurrent, isOutro) {
+      let sA = 0, sB = 0;
+      const last = isOutro ? rounds.length - 1 : (revealedCurrent ? activeIdx : activeIdx - 1);
+      for (let i = 0; i <= last && i < rounds.length; i++) {
+        const w = normWinner(rounds[i].winner);
+        if (w === "A") sA++;
+        else if (w === "B") sB++;
+      }
+      return { sA, sB };
+    }
+
+    function computeBarRatios(rd) {
+      const a = Number(rd.numA), b = Number(rd.numB);
+      if (Number.isFinite(a) && Number.isFinite(b) && (a > 0 || b > 0)) {
+        const maxV = Math.max(a, b, 0.001);
+        return { rA: Math.max(0.14, a / maxV), rB: Math.max(0.14, b / maxV) };
+      }
+      const w = normWinner(rd.winner);
+      if (w === "A") return { rA: 1.0, rB: 0.56 };
+      if (w === "B") return { rA: 0.56, rB: 1.0 };
+      return { rA: 0.85, rB: 0.85 };
     }
 
     function rrect(c, x, y, w, h, r) {
@@ -550,582 +1136,894 @@
       c.closePath();
     }
 
-    function drawAvatar(c, img, name, cx, cy, r, col1, col2, theme, elevated = false) {
+    function drawCoverPortrait(c, img, x, y, w, h, r) {
+      c.save(); rrect(c, x, y, w, h, r); c.clip();
+      const ir = img.width / img.height, br = w / h;
+      let dw = w, dh = h, dx = x, dy = y;
+      if (ir > br) { dw = h * ir; dx = x - (dw - w) / 2; }
+      else { dh = w / ir; dy = y - (dh - h) * 0.24; }
+      c.drawImage(img, dx, dy, dw, dh);
+      c.restore();
+    }
+
+    function drawCircleAvatar(c, img, cx, cy, r, fallback, col, theme, glow) {
       c.save();
-      if (elevated) {
-        c.shadowColor = theme.shadowFocus;
-        c.shadowBlur = 24;
-        c.shadowOffsetY = 8;
-      }
+      if (glow) { c.shadowColor = col; c.shadowBlur = 22; }
       c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2);
-      const grad = c.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
-      grad.addColorStop(0, col1); grad.addColorStop(1, col2);
-      c.fillStyle = grad; c.fill();
-      c.shadowBlur = 0; c.shadowOffsetY = 0;
+      c.fillStyle = theme.cardBg; c.fill();
+      c.shadowBlur = 0;
 
       if (img) {
         c.save();
-        c.beginPath(); c.arc(cx, cy, r - 4, 0, Math.PI * 2); c.clip();
+        c.beginPath(); c.arc(cx, cy, r - 3, 0, Math.PI * 2); c.clip();
         const ir = img.width / img.height;
-        let dw = (r - 4) * 2, dh = (r - 4) * 2;
+        let dw = (r - 3) * 2, dh = (r - 3) * 2;
         if (ir > 1) dw = dh * ir; else dh = dw / ir;
         c.drawImage(img, cx - dw / 2, cy - dh / 2, dw, dh);
         c.restore();
       } else {
-        c.fillStyle = "#ffffff";
-        c.font = `800 ${Math.round(r * 0.68)}px system-ui, sans-serif`;
+        c.fillStyle = col;
+        c.font = `800 ${Math.round(r * 0.72)}px system-ui, sans-serif`;
         c.textAlign = "center"; c.textBaseline = "middle";
-        c.fillText(String(name || "?").slice(0, 2).toUpperCase(), cx, cy + 2);
+        c.fillText(fallback, cx, cy + 2);
       }
 
       c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2);
-      c.lineWidth = elevated ? 4 : 3;
-      c.strokeStyle = col1; c.stroke();
+      c.lineWidth = glow ? 4.5 : 3; c.strokeStyle = col; c.stroke();
       c.restore();
     }
 
-    function drawBackground(c, t, theme) {
-      const bg = c.createLinearGradient(0, 0, 0, VH);
+    function drawWrapped(c, text, x, y, maxW, lineH, maxLines = 2, align = "left") {
+      c.textAlign = align;
+      const words = String(text || "").split(/\s+/);
+      const lines = [];
+      let cur = "";
+      for (const w of words) {
+        const test = cur ? `${cur} ${w}` : w;
+        if (c.measureText(test).width > maxW && cur) {
+          lines.push(cur); cur = w;
+          if (lines.length === maxLines - 1) break;
+        } else cur = test;
+      }
+      if (cur) lines.push(cur);
+      lines.slice(0, maxLines).forEach((ln, i) => {
+        let out = ln;
+        if (i === maxLines - 1 && c.measureText(out).width > maxW) {
+          while (out.length > 3 && c.measureText(out + "...").width > maxW) out = out.slice(0, -1);
+          out += "...";
+        }
+        c.fillText(out, x, y + i * lineH);
+      });
+    }
+
+    /* =========================================================
+       Advanced Blurred Image Backdrop (Split Dual Blur + Crossfade)
+       ========================================================= */
+    function getRoundBgImg(rounds, idx) {
+      if (idx < 0 || idx >= rounds.length) return null;
+      const custom = state.roundImgs.get(`round_${idx + 1}`)?.img;
+      if (custom) return custom;
+      const w = normWinner(rounds[idx].winner);
+      if (w === "A") return state.imgA?.img || state.imgB?.img || null;
+      if (w === "B") return state.imgB?.img || state.imgA?.img || null;
+      return state.imgA?.img || state.imgB?.img || null;
+    }
+
+    function drawBackground(c, dims, t, rounds, activeIdx, localFrac, isIntro, isOutro, scores, theme) {
+      const { VW, VH, isV } = dims;
+      const colA = state.data.fighterA?.color || "#2563eb";
+      const colB = state.data.fighterB?.color || "#059669";
+
+      const bg = c.createLinearGradient(0, 0, isV ? 0 : VW, isV ? VH : 0);
       bg.addColorStop(0, theme.bg1); bg.addColorStop(1, theme.bg2);
       c.fillStyle = bg; c.fillRect(0, 0, VW, VH);
 
-      // Subtle Calm Minimalist Dots (Zero Neon)
-      const step = 52;
-      const off = (t * 14) % step;
-      c.fillStyle = theme.dot;
-      for (let x = off; x < VW; x += step) {
-        for (let y = 26; y < VH; y += step) {
-          c.beginPath();
-          c.arc(x, y, 1.6, 0, Math.PI * 2);
-          c.fill();
+      let drewPhoto = false;
+      const imgA = state.imgA?.img || null;
+      const imgB = state.imgB?.img || null;
+
+      if (state.blurMode !== "off") {
+        const paintFullBlur = (img, alpha, phase) => {
+          const bCan = getBlurredCanvas(img);
+          if (!bCan || alpha <= 0.01) return false;
+          const zoom = state.kenBurns ? (1.06 + 0.045 * Math.sin(t * 0.34 + phase)) : 1.04;
+          const dw = VW * zoom, dh = VH * zoom;
+          c.save(); c.globalAlpha = alpha;
+          c.drawImage(bCan, (VW - dw) / 2, (VH - dh) / 2, dw, dh);
+          c.restore();
+          return true;
+        };
+
+        if (state.blurMode === "split" && (imgA || imgB)) {
+          // Determine split bias smoothly toward round winner (or champion on outro)
+          let targetBias = 0.5;
+          if (isOutro) {
+            if (scores.sA > scores.sB) targetBias = 0.72;
+            else if (scores.sB > scores.sA) targetBias = 0.28;
+          } else if (!isIntro && rounds[activeIdx]) {
+            const winP = smoothstep(Math.max(0, Math.min(1, (localFrac - 0.46) / 0.22)));
+            const w = normWinner(rounds[activeIdx].winner);
+            if (w === "A") targetBias = 0.5 + 0.10 * winP;
+            else if (w === "B") targetBias = 0.5 - 0.10 * winP;
+          }
+          if (!state.kenBurns) targetBias = 0.5;
+
+          const bA = getBlurredCanvas(imgA);
+          const bB = getBlurredCanvas(imgB);
+          const zoomA = state.kenBurns ? (1.06 + 0.04 * Math.sin(t * 0.32)) : 1.04;
+          const zoomB = state.kenBurns ? (1.06 + 0.04 * Math.cos(t * 0.32)) : 1.04;
+
+          if (bA && bB) {
+            const splitX = VW * targetBias;
+            const splitY = VH * targetBias;
+
+            // Side A Clipped
+            c.save();
+            c.beginPath();
+            if (isV) c.rect(0, 0, VW, splitY + 40);
+            else c.rect(0, 0, splitX + 40, VH);
+            c.clip();
+            c.drawImage(bA, (VW - VW * zoomA) / 2, (VH - VH * zoomA) / 2, VW * zoomA, VH * zoomA);
+            c.restore();
+
+            // Side B Clipped
+            c.save();
+            c.beginPath();
+            if (isV) c.rect(0, splitY, VW, VH - splitY);
+            else c.rect(splitX, 0, VW - splitX, VH);
+            c.clip();
+            c.drawImage(bB, (VW - VW * zoomB) / 2, (VH - VH * zoomB) / 2, VW * zoomB, VH * zoomB);
+            c.restore();
+
+            // Soft feathered blend along seam so transition looks like cinema glass
+            const seam = isV
+              ? c.createLinearGradient(0, splitY - 110, 0, splitY + 110)
+              : c.createLinearGradient(splitX - 130, 0, splitX + 130, 0);
+            seam.addColorStop(0, `rgba(${theme.veilRgb}, 0)`);
+            seam.addColorStop(0.5, `rgba(${theme.veilRgb}, 0.72)`);
+            seam.addColorStop(1, `rgba(${theme.veilRgb}, 0)`);
+            c.fillStyle = seam;
+            if (isV) c.fillRect(0, splitY - 110, VW, 220);
+            else c.fillRect(splitX - 130, 0, 260, VH);
+            drewPhoto = true;
+          } else {
+            drewPhoto = paintFullBlur(imgA || imgB, 1, 0);
+          }
+
+          // Optional custom per-round backdrop crossfade on top if uploaded for this round
+          if (!isIntro && !isOutro) {
+            const customRd = state.roundImgs.get(`round_${activeIdx + 1}`)?.img;
+            if (customRd) {
+              const fade = smoothstep(Math.min(1, localFrac / 0.28));
+              drewPhoto = paintFullBlur(customRd, fade, activeIdx * 1.5) || drewPhoto;
+            }
+          }
+        } else if (state.blurMode === "winner") {
+          if (isOutro) {
+            const champImg = scores.sA > scores.sB ? (imgA || imgB) : (scores.sB > scores.sA ? (imgB || imgA) : (imgA || imgB));
+            drewPhoto = paintFullBlur(champImg, 1, 3.1);
+          } else if (isIntro) {
+            drewPhoto = paintFullBlur(imgA || imgB, 1, 0);
+          } else {
+            const curImg = getRoundBgImg(rounds, activeIdx);
+            const prevImg = activeIdx > 0 ? getRoundBgImg(rounds, activeIdx - 1) : (imgA || imgB);
+            const fade = smoothstep(Math.min(1, localFrac / 0.30));
+            if (prevImg && curImg && prevImg !== curImg && fade < 0.99) {
+              drewPhoto = paintFullBlur(prevImg, 1, (activeIdx - 1) * 1.3);
+              drewPhoto = paintFullBlur(curImg, fade, activeIdx * 1.3) || drewPhoto;
+            } else if (curImg) {
+              drewPhoto = paintFullBlur(curImg, 1, activeIdx * 1.3);
+            }
+          }
+        }
+
+        if (drewPhoto) {
+          const v = state.veilPct / 100;
+          const vg = c.createLinearGradient(0, 0, 0, VH);
+          vg.addColorStop(0, `rgba(${theme.veilRgb}, ${Math.min(0.94, v + 0.14)})`);
+          vg.addColorStop(0.5, `rgba(${theme.veilRgb}, ${v})`);
+          vg.addColorStop(1, `rgba(${theme.veilRgb}, ${Math.min(0.94, v + 0.16)})`);
+          c.fillStyle = vg; c.fillRect(0, 0, VW, VH);
+        }
+      }
+
+      // Subtle Fighter Color Ambient Glows on Opposite Edges
+      c.save();
+      c.globalAlpha = drewPhoto ? 0.10 : 0.08;
+      const gA = c.createRadialGradient(isV ? VW / 2 : 0, isV ? 0 : VH / 2, 40, isV ? VW / 2 : 0, isV ? 0 : VH / 2, isV ? 720 : 860);
+      gA.addColorStop(0, colA); gA.addColorStop(1, "rgba(0,0,0,0)");
+      c.fillStyle = gA; c.fillRect(0, 0, VW, VH);
+
+      const gB = c.createRadialGradient(isV ? VW / 2 : VW, isV ? VH : VH / 2, 40, isV ? VW / 2 : VW, isV ? VH : VH / 2, isV ? 720 : 860);
+      gB.addColorStop(0, colB); gB.addColorStop(1, "rgba(0,0,0,0)");
+      c.fillStyle = gB; c.fillRect(0, 0, VW, VH);
+      c.restore();
+
+      if (!drewPhoto) {
+        const step = 48;
+        c.fillStyle = theme.dot;
+        for (let x = 24; x < VW; x += step) {
+          for (let y = 24; y < VH; y += step) {
+            c.beginPath(); c.arc(x, y, 1.6, 0, Math.PI * 2); c.fill();
+          }
         }
       }
     }
 
-    function drawMatchupHeader(c, scores, theme) {
-      const topY = 122;
-      // Clean Editorial Title
+    /* =========================================================
+       Top Live Scoreboard Header (Animated Point Pop)
+       ========================================================= */
+    function drawScoreboardHeader(c, dims, scores, popA, popB, roundText, theme) {
+      const { VW, isV } = dims;
+      const fA = state.data.fighterA || { name: "Fighter A", color: "#2563eb" };
+      const fB = state.data.fighterB || { name: "Fighter B", color: "#059669" };
+      const colA = fA.color || "#2563eb", colB = fB.color || "#059669";
+
+      const bw = isV ? 960 : 1240;
+      const bh = isV ? 124 : 96;
+      const bx = (VW - bw) / 2;
+      const by = isV ? 255 : 112;
+
+      c.save();
+      c.shadowColor = theme.shadow; c.shadowBlur = 20; c.shadowOffsetY = 6;
+      rrect(c, bx, by, bw, bh, 22);
+      c.fillStyle = theme.cardBg; c.fill();
+      c.shadowBlur = 0; c.shadowOffsetY = 0;
+      c.lineWidth = 1.5; c.strokeStyle = theme.cardBorder; c.stroke();
+
+      // Side color accents
+      c.save(); rrect(c, bx, by, bw, bh, 22); c.clip();
+      c.fillStyle = colA; c.fillRect(bx, by, 8, bh);
+      c.fillStyle = colB; c.fillRect(bx + bw - 8, by, 8, bh);
+      c.restore();
+
+      const cy = by + bh / 2;
+      const ar = isV ? 38 : 34;
+
+      // Fighter A Left
+      drawCircleAvatar(c, state.imgA?.img, bx + 24 + ar, cy, ar, (fA.name || "A").slice(0, 2).toUpperCase(), colA, theme, popA > 0.05);
+      c.textAlign = "left"; c.textBaseline = "alphabetic";
+      c.fillStyle = theme.text; c.font = `800 ${isV ? 28 : 26}px system-ui, sans-serif`;
+      c.fillText(String(fA.name || "A").slice(0, isV ? 14 : 20), bx + 38 + ar * 2, cy - 2);
+      if (fA.tag) {
+        c.fillStyle = theme.muted; c.font = `600 ${isV ? 17 : 15}px system-ui, sans-serif`;
+        c.fillText(String(fA.tag).slice(0, 18), bx + 38 + ar * 2, cy + 22);
+      }
+
+      // Fighter B Right
+      drawCircleAvatar(c, state.imgB?.img, bx + bw - 24 - ar, cy, ar, (fB.name || "B").slice(0, 2).toUpperCase(), colB, theme, popB > 0.05);
+      c.textAlign = "right"; c.textBaseline = "alphabetic";
+      c.fillStyle = theme.text; c.font = `800 ${isV ? 28 : 26}px system-ui, sans-serif`;
+      c.fillText(String(fB.name || "B").slice(0, isV ? 14 : 20), bx + bw - 38 - ar * 2, cy - 2);
+      if (fB.tag) {
+        c.fillStyle = theme.muted; c.font = `600 ${isV ? 17 : 15}px system-ui, sans-serif`;
+        c.fillText(String(fB.tag).slice(0, 18), bx + bw - 38 - ar * 2, cy + 22);
+      }
+
+      // Center Score Pill
+      const scW = isV ? 228 : 244, scH = isV ? 74 : 66;
+      rrect(c, VW / 2 - scW / 2, cy - scH / 2, scW, scH, 16);
+      c.fillStyle = theme.chipBg; c.fill();
+      c.lineWidth = 1.2; c.strokeStyle = theme.cardBorder; c.stroke();
+
+      // Score A with spring pop
+      c.save();
+      c.translate(VW / 2 - 58, cy + 2);
+      c.scale(1 + popA * 0.28, 1 + popA * 0.28);
+      c.fillStyle = colA; c.font = `900 ${isV ? 46 : 42}px system-ui, sans-serif`;
+      c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillText(String(scores.sA), 0, 0);
+      c.restore();
+
+      // Dash / VS
+      c.fillStyle = theme.muted; c.font = "800 26px system-ui, sans-serif";
+      c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillText(":", VW / 2, cy);
+
+      // Score B with spring pop
+      c.save();
+      c.translate(VW / 2 + 58, cy + 2);
+      c.scale(1 + popB * 0.28, 1 + popB * 0.28);
+      c.fillStyle = colB; c.font = `900 ${isV ? 46 : 42}px system-ui, sans-serif`;
+      c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillText(String(scores.sB), 0, 0);
+      c.restore();
+
+      // Small Round Pill Floating Under Scoreboard
+      if (roundText) {
+        c.font = `800 ${isV ? 19 : 15.5}px system-ui, sans-serif`;
+        const rw = Math.max(155, c.measureText(roundText).width + 32);
+        const rh = isV ? 36 : 30;
+        rrect(c, VW / 2 - rw / 2, by + bh - rh / 2 + 2, rw, rh, 999);
+        c.fillStyle = theme.accent; c.fill();
+        c.fillStyle = theme.accentText; c.textAlign = "center"; c.textBaseline = "middle";
+        c.fillText(roundText, VW / 2, by + bh + 3);
+      }
+
+      c.restore();
+    }
+
+    /* =========================================================
+       Smooth Round Transition Transform Wrapper
+       ========================================================= */
+    function applyRoundTransition(c, dims, localFrac) {
+      const { VW, VH, isV } = dims;
+      const enterP = easeOutCubic(Math.min(1, localFrac / 0.24));
+      const exitP = localFrac > 0.90 ? easeInCubic((localFrac - 0.90) / 0.10) : 0;
+      const alpha = enterP * (1 - exitP);
+
+      c.globalAlpha = Math.max(0.01, alpha);
+
+      if (state.transition === "slide") {
+        const shiftIn = (1 - enterP) * (isV ? 70 : 110);
+        const shiftOut = -exitP * (isV ? 55 : 90);
+        if (isV) c.translate(0, shiftIn + shiftOut);
+        else c.translate(shiftIn + shiftOut, 0);
+      } else if (state.transition === "zoom") {
+        const sc = 0.92 + 0.08 * enterP + 0.04 * exitP;
+        c.translate(VW / 2, VH / 2);
+        c.scale(sc, sc);
+        c.translate(-VW / 2, -VH / 2);
+      } else if (state.transition === "wipe") {
+        const wipeFrac = Math.min(1, enterP * 1.15);
+        c.beginPath();
+        c.rect(0, 0, VW * wipeFrac, VH);
+        c.clip();
+      }
+    }
+
+    /* =========================================================
+       MODE 1: Round-by-Round Spotlight Duel (16:9 & 9:16)
+       ========================================================= */
+    function drawSpotlightDuel(c, dims, rd, idx, total, localFrac, theme) {
+      const { VW, isV } = dims;
+      const fA = state.data.fighterA || { name: "Fighter A", color: "#2563eb" };
+      const fB = state.data.fighterB || { name: "Fighter B", color: "#059669" };
+      const colA = fA.color || "#2563eb", colB = fB.color || "#059669";
+
+      const barP = easeOutCubic(Math.max(0, Math.min(1, (localFrac - 0.12) / 0.34)));
+      const winP = easeOutBack(Math.max(0, Math.min(1, (localFrac - 0.50) / 0.18)));
+      const revealed = localFrac >= 0.50;
+      const w = normWinner(rd.winner);
+      const ratios = computeBarRatios(rd);
+
+      c.save();
+      applyRoundTransition(c, dims, localFrac);
+
+      // Category Headline Pill
+      const catY = isV ? 455 : 272;
       c.textAlign = "center"; c.textBaseline = "alphabetic";
       c.fillStyle = theme.text;
-      c.font = "800 39px system-ui, sans-serif";
-      c.fillText(state.data.title || "HEAD-TO-HEAD COMPARISON", VW / 2, 54);
+      c.font = `800 ${isV ? 44 : 40}px system-ui, sans-serif`;
+      c.fillText(String(rd.category || `Round ${idx + 1}`).slice(0, 38), VW / 2, catY);
 
-      c.fillStyle = theme.muted;
-      c.font = "500 20px system-ui, sans-serif";
-      c.fillText(state.data.subtitle || "", VW / 2, 88);
+      const drawFighterDuelCard = (side, x, y, cw, ch) => {
+        const isA = side === "A";
+        const fighter = isA ? fA : fB;
+        const col = isA ? colA : colB;
+        const valTxt = isA ? rd.valA : rd.valB;
+        const img = isA ? state.imgA?.img : state.imgB?.img;
+        const isWinner = revealed && (w === side);
+        const isLoser = revealed && (w !== side && w !== "TIE");
+        const barFrac = (isA ? ratios.rA : ratios.rB) * barP;
 
-      // Left Contender Card
-      c.save();
-      c.shadowColor = theme.shadow; c.shadowBlur = 14; c.shadowOffsetY = 4;
-      rrect(c, 70, topY, 680, 112, 20);
-      c.fillStyle = theme.cardBg; c.fill();
-      c.shadowBlur = 0; c.shadowOffsetY = 0;
-
-      // Left color accent bar
-      c.save();
-      rrect(c, 70, topY, 680, 112, 20); c.clip();
-      c.fillStyle = theme.left1; c.fillRect(70, topY, 6, 112);
-      c.restore();
-
-      rrect(c, 70, topY, 680, 112, 20);
-      c.lineWidth = 1.5; c.strokeStyle = theme.cardBorder; c.stroke();
-      drawAvatar(c, state.leftImg, state.data.left?.name, 140, topY + 56, 42, theme.left1, theme.left2, theme, false);
-
-      c.textAlign = "left";
-      c.fillStyle = theme.text; c.font = "800 30px system-ui, sans-serif";
-      c.fillText(String(state.data.left?.name || "Left").slice(0, 22), 204, topY + 52);
-      c.fillStyle = theme.muted; c.font = "500 18px system-ui, sans-serif";
-      c.fillText(String(state.data.left?.subtext || "").slice(0, 34), 204, topY + 82);
-
-      // Right Contender Card
-      c.shadowColor = theme.shadow; c.shadowBlur = 14; c.shadowOffsetY = 4;
-      rrect(c, VW - 750, topY, 680, 112, 20);
-      c.fillStyle = theme.cardBg; c.fill();
-      c.shadowBlur = 0; c.shadowOffsetY = 0;
-
-      // Right color accent bar
-      c.save();
-      rrect(c, VW - 750, topY, 680, 112, 20); c.clip();
-      c.fillStyle = theme.right1; c.fillRect(VW - 76, topY, 6, 112);
-      c.restore();
-
-      rrect(c, VW - 750, topY, 680, 112, 20);
-      c.lineWidth = 1.5; c.strokeStyle = theme.cardBorder; c.stroke();
-      drawAvatar(c, state.rightImg, state.data.right?.name, VW - 140, topY + 56, 42, theme.right1, theme.right2, theme, false);
-
-      c.textAlign = "right";
-      c.fillStyle = theme.text; c.font = "800 30px system-ui, sans-serif";
-      c.fillText(String(state.data.right?.name || "Right").slice(0, 22), VW - 204, topY + 52);
-      c.fillStyle = theme.muted; c.font = "500 18px system-ui, sans-serif";
-      c.fillText(String(state.data.right?.subtext || "").slice(0, 34), VW - 204, topY + 82);
-
-      // Center Clean Live Scoreboard
-      c.shadowColor = theme.shadow; c.shadowBlur = 14; c.shadowOffsetY = 4;
-      rrect(c, VW / 2 - 185, topY + 6, 370, 100, 20);
-      c.fillStyle = theme.cardBg; c.fill();
-      c.shadowBlur = 0; c.shadowOffsetY = 0;
-      c.lineWidth = 1.5; c.strokeStyle = theme.cardBorder; c.stroke();
-
-      if (state.showScore) {
-        c.textAlign = "center"; c.textBaseline = "middle";
-        c.fillStyle = theme.left1; c.font = "800 54px system-ui, sans-serif";
-        c.fillText(String(scores.left), VW / 2 - 108, topY + 58);
-
-        c.fillStyle = theme.right1; c.font = "800 54px system-ui, sans-serif";
-        c.fillText(String(scores.right), VW / 2 + 108, topY + 58);
-      }
-
-      // Clean VS Circle Badge
-      c.beginPath(); c.arc(VW / 2, topY + 56, 34, 0, Math.PI * 2);
-      c.fillStyle = theme.panelIdle; c.fill();
-      c.lineWidth = 2; c.strokeStyle = theme.cardBorder; c.stroke();
-      c.fillStyle = theme.muted; c.font = "800 22px system-ui, sans-serif";
-      c.textAlign = "center"; c.textBaseline = "middle";
-      c.fillText("VS", VW / 2, topY + 57);
-      c.restore();
-    }
-
-    function drawIntroScreen(c, t, theme) {
-      const f = Math.min(1, t / INTRO_SEC);
-      const slide = easeOutCubic(Math.min(1, f * 2.2));
-      const vsScale = easeOutBack(Math.min(1, Math.max(0, (f - 0.15) * 2.4)));
-      const fade = f > 0.85 ? 1 - (f - 0.85) / 0.15 : 1;
-
-      c.save(); c.globalAlpha = fade;
-
-      // Clean Title Header
-      c.textAlign = "center"; c.textBaseline = "alphabetic";
-      c.fillStyle = theme.text; c.font = "800 46px system-ui, sans-serif";
-      c.fillText(state.data.title || "HEAD-TO-HEAD COMPARISON", VW / 2, 108);
-      c.fillStyle = theme.muted; c.font = "500 23px system-ui, sans-serif";
-      c.fillText(`${(state.data.stats || []).length} Rounds • Direct Stat Breakdown`, VW / 2, 148);
-
-      // Left Card Slide-In
-      const lx = 500 - (1 - slide) * 200;
-      c.shadowColor = theme.shadowFocus; c.shadowBlur = 26; c.shadowOffsetY = 10;
-      rrect(c, lx - 270, 250, 540, 530, 28);
-      c.fillStyle = theme.cardBg; c.fill();
-      c.shadowBlur = 0; c.shadowOffsetY = 0;
-
-      c.save();
-      rrect(c, lx - 270, 250, 540, 530, 28); c.clip();
-      c.fillStyle = theme.left1; c.fillRect(lx - 270, 250, 540, 7);
-      c.restore();
-      rrect(c, lx - 270, 250, 540, 530, 28);
-      c.lineWidth = 1.5; c.strokeStyle = theme.cardBorder; c.stroke();
-
-      drawAvatar(c, state.leftImg, state.data.left?.name, lx, 445, 132, theme.left1, theme.left2, theme, true);
-      c.fillStyle = theme.text; c.font = "800 42px system-ui, sans-serif";
-      c.fillText(String(state.data.left?.name || "Left").slice(0, 18), lx, 650);
-      c.fillStyle = theme.left1; c.font = "600 22px system-ui, sans-serif";
-      c.fillText(String(state.data.left?.subtext || ""), lx, 694);
-
-      // Right Card Slide-In
-      const rx = (VW - 500) + (1 - slide) * 200;
-      c.shadowColor = theme.shadowFocus; c.shadowBlur = 26; c.shadowOffsetY = 10;
-      rrect(c, rx - 270, 250, 540, 530, 28);
-      c.fillStyle = theme.cardBg; c.fill();
-      c.shadowBlur = 0; c.shadowOffsetY = 0;
-
-      c.save();
-      rrect(c, rx - 270, 250, 540, 530, 28); c.clip();
-      c.fillStyle = theme.right1; c.fillRect(rx - 270, 250, 540, 7);
-      c.restore();
-      rrect(c, rx - 270, 250, 540, 530, 28);
-      c.lineWidth = 1.5; c.strokeStyle = theme.cardBorder; c.stroke();
-
-      drawAvatar(c, state.rightImg, state.data.right?.name, rx, 445, 132, theme.right1, theme.right2, theme, true);
-      c.fillStyle = theme.text; c.font = "800 42px system-ui, sans-serif";
-      c.fillText(String(state.data.right?.name || "Right").slice(0, 18), rx, 650);
-      c.fillStyle = theme.right1; c.font = "600 22px system-ui, sans-serif";
-      c.fillText(String(state.data.right?.subtext || ""), rx, 694);
-
-      // Center Clean VS Emblem
-      c.save();
-      c.translate(VW / 2, 515);
-      c.scale(vsScale, vsScale);
-      c.shadowColor = theme.shadowFocus; c.shadowBlur = 24; c.shadowOffsetY = 8;
-      c.beginPath(); c.arc(0, 0, 72, 0, Math.PI * 2);
-      c.fillStyle = theme.cardBg; c.fill();
-      c.shadowBlur = 0; c.shadowOffsetY = 0;
-      c.lineWidth = 3; c.strokeStyle = theme.cardBorder; c.stroke();
-      c.fillStyle = theme.text; c.font = "900 48px system-ui, sans-serif";
-      c.textAlign = "center"; c.textBaseline = "middle";
-      c.fillText("VS", 0, 3);
-      c.restore();
-
-      // Clean Progress Bar
-      rrect(c, VW / 2 - 200, 848, 400, 8, 4);
-      c.fillStyle = theme.trackBg; c.fill();
-      rrect(c, VW / 2 - 200, 848, 400 * f, 8, 4);
-      c.fillStyle = theme.left1; c.fill();
-
-      c.restore();
-    }
-
-    function drawSpotlightRound(c, stat, idx, total, localFrac, theme, doSfx) {
-      const winner = getStatWinner(stat);
-      const fillP = easeOutCubic(Math.min(1, localFrac / 0.52));
-      const revealWinner = localFrac >= 0.55;
-      const winPop = revealWinner ? easeOutBack(Math.min(1, (localFrac - 0.55) / 0.22)) : 0;
-
-      if (doSfx) {
-        const kStart = `r_${idx}_start`;
-        const kWin = `r_${idx}_win`;
-        if (localFrac < 0.15 && state.lastSfxKey !== kStart) {
-          state.lastSfxKey = kStart; playBattleSfx("round");
-        } else if (revealWinner && state.lastSfxKey !== kWin) {
-          state.lastSfxKey = kWin; playBattleSfx("point");
-        }
-      }
-
-      // Clean Round Pill
-      const pillW = 360;
-      rrect(c, VW / 2 - pillW / 2, 278, pillW, 42, 21);
-      c.fillStyle = theme.cardBg; c.fill();
-      c.lineWidth = 1.5; c.strokeStyle = theme.cardBorder; c.stroke();
-
-      c.textAlign = "center"; c.textBaseline = "middle";
-      c.fillStyle = theme.muted; c.font = "700 18px system-ui, sans-serif";
-      c.fillText(`ROUND ${idx + 1} OF ${total}${stat.lowerWins ? "  •  LOWER WINS" : ""}`, VW / 2, 300);
-
-      // Stat Title
-      c.textBaseline = "alphabetic";
-      c.fillStyle = theme.text; c.font = "800 50px system-ui, sans-serif";
-      c.fillText(String(stat.label || "Stat").slice(0, 42), VW / 2, 390);
-
-      // Main Soft Elevated Comparison Card
-      const boxY = 436, boxH = 360;
-      c.save();
-      c.shadowColor = theme.shadow; c.shadowBlur = 22; c.shadowOffsetY = 6;
-      rrect(c, 95, boxY, VW - 190, boxH, 26);
-      c.fillStyle = theme.cardBg; c.fill();
-      c.shadowBlur = 0; c.shadowOffsetY = 0;
-      c.lineWidth = 1.5; c.strokeStyle = theme.cardBorder; c.stroke();
-      c.restore();
-
-      const halfW = (VW - 250) / 2;
-      const leftX = 120, rightX = VW / 2 + 12;
-
-      // Left Inner Panel
-      rrect(c, leftX, boxY + 24, halfW - 12, boxH - 48, 20);
-      c.fillStyle = (revealWinner && winner === "left") ? theme.leftSoft : theme.panelIdle;
-      c.fill();
-      c.lineWidth = (revealWinner && winner === "left") ? 2.5 : 1;
-      c.strokeStyle = (revealWinner && winner === "left") ? theme.left1 : theme.cardBorder;
-      c.stroke();
-
-      // Right Inner Panel
-      rrect(c, rightX, boxY + 24, halfW - 12, boxH - 48, 20);
-      c.fillStyle = (revealWinner && winner === "right") ? theme.rightSoft : theme.panelIdle;
-      c.fill();
-      c.lineWidth = (revealWinner && winner === "right") ? 2.5 : 1;
-      c.strokeStyle = (revealWinner && winner === "right") ? theme.right1 : theme.cardBorder;
-      c.stroke();
-
-      // Opposing Clean Matte Bars
-      const lv = Math.max(0, Number(stat.leftVal) || 0);
-      const rv = Math.max(0, Number(stat.rightVal) || 0);
-      const maxV = Math.max(lv, rv, 1);
-      const maxBarW = halfW - 92;
-      const lBarW = Math.max(22, (lv / maxV) * maxBarW * fillP);
-      const rBarW = Math.max(22, (rv / maxV) * maxBarW * fillP);
-      const barY = boxY + 214, barH = 50;
-
-      // Left Bar
-      const leftSpine = leftX + halfW - 38;
-      rrect(c, leftSpine - maxBarW, barY, maxBarW, barH, 13);
-      c.fillStyle = theme.trackBg; c.fill();
-
-      const lg = c.createLinearGradient(leftSpine - lBarW, 0, leftSpine, 0);
-      lg.addColorStop(0, theme.left2); lg.addColorStop(1, theme.left1);
-      rrect(c, leftSpine - lBarW, barY, lBarW, barH, 13);
-      c.fillStyle = lg; c.fill();
-
-      // Right Bar
-      const rightSpine = rightX + 26;
-      rrect(c, rightSpine, barY, maxBarW, barH, 13);
-      c.fillStyle = theme.trackBg; c.fill();
-
-      const rg = c.createLinearGradient(rightSpine, 0, rightSpine + rBarW, 0);
-      rg.addColorStop(0, theme.right1); rg.addColorStop(1, theme.right2);
-      rrect(c, rightSpine, barY, rBarW, barH, 13);
-      c.fillStyle = rg; c.fill();
-
-      // Animated Value Numbers
-      const fmtAnim = (v, disp) => {
-        if (fillP >= 0.99 || !v) return disp || String(v);
-        const cur = v * fillP;
-        return cur >= 100 ? Math.round(cur).toLocaleString() : cur.toFixed(2);
-      };
-
-      c.textAlign = "center";
-      c.fillStyle = theme.left1; c.font = "800 66px system-ui, sans-serif";
-      c.fillText(fmtAnim(lv, stat.leftDisplay), leftX + (halfW - 12) / 2, boxY + 152);
-
-      c.fillStyle = theme.right1; c.font = "800 66px system-ui, sans-serif";
-      c.fillText(fmtAnim(rv, stat.rightDisplay), rightX + (halfW - 12) / 2, boxY + 152);
-
-      // Clean +1 POINT Pill Badge
-      if (revealWinner) {
         c.save();
-        const badgeTxt = winner === "tie" ? "DRAW • 0 PTS" : "WINNER  +1 PT";
-        const bx = winner === "left" ? leftX + (halfW - 12) / 2 : winner === "right" ? rightX + (halfW - 12) / 2 : VW / 2;
-        const by = boxY + 62;
-        c.translate(bx, by);
-        c.scale(winPop, winPop);
+        const cx = x + cw / 2, cy = y + ch / 2;
+        const sc = isWinner ? (1 + 0.032 * Math.min(1, winP)) : (isLoser ? 0.97 : 1);
+        c.translate(cx, cy);
+        c.scale(sc, sc);
+        if (isLoser) c.globalAlpha *= 0.72;
 
-        const bw = 228, bh = 42;
-        rrect(c, -bw / 2, -bh / 2, bw, bh, 11);
-        c.fillStyle = winner === "left" ? theme.left1 : winner === "right" ? theme.right1 : theme.gold;
-        c.fill();
-        c.fillStyle = theme.badgeText; c.font = "800 18.5px system-ui, sans-serif";
-        c.textAlign = "center"; c.textBaseline = "middle";
-        c.fillText(badgeTxt, 0, 1);
-        c.restore();
-      }
-
-      // Bottom Editorial Verdict Bar
-      const noteW = 1520, noteH = 74, nx = (VW - noteW) / 2, ny = 838;
-      c.save();
-      c.shadowColor = theme.shadow; c.shadowBlur = 14; c.shadowOffsetY = 4;
-      rrect(c, nx, ny, noteW, noteH, 16);
-      c.fillStyle = theme.cardBg; c.fill();
-      c.shadowBlur = 0; c.shadowOffsetY = 0;
-
-      // Subtle left accent strip on note bar
-      c.save();
-      rrect(c, nx, ny, noteW, noteH, 16); c.clip();
-      c.fillStyle = revealWinner ? (winner === "left" ? theme.left1 : winner === "right" ? theme.right1 : theme.gold) : theme.cardBorder;
-      c.fillRect(nx, ny, 6, noteH);
-      c.restore();
-
-      rrect(c, nx, ny, noteW, noteH, 16);
-      c.lineWidth = 1.5; c.strokeStyle = theme.cardBorder; c.stroke();
-
-      c.textAlign = "center"; c.textBaseline = "middle";
-      c.fillStyle = theme.text; c.font = "500 23px system-ui, sans-serif";
-      c.fillText(String(stat.note || `${state.data.left?.name} vs ${state.data.right?.name}`).slice(0, 95), VW / 2, ny + noteH / 2 + 1);
-      c.restore();
-    }
-
-    function drawBoardMode(c, stats, activeIdx, localFrac, theme, doSfx) {
-      const boardX = 90, boardY = 266, boardW = VW - 180, boardH = 720;
-      const rows = Math.max(1, stats.length);
-      const rowH = Math.min(104, boardH / rows);
-      const totalH = rowH * rows;
-      const startY = boardY + (boardH - totalH) / 2;
-
-      if (doSfx && activeIdx < stats.length) {
-        const kWin = `b_${activeIdx}_win`;
-        const kStart = `b_${activeIdx}_start`;
-        if (localFrac < 0.15 && state.lastSfxKey !== kStart) {
-          state.lastSfxKey = kStart; playBattleSfx("round");
-        } else if (localFrac >= 0.58 && state.lastSfxKey !== kWin) {
-          state.lastSfxKey = kWin; playBattleSfx("point");
-        }
-      }
-
-      const centerBoxW = 360;
-      const halfBarMax = (boardW - centerBoxW - 260) / 2;
-
-      for (let i = 0; i <= Math.min(activeIdx, stats.length - 1); i++) {
-        const st = stats[i];
-        const isCur = i === activeIdx;
-        const fillP = isCur ? easeOutCubic(Math.min(1, localFrac / 0.55)) : 1;
-        const showWin = !isCur || localFrac >= 0.58;
-        const winner = getStatWinner(st);
-
-        const y = startY + i * rowH;
-        const pad = 7;
-        const h = rowH - pad * 2;
-
-        // Clean Soft Card Row
-        c.save();
-        if (isCur) {
-          c.shadowColor = theme.shadowFocus; c.shadowBlur = 16; c.shadowOffsetY = 4;
-        }
-        rrect(c, boardX, y + pad, boardW, h, 14);
+        const rx = -cw / 2, ry = -ch / 2;
+        c.shadowColor = isWinner ? col : theme.shadow;
+        c.shadowBlur = isWinner ? 34 : 18;
+        c.shadowOffsetY = isWinner ? 10 : 6;
+        rrect(c, rx, ry, cw, ch, 26);
         c.fillStyle = theme.cardBg; c.fill();
         c.shadowBlur = 0; c.shadowOffsetY = 0;
-        c.lineWidth = isCur ? 2 : 1.2;
-        c.strokeStyle = isCur ? theme.left1 : theme.cardBorder; c.stroke();
+
+        // Top Color Bar
+        c.save(); rrect(c, rx, ry, cw, ch, 26); c.clip();
+        c.fillStyle = col; c.fillRect(rx, ry, cw, isWinner ? 9 : 6);
         c.restore();
 
-        // Center Stat Label
+        rrect(c, rx, ry, cw, ch, 26);
+        c.lineWidth = isWinner ? 3.5 : 1.5;
+        c.strokeStyle = isWinner ? col : theme.cardBorder;
+        c.stroke();
+
+        if (isV) {
+          // 9:16 Horizontal Split Inside Stacked Vertical Card
+          const pad = 26;
+          const imgS = 185;
+          if (img) drawCoverPortrait(c, img, rx + pad, ry + (ch - imgS) / 2, imgS, imgS, 20);
+          else {
+            rrect(c, rx + pad, ry + (ch - imgS) / 2, imgS, imgS, 20);
+            c.fillStyle = theme.chipBg; c.fill();
+            c.fillStyle = col; c.font = "800 56px system-ui, sans-serif";
+            c.textAlign = "center"; c.textBaseline = "middle";
+            c.fillText((fighter.name || side).slice(0, 2).toUpperCase(), rx + pad + imgS / 2, 0);
+          }
+
+          const tx = rx + pad + imgS + 26;
+          const tw = cw - (tx - rx) - pad;
+          c.textAlign = "left"; c.textBaseline = "alphabetic";
+          c.fillStyle = theme.muted; c.font = "700 24px system-ui, sans-serif";
+          c.fillText(String(fighter.name || side).slice(0, 22), tx, ry + 66);
+
+          c.fillStyle = isWinner ? col : theme.text;
+          c.font = `900 ${String(valTxt || "").length > 14 ? 38 : 50}px system-ui, sans-serif`;
+          drawWrapped(c, String(valTxt || "-"), tx, ry + 128, tw, 46, 2, "left");
+
+          // Animated Comparison Bar
+          if (state.statBars) {
+            const barY = ry + ch - 52;
+            rrect(c, tx, barY, tw, 18, 9);
+            c.fillStyle = theme.trackBg; c.fill();
+            rrect(c, tx, barY, Math.max(18, tw * barFrac), 18, 9);
+            c.fillStyle = col; c.fill();
+          }
+
+          // Winner Badge Pill Top-Right
+          if (isWinner) {
+            const badgeW = 186, badgeH = 40;
+            rrect(c, rx + cw - badgeW - 22, ry + 20, badgeW, badgeH, 12);
+            c.fillStyle = col; c.fill();
+            c.fillStyle = "#ffffff"; c.font = "800 18px system-ui, sans-serif";
+            c.textAlign = "center"; c.textBaseline = "middle";
+            c.fillText("★ ROUND WIN +1", rx + cw - badgeW / 2 - 22, ry + 41);
+          }
+        } else {
+          // 16:9 Side-by-Side Hero Duel Card
+          const pad = 26;
+          const imgH = 265;
+          const imgW = cw - pad * 2;
+          if (img) drawCoverPortrait(c, img, rx + pad, ry + pad, imgW, imgH, 18);
+          else {
+            rrect(c, rx + pad, ry + pad, imgW, imgH, 18);
+            c.fillStyle = theme.chipBg; c.fill();
+            c.fillStyle = col; c.globalAlpha = 0.25;
+            c.font = "800 96px system-ui, sans-serif";
+            c.textAlign = "center"; c.textBaseline = "middle";
+            c.fillText((fighter.name || side).slice(0, 2).toUpperCase(), 0, ry + pad + imgH / 2);
+            c.globalAlpha = isLoser ? 0.72 : 1;
+          }
+          rrect(c, rx + pad, ry + pad, imgW, imgH, 18);
+          c.lineWidth = 1.4; c.strokeStyle = theme.cardBorder; c.stroke();
+
+          if (isWinner) {
+            const bw = 200, bh = 40;
+            rrect(c, rx + cw - bw - pad - 10, ry + pad + 12, bw, bh, 11);
+            c.fillStyle = col; c.fill();
+            c.fillStyle = "#ffffff"; c.font = "800 18px system-ui, sans-serif";
+            c.textAlign = "center"; c.textBaseline = "middle";
+            c.fillText("★ WINNER  +1", rx + cw - bw / 2 - pad - 10, ry + pad + 33);
+          }
+
+          c.textAlign = "center"; c.textBaseline = "alphabetic";
+          c.fillStyle = theme.muted; c.font = "700 22px system-ui, sans-serif";
+          c.fillText(String(fighter.name || side).slice(0, 26), 0, ry + pad + imgH + 40);
+
+          c.fillStyle = isWinner ? col : theme.text;
+          c.font = `900 ${String(valTxt || "").length > 15 ? 36 : 48}px system-ui, sans-serif`;
+          drawWrapped(c, String(valTxt || "-"), 0, ry + pad + imgH + 98, cw - pad * 2, 44, 2, "center");
+
+          // Animated Bar
+          if (state.statBars) {
+            const barY = ry + ch - 46;
+            const barW = cw - pad * 2;
+            rrect(c, rx + pad, barY, barW, 16, 8);
+            c.fillStyle = theme.trackBg; c.fill();
+            rrect(c, rx + pad, barY, Math.max(18, barW * barFrac), 16, 8);
+            c.fillStyle = col; c.fill();
+          }
+        }
+        c.restore();
+      };
+
+      if (isV) {
+        // Vertical Stacked Cards + Center VS Emblem
+        const cw = 940, ch = 310, cx = (VW - cw) / 2;
+        drawFighterDuelCard("A", cx, 500, cw, ch);
+        drawFighterDuelCard("B", cx, 875, cw, ch);
+
+        // Center VS Circle between A & B
+        const vy = 842;
+        c.save();
+        c.shadowColor = theme.shadowFocus; c.shadowBlur = 18;
+        c.beginPath(); c.arc(VW / 2, vy, 42, 0, Math.PI * 2);
+        c.fillStyle = (revealed && w === "TIE") ? theme.gold : theme.text; c.fill();
+        c.lineWidth = 4; c.strokeStyle = theme.cardBg; c.stroke();
+        c.fillStyle = theme.light ? "#ffffff" : "#0f172a";
+        c.font = "900 26px system-ui, sans-serif";
         c.textAlign = "center"; c.textBaseline = "middle";
-        c.fillStyle = theme.text; c.font = `700 ${h > 70 ? 21 : 18.5}px system-ui, sans-serif`;
-        c.fillText(String(st.label || "").slice(0, 26), VW / 2, y + rowH / 2 + (st.lowerWins ? -8 : 1));
-        if (st.lowerWins) {
-          c.fillStyle = theme.gold; c.font = "700 12.5px system-ui, sans-serif";
-          c.fillText("LOWER WINS", VW / 2, y + rowH / 2 + 16);
+        c.fillText((revealed && w === "TIE") ? "TIE" : "VS", VW / 2, vy + 2);
+        c.restore();
+
+        // Bottom Fact Spotlight Card (Safe above Shorts UI)
+        const fw = 940, fh = 215, fx = (VW - fw) / 2, fy = 1235;
+        c.save();
+        c.shadowColor = theme.shadow; c.shadowBlur = 20; c.shadowOffsetY = 6;
+        rrect(c, fx, fy, fw, fh, 24);
+        c.fillStyle = theme.cardBg; c.fill();
+        c.shadowBlur = 0; c.shadowOffsetY = 0;
+        c.lineWidth = 1.5; c.strokeStyle = theme.cardBorder; c.stroke();
+
+        const winCol = revealed ? (w === "A" ? colA : w === "B" ? colB : theme.gold) : theme.accent;
+        c.save(); rrect(c, fx, fy, fw, fh, 24); c.clip();
+        c.fillStyle = winCol; c.fillRect(fx, fy, fw, 7);
+        c.restore();
+
+        c.textAlign = "left"; c.textBaseline = "alphabetic";
+        c.fillStyle = winCol; c.font = "800 21px system-ui, sans-serif";
+        const verdictTxt = revealed
+          ? (w === "A" ? `POINT TO ${String(fA.name).toUpperCase()}` : w === "B" ? `POINT TO ${String(fB.name).toUpperCase()}` : "EVEN MATCH — ROUND DRAW")
+          : `ROUND ${idx + 1} OF ${total} • COMPARING...`;
+        c.fillText(verdictTxt, fx + 30, fy + 48);
+
+        c.fillStyle = theme.text; c.font = "500 26px system-ui, sans-serif";
+        drawWrapped(c, rd.fact || "", fx + 30, fy + 94, fw - 60, 38, 3, "left");
+        c.restore();
+      } else {
+        // 16:9 Side-by-Side Cards
+        const cw = 670, ch = 535, gap = 120;
+        const startX = (VW - (cw * 2 + gap)) / 2;
+        const cardY = 305;
+        drawFighterDuelCard("A", startX, cardY, cw, ch);
+        drawFighterDuelCard("B", startX + cw + gap, cardY, cw, ch);
+
+        // Center VS Circle
+        const vy = cardY + ch / 2;
+        c.save();
+        c.shadowColor = theme.shadowFocus; c.shadowBlur = 22;
+        c.beginPath(); c.arc(VW / 2, vy, 46, 0, Math.PI * 2);
+        c.fillStyle = (revealed && w === "TIE") ? theme.gold : theme.text; c.fill();
+        c.lineWidth = 4; c.strokeStyle = theme.cardBg; c.stroke();
+        c.fillStyle = theme.light ? "#ffffff" : "#0f172a";
+        c.font = "900 28px system-ui, sans-serif";
+        c.textAlign = "center"; c.textBaseline = "middle";
+        c.fillText((revealed && w === "TIE") ? "TIE" : "VS", VW / 2, vy + 2);
+        c.restore();
+
+        // Bottom Fact Bar
+        const fw = 1460, fh = 110, fx = (VW - fw) / 2, fy = 885;
+        const winCol = revealed ? (w === "A" ? colA : w === "B" ? colB : theme.gold) : theme.accent;
+        c.save();
+        c.shadowColor = theme.shadow; c.shadowBlur = 18; c.shadowOffsetY = 5;
+        rrect(c, fx, fy, fw, fh, 20);
+        c.fillStyle = theme.cardBg; c.fill();
+        c.shadowBlur = 0; c.shadowOffsetY = 0;
+        c.lineWidth = 1.5; c.strokeStyle = theme.cardBorder; c.stroke();
+
+        c.save(); rrect(c, fx, fy, fw, fh, 20); c.clip();
+        c.fillStyle = winCol; c.fillRect(fx, fy, 8, fh);
+        c.restore();
+
+        c.textAlign = "left"; c.textBaseline = "alphabetic";
+        c.fillStyle = winCol; c.font = "800 18px system-ui, sans-serif";
+        const verdictTxt = revealed
+          ? (w === "A" ? `★ POINT TO ${String(fA.name).toUpperCase()}` : w === "B" ? `★ POINT TO ${String(fB.name).toUpperCase()}` : "★ EVEN MATCH — DRAW")
+          : `ROUND ${idx + 1} OF ${total} • ANALYZING...`;
+        c.fillText(verdictTxt, fx + 30, fy + 38);
+
+        c.fillStyle = theme.text; c.font = "500 22.5px system-ui, sans-serif";
+        drawWrapped(c, rd.fact || "", fx + 30, fy + 74, fw - 60, 30, 2, "left");
+        c.restore();
+      }
+
+      c.restore();
+    }
+
+    /* =========================================================
+       MODE 2: Tale-of-the-Tape Board (Accumulating Score Matrix)
+       ========================================================= */
+    function drawBoardMode(c, dims, rounds, activeIdx, localFrac, theme) {
+      const { VW, isV } = dims;
+      const colA = state.data.fighterA?.color || "#2563eb";
+      const colB = state.data.fighterB?.color || "#059669";
+
+      const bw = isV ? 960 : 1500;
+      const bx = (VW - bw) / 2;
+      const topY = isV ? 420 : 248;
+      const maxRows = isV ? 8 : 8;
+      const startRow = Math.max(0, activeIdx - maxRows + 1);
+      const visible = rounds.slice(startRow, activeIdx + 1);
+      const rowH = isV ? 102 : 76;
+      const gap = isV ? 14 : 10;
+
+      visible.forEach((rd, vIdx) => {
+        const realIdx = startRow + vIdx;
+        const isCur = realIdx === activeIdx;
+        const enter = isCur ? easeOutCubic(Math.min(1, localFrac / 0.25)) : 1;
+        const revealed = !isCur || localFrac >= 0.48;
+        const w = normWinner(rd.winner);
+        const ry = topY + vIdx * (rowH + gap);
+
+        c.save();
+        c.globalAlpha = enter;
+        c.translate(0, (1 - enter) * 20);
+
+        c.shadowColor = isCur ? theme.shadowFocus : theme.shadow;
+        c.shadowBlur = isCur ? 22 : 10; c.shadowOffsetY = 4;
+        rrect(c, bx, ry, bw, rowH, 16);
+        c.fillStyle = theme.cardBg; c.fill();
+        c.shadowBlur = 0; c.shadowOffsetY = 0;
+        c.lineWidth = isCur ? 2.4 : 1.2;
+        c.strokeStyle = isCur ? theme.accent : theme.cardBorder;
+        c.stroke();
+
+        // Winner side glow tint
+        if (revealed && w !== "TIE") {
+          c.save(); rrect(c, bx, ry, bw, rowH, 16); c.clip();
+          c.fillStyle = w === "A" ? colA : colB;
+          c.globalAlpha = 0.10;
+          if (w === "A") c.fillRect(bx, ry, bw * 0.36, rowH);
+          else c.fillRect(bx + bw * 0.64, ry, bw * 0.36, rowH);
+          c.restore();
         }
 
-        const lv = Math.max(0, Number(st.leftVal) || 0);
-        const rv = Math.max(0, Number(st.rightVal) || 0);
-        const maxV = Math.max(lv, rv, 1);
-        const lw = Math.max(16, (lv / maxV) * halfBarMax * fillP);
-        const rw = Math.max(16, (rv / maxV) * halfBarMax * fillP);
+        const midY = ry + rowH / 2 + 2;
+        // Center Category
+        c.textAlign = "center"; c.textBaseline = "middle";
+        c.fillStyle = theme.muted;
+        c.font = `800 ${isV ? 21 : 19}px system-ui, sans-serif`;
+        c.fillText(String(rd.category || "").slice(0, 24), VW / 2, midY);
 
-        const barH = Math.min(32, h * 0.45);
-        const barY = y + rowH / 2 - barH / 2;
-        const leftSpine = VW / 2 - centerBoxW / 2;
-        const rightSpine = VW / 2 + centerBoxW / 2;
-
-        // Left Bar
-        rrect(c, leftSpine - halfBarMax, barY, halfBarMax, barH, 9);
-        c.fillStyle = theme.trackBg; c.fill();
-        rrect(c, leftSpine - lw, barY, lw, barH, 9);
-        c.fillStyle = theme.left1; c.fill();
-
-        // Right Bar
-        rrect(c, rightSpine, barY, halfBarMax, barH, 9);
-        c.fillStyle = theme.trackBg; c.fill();
-        rrect(c, rightSpine, barY, rw, barH, 9);
-        c.fillStyle = theme.right1; c.fill();
-
-        // Value Texts
-        c.font = `800 ${h > 70 ? 23 : 20}px system-ui, sans-serif`;
-        c.textAlign = "right";
-        c.fillStyle = (showWin && winner === "left") ? theme.left1 : theme.text;
-        c.fillText(`${showWin && winner === "left" ? "★ " : ""}${st.leftDisplay || lv}`, leftSpine - halfBarMax - 14, y + rowH / 2 + 1);
-
+        // Left Value (Fighter A)
+        const winA = revealed && w === "A";
         c.textAlign = "left";
-        c.fillStyle = (showWin && winner === "right") ? theme.right1 : theme.text;
-        c.fillText(`${st.rightDisplay || rv}${showWin && winner === "right" ? " ★" : ""}`, rightSpine + halfBarMax + 14, y + rowH / 2 + 1);
+        c.fillStyle = winA ? colA : theme.text;
+        c.font = `${winA ? "900" : "700"} ${isV ? 26 : 24}px system-ui, sans-serif`;
+        c.fillText(`${winA ? "✓ " : ""}${String(rd.valA || "").slice(0, 18)}`, bx + 26, midY);
+
+        // Right Value (Fighter B)
+        const winB = revealed && w === "B";
+        c.textAlign = "right";
+        c.fillStyle = winB ? colB : theme.text;
+        c.font = `${winB ? "900" : "700"} ${isV ? 26 : 24}px system-ui, sans-serif`;
+        c.fillText(`${String(rd.valB || "").slice(0, 18)}${winB ? " ✓" : ""}`, bx + bw - 26, midY);
+
+        c.restore();
+      });
+
+      // Bottom Active Round Fact Bar
+      const curRd = rounds[activeIdx];
+      if (curRd) {
+        const fy = isV ? 1405 : 942;
+        const fh = isV ? 165 : 74;
+        c.save();
+        rrect(c, bx, fy, bw, fh, 18);
+        c.fillStyle = theme.cardBg; c.fill();
+        c.lineWidth = 1.5; c.strokeStyle = theme.cardBorder; c.stroke();
+        c.fillStyle = theme.text;
+        c.font = `500 ${isV ? 25 : 20}px system-ui, sans-serif`;
+        drawWrapped(c, curRd.fact || "", bx + 28, fy + (isV ? 48 : 44), bw - 56, isV ? 36 : 26, isV ? 3 : 1, "left");
+        c.restore();
       }
     }
 
-    function drawFinaleScreen(c, finFrac, scores, theme, doSfx) {
-      if (doSfx && state.lastSfxKey !== "finale") {
-        state.lastSfxKey = "finale";
-        playBattleSfx("victory");
-      }
+    /* =========================================================
+       Intro Face-Off & Final Champion Card
+       ========================================================= */
+    function drawIntroFaceOff(c, dims, t, theme) {
+      const { VW, VH, isV } = dims;
+      const fA = state.data.fighterA || { name: "Fighter A", color: "#2563eb" };
+      const fB = state.data.fighterB || { name: "Fighter B", color: "#059669" };
+      const colA = fA.color || "#2563eb", colB = fB.color || "#059669";
 
-      const pop = easeOutBack(Math.min(1, finFrac * 2.8));
-      const isLeft = scores.left > scores.right;
-      const isRight = scores.right > scores.left;
-      const isDraw = scores.left === scores.right;
+      const f = Math.min(1, t / INTRO_SEC);
+      const enter = easeOutBack(Math.min(1, f / 0.35));
+      const alpha = f > 0.82 ? 1 - (f - 0.82) / 0.18 : 1;
+      const cw = isV ? 920 : 1080, ch = isV ? 660 : 480;
+      const cx = (VW - cw) / 2, cy = (VH - ch) / 2 + (isV ? 20 : 30);
 
-      const winName = isLeft ? state.data.left?.name : isRight ? state.data.right?.name : "IT'S A DRAW!";
-      const winSub = isLeft ? state.data.left?.subtext : isRight ? state.data.right?.subtext : "Deadlocked Across Every Round";
-      const winImg = isLeft ? state.leftImg : isRight ? state.rightImg : null;
-      const col1 = isLeft ? theme.left1 : isRight ? theme.right1 : theme.gold;
-      const col2 = isLeft ? theme.left2 : isRight ? theme.right2 : theme.gold;
+      c.save(); c.globalAlpha = alpha;
+      c.shadowColor = theme.shadowFocus; c.shadowBlur = 34; c.shadowOffsetY = 12;
+      rrect(c, cx, cy, cw, ch, 28);
+      c.fillStyle = theme.cardBg; c.fill();
+      c.shadowBlur = 0; c.shadowOffsetY = 0;
+      c.lineWidth = 1.6; c.strokeStyle = theme.cardBorder; c.stroke();
+
+      const slide = (1 - Math.min(1, enter)) * 90;
+      const r = isV ? 105 : 108;
+      const avY = cy + (isV ? 220 : 195);
+
+      drawCircleAvatar(c, state.imgA?.img, VW / 2 - (isV ? 235 : 275) - slide, avY, r, (fA.name || "A").slice(0, 2).toUpperCase(), colA, theme, true);
+      drawCircleAvatar(c, state.imgB?.img, VW / 2 + (isV ? 235 : 275) + slide, avY, r, (fB.name || "B").slice(0, 2).toUpperCase(), colB, theme, true);
+
+      // Center VS Badge
+      c.save();
+      c.translate(VW / 2, avY);
+      c.scale(enter, enter);
+      c.beginPath(); c.arc(0, 0, 56, 0, Math.PI * 2);
+      c.fillStyle = theme.text; c.fill();
+      c.fillStyle = theme.light ? "#ffffff" : "#0f172a";
+      c.font = "900 38px system-ui, sans-serif";
+      c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillText("VS", 0, 2);
+      c.restore();
+
+      // Names Below Avatars
+      c.textAlign = "center"; c.textBaseline = "alphabetic";
+      c.fillStyle = colA; c.font = `900 ${isV ? 36 : 34}px system-ui, sans-serif`;
+      c.fillText(String(fA.name || "A").slice(0, 18), VW / 2 - (isV ? 235 : 275), avY + r + 52);
+
+      c.fillStyle = colB; c.font = `900 ${isV ? 36 : 34}px system-ui, sans-serif`;
+      c.fillText(String(fB.name || "B").slice(0, 18), VW / 2 + (isV ? 235 : 275), avY + r + 52);
+
+      c.fillStyle = theme.muted; c.font = `700 ${isV ? 26 : 22}px system-ui, sans-serif`;
+      c.fillText(`${(state.data.rounds || []).length} ROUNDS HEAD-TO-HEAD`, VW / 2, cy + ch - (isV ? 105 : 80));
+
+      const bw = isV ? 540 : 440;
+      rrect(c, VW / 2 - bw / 2, cy + ch - 46, bw, 9, 5);
+      c.fillStyle = theme.trackBg; c.fill();
+      rrect(c, VW / 2 - bw / 2, cy + ch - 46, bw * f, 9, 5);
+      c.fillStyle = theme.accent; c.fill();
+      c.restore();
+    }
+
+    function drawChampionOutro(c, dims, scores, outroFrac, theme) {
+      const { VW, VH, isV } = dims;
+      const fA = state.data.fighterA || { name: "Fighter A", color: "#2563eb" };
+      const fB = state.data.fighterB || { name: "Fighter B", color: "#059669" };
+      const colA = fA.color || "#2563eb", colB = fB.color || "#059669";
+
+      const isTie = scores.sA === scores.sB;
+      const champ = scores.sA > scores.sB ? fA : fB;
+      const champImg = scores.sA > scores.sB ? state.imgA?.img : state.imgB?.img;
+      const champCol = isTie ? theme.gold : (scores.sA > scores.sB ? colA : colB);
+
+      const pop = easeOutBack(Math.min(1, outroFrac / 0.30));
+      const cw = isV ? 920 : 1020, ch = isV ? 740 : 535;
+      const cx = (VW - cw) / 2, cy = (VH - ch) / 2 + (isV ? 80 : 60);
 
       c.save();
-      const cw = 940, ch = 620;
-      c.translate(VW / 2, 590);
-      c.scale(0.88 + 0.12 * pop, 0.88 + 0.12 * pop);
+      c.translate(VW / 2, cy + ch / 2);
+      c.scale(0.85 + 0.15 * Math.min(1, pop), 0.85 + 0.15 * Math.min(1, pop));
+      c.translate(-VW / 2, -(cy + ch / 2));
 
-      c.shadowColor = theme.shadowFocus; c.shadowBlur = 34; c.shadowOffsetY = 12;
-      rrect(c, -cw / 2, -ch / 2, cw, ch, 30);
+      c.shadowColor = champCol; c.shadowBlur = 40; c.shadowOffsetY = 12;
+      rrect(c, cx, cy, cw, ch, 30);
       c.fillStyle = theme.cardBg; c.fill();
       c.shadowBlur = 0; c.shadowOffsetY = 0;
 
-      // Top Clean Accent Strip
-      c.save();
-      rrect(c, -cw / 2, -ch / 2, cw, ch, 30); c.clip();
-      c.fillStyle = col1; c.fillRect(-cw / 2, -ch / 2, cw, 8);
+      c.save(); rrect(c, cx, cy, cw, ch, 30); c.clip();
+      c.fillStyle = champCol; c.fillRect(cx, cy, cw, 10);
       c.restore();
 
-      rrect(c, -cw / 2, -ch / 2, cw, ch, 30);
-      c.lineWidth = 2; c.strokeStyle = col1; c.stroke();
+      rrect(c, cx, cy, cw, ch, 30);
+      c.lineWidth = 3; c.strokeStyle = champCol; c.stroke();
 
-      // Winner Label Pill
-      rrect(c, -170, -ch / 2 + 30, 340, 44, 22);
-      c.fillStyle = theme.goldSoft; c.fill();
-      c.lineWidth = 1.5; c.strokeStyle = theme.gold; c.stroke();
-      c.fillStyle = theme.gold; c.font = "800 20px system-ui, sans-serif";
-      c.textAlign = "center"; c.textBaseline = "middle";
-      c.fillText(isDraw ? "FINAL RESULT" : "👑 OVERALL WINNER", 0, -ch / 2 + 53);
+      c.textAlign = "center"; c.textBaseline = "alphabetic";
+      c.fillStyle = champCol; c.font = `900 ${isV ? 30 : 26}px system-ui, sans-serif`;
+      c.fillText(isTie ? "⚖️ FINAL VERDICT: DEAD HEAT" : "🏆 OVERALL BATTLE WINNER", VW / 2, cy + (isV ? 88 : 74));
 
-      // Winner Avatar
-      if (!isDraw) {
-        drawAvatar(c, winImg, winName, 0, -54, 122, col1, col2, theme, true);
+      if (isTie) {
+        drawCircleAvatar(c, state.imgA?.img, VW / 2 - 125, cy + (isV ? 265 : 220), 96, (fA.name || "A").slice(0, 2).toUpperCase(), colA, theme, true);
+        drawCircleAvatar(c, state.imgB?.img, VW / 2 + 125, cy + (isV ? 265 : 220), 96, (fB.name || "B").slice(0, 2).toUpperCase(), colB, theme, true);
       } else {
-        drawAvatar(c, state.leftImg, state.data.left?.name, -108, -54, 98, theme.left1, theme.left2, theme, true);
-        drawAvatar(c, state.rightImg, state.data.right?.name, 108, -54, 98, theme.right1, theme.right2, theme, true);
+        drawCircleAvatar(c, champImg, VW / 2, cy + (isV ? 275 : 225), isV ? 128 : 112, (champ.name || "W").slice(0, 2).toUpperCase(), champCol, theme, true);
       }
 
-      c.textBaseline = "alphabetic";
-      c.fillStyle = theme.text; c.font = "800 54px system-ui, sans-serif";
-      c.fillText(String(winName || "").slice(0, 24), 0, 142);
+      c.fillStyle = theme.text; c.font = `900 ${isV ? 58 : 54}px system-ui, sans-serif`;
+      c.fillText(isTie ? "IT'S A TIE!" : String(champ.name || "Winner").slice(0, 24), VW / 2, cy + (isV ? 485 : 408));
 
-      c.fillStyle = theme.muted; c.font = "500 23px system-ui, sans-serif";
-      c.fillText(String(winSub || ""), 0, 182);
-
-      // Clean Final Score Chip
-      rrect(c, -260, 208, 520, 72, 16);
-      c.fillStyle = theme.panelIdle; c.fill();
-      c.lineWidth = 1.5; c.strokeStyle = theme.cardBorder; c.stroke();
-
-      c.textAlign = "center"; c.textBaseline = "middle";
-      c.font = "800 38px system-ui, sans-serif";
-      c.fillStyle = theme.left1; c.fillText(`${scores.left}`, -105, 246);
-      c.fillStyle = theme.muted; c.fillText("—", 0, 244);
-      c.fillStyle = theme.right1; c.fillText(`${scores.right}`, 105, 246);
+      // Final Score Pill
+      const scoreTxt = `FINAL SCORE:  ${scores.sA}  –  ${scores.sB}`;
+      c.font = `800 ${isV ? 30 : 26}px system-ui, sans-serif`;
+      const pw = Math.max(360, c.measureText(scoreTxt).width + 54);
+      rrect(c, VW / 2 - pw / 2, cy + (isV ? 545 : 440), pw, isV ? 66 : 56, 16);
+      c.fillStyle = champCol; c.fill();
+      c.fillStyle = "#ffffff"; c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillText(scoreTxt, VW / 2, cy + (isV ? 579 : 469));
 
       c.restore();
     }
 
     function render(targetCtx, w, h, t, doSfx = false) {
+      const dims = getVirtualDims();
+      const { VW, VH, isV } = dims;
       targetCtx.setTransform(w / VW, 0, 0, h / VH, 0, 0);
       const theme = THEMES[state.theme] || THEMES.editorial;
-      drawBackground(targetCtx, t, theme);
 
-      const stats = state.data.stats || [];
+      const rounds = state.data.rounds || [];
       const intro = state.intro ? INTRO_SEC : 0;
-      const roundsEnd = intro + stats.length * state.roundSec;
+      const roundsEnd = intro + Math.max(1, rounds.length) * state.pace;
+      const isIntro = state.intro && t < intro;
+      const isOutro = state.outro && t >= roundsEnd;
 
-      if (state.intro && t < intro) {
-        drawIntroScreen(targetCtx, t, theme);
-      } else if (state.finale && t >= roundsEnd) {
-        const finalScores = computeScoresUpTo(stats.length);
-        drawMatchupHeader(targetCtx, finalScores, theme);
-        const finFrac = Math.min(1, (t - roundsEnd) / FINALE_SEC);
-        drawFinaleScreen(targetCtx, finFrac, finalScores, theme, doSfx);
-      } else if (stats.length) {
-        const roundT = Math.max(0, t - intro);
-        const idx = Math.min(stats.length - 1, Math.floor(roundT / state.roundSec));
-        const localFrac = Math.min(1, (roundT - idx * state.roundSec) / state.roundSec);
+      const activeT = Math.max(0, t - intro);
+      const activeIdx = rounds.length ? Math.min(rounds.length - 1, Math.floor(activeT / state.pace)) : 0;
+      const localFrac = isOutro ? 1 : Math.min(1, (activeT - activeIdx * state.pace) / state.pace);
+      const revealed = !isIntro && (isOutro || localFrac >= 0.50);
+      const scores = isIntro ? { sA: 0, sB: 0 } : computeScoresUpTo(rounds, activeIdx, revealed, isOutro);
 
-        const completed = idx + (localFrac >= 0.55 ? 1 : 0);
-        const scores = computeScoresUpTo(completed);
-        drawMatchupHeader(targetCtx, scores, theme);
+      // Background with Dual Blur / Winner Crossfade
+      drawBackground(targetCtx, dims, t, rounds, activeIdx, localFrac, isIntro, isOutro, scores, theme);
 
-        if (state.mode === "board") {
-          drawBoardMode(targetCtx, stats, idx, localFrac, theme, doSfx);
+      // Editorial Header (Safe for Shorts UI in 9:16)
+      targetCtx.textAlign = "center"; targetCtx.textBaseline = "alphabetic";
+      targetCtx.fillStyle = theme.text;
+      if (isV) {
+        targetCtx.font = "900 48px system-ui, sans-serif";
+        drawWrapped(targetCtx, state.data.title || "", VW / 2, 138, VW - 96, 54, 2, "center");
+        targetCtx.fillStyle = theme.muted; targetCtx.font = "600 24px system-ui, sans-serif";
+        targetCtx.fillText(String(state.data.subtitle || "").slice(0, 50), VW / 2, 224);
+      } else {
+        targetCtx.font = "900 42px system-ui, sans-serif";
+        targetCtx.fillText(String(state.data.title || "").slice(0, 68), VW / 2, 54);
+        targetCtx.fillStyle = theme.muted; targetCtx.font = "500 20px system-ui, sans-serif";
+        targetCtx.fillText(String(state.data.subtitle || "").slice(0, 96), VW / 2, 88);
+      }
+
+      if (isIntro) {
+        drawIntroFaceOff(targetCtx, dims, t, theme);
+      } else if (rounds.length) {
+        // Sound Effects Triggers
+        if (doSfx) {
+          if (!isOutro) {
+            if (state.lastRoundStartSfx !== activeIdx) {
+              state.lastRoundStartSfx = activeIdx;
+              playDuelSfx("round");
+            }
+            if (revealed && state.lastRoundWinSfx !== activeIdx) {
+              state.lastRoundWinSfx = activeIdx;
+              playDuelSfx("point");
+            }
+          } else if (!state.playedOutroSfx) {
+            state.playedOutroSfx = true;
+            playDuelSfx("trophy");
+          }
+        }
+
+        // Score Pop Bounce when point drops (0.50 -> 0.72)
+        let popA = 0, popB = 0;
+        if (!isOutro && revealed) {
+          const pFrac = Math.max(0, Math.min(1, (localFrac - 0.50) / 0.22));
+          const pulse = Math.sin(pFrac * Math.PI);
+          const rw = normWinner(rounds[activeIdx].winner);
+          if (rw === "A") popA = pulse;
+          else if (rw === "B") popB = pulse;
+        }
+
+        const roundLbl = isOutro ? "FINAL RESULT" : `ROUND ${activeIdx + 1} / ${rounds.length}`;
+        drawScoreboardHeader(targetCtx, dims, scores, popA, popB, roundLbl, theme);
+
+        if (isOutro) {
+          const outroFrac = Math.min(1, (t - roundsEnd) / Math.max(0.5, OUTRO_SEC));
+          drawChampionOutro(targetCtx, dims, scores, outroFrac, theme);
+        } else if (state.mode === "board") {
+          drawBoardMode(targetCtx, dims, rounds, activeIdx, localFrac, theme);
         } else {
-          drawSpotlightRound(targetCtx, stats[idx], idx, stats.length, localFrac, theme, doSfx);
+          drawSpotlightDuel(targetCtx, dims, rounds[activeIdx], activeIdx, rounds.length, localFrac, theme);
         }
       }
 
-      // Source Credit & Bottom Progress Line
+      // Source Credit & Bottom Progress Strip
       if (state.data.source) {
-        targetCtx.textAlign = "right"; targetCtx.textBaseline = "alphabetic";
-        targetCtx.fillStyle = theme.muted; targetCtx.font = "500 17px system-ui, sans-serif";
-        targetCtx.fillText(state.data.source, VW - 28, VH - 18);
+        targetCtx.textBaseline = "alphabetic";
+        targetCtx.fillStyle = theme.muted;
+        targetCtx.font = `500 ${isV ? 20 : 16.5}px system-ui, sans-serif`;
+        if (isV) { targetCtx.textAlign = "center"; targetCtx.fillText(state.data.source, VW / 2, 1715); }
+        else { targetCtx.textAlign = "right"; targetCtx.fillText(state.data.source, VW - 26, VH - 14); }
       }
       const p = Math.min(1, Math.max(0, t / (state.totalDur || 1)));
-      targetCtx.fillStyle = theme.trackBg;
-      targetCtx.fillRect(0, VH - 6, VW, 6);
-      const pg = targetCtx.createLinearGradient(0, 0, VW, 0);
-      pg.addColorStop(0, theme.left1); pg.addColorStop(1, theme.right1);
-      targetCtx.fillStyle = pg;
-      targetCtx.fillRect(0, VH - 6, VW * p, 6);
+      targetCtx.fillStyle = theme.trackBg; targetCtx.fillRect(0, VH - 8, VW, 8);
+      targetCtx.fillStyle = theme.accent; targetCtx.fillRect(0, VH - 8, VW * p, 8);
     }
 
-    // --- Playback ---
+    /* =========================================================
+       Playback & Mobile-Safe Video Export
+       ========================================================= */
     function updateBar() {
       $("slider").value = Math.round((state.elapsed / (state.totalDur || 1)) * 1000);
       $("timeLabel").textContent = `${fmtTime(state.elapsed)} / ${fmtTime(state.totalDur)}`;
     }
 
     function resetPlayback() {
-      state.playing = false;
+      state.playing = false; stopBgm();
       state.elapsed = 0;
-      state.lastSfxKey = "";
+      state.lastRoundStartSfx = -1; state.lastRoundWinSfx = -1; state.playedOutroSfx = false;
       $("btnPlay").textContent = "▶ Play Battle";
       updateBar();
       render(ctx, canvas.width, canvas.height, 0, false);
@@ -1134,22 +2032,30 @@
     function loop(now) {
       if (!state.playing) return;
       const dt = Math.min(0.05, Math.max(0.001, (now - state.lastWall) / 1000));
-      state.lastWall = now;
-      state.elapsed += dt;
+      state.lastWall = now; state.elapsed += dt;
       if (state.elapsed >= state.totalDur) {
-        state.elapsed = state.totalDur;
+        state.elapsed = state.totalDur; stopBgm();
         render(ctx, canvas.width, canvas.height, state.elapsed, false);
-        updateBar();
-        state.playing = false;
-        $("btnPlay").textContent = "▶ Play Battle";
+        updateBar(); state.playing = false; $("btnPlay").textContent = "▶ Play Battle";
         return;
       }
+      updateBgmGain(state.elapsed);
       render(ctx, canvas.width, canvas.height, state.elapsed, true);
       updateBar();
       requestAnimationFrame(loop);
     }
 
-    // --- Direct Video & PNG Export ---
+    function pickMimeType(formatPref, withAudio) {
+      const mp4List = withAudio
+        ? ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4;codecs=avc1.4d4028,mp4a.40.2", "video/mp4"]
+        : ["video/mp4;codecs=avc1.42E01E", "video/mp4"];
+      const webmList = withAudio
+        ? ["video/webm;codecs=vp8,opus", "video/webm;codecs=vp9,opus", "video/webm"]
+        : ["video/webm;codecs=vp8", "video/webm;codecs=vp9", "video/webm"];
+      const candidates = formatPref === "webm" ? [...webmList, ...mp4List] : [...mp4List, ...webmList];
+      return candidates.find(m => { try { return MediaRecorder.isTypeSupported(m); } catch (_) { return false; } }) || "";
+    }
+
     function downloadBlob(blob, name) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -1159,93 +2065,164 @@
     }
 
     async function exportVideo() {
-      if (state.exporting || !(state.data.stats || []).length) return;
-      state.playing = false; state.exporting = true; state.cancel = false; state.lastSfxKey = "";
+      if (state.exporting || !(state.data.rounds || []).length) return;
+      state.playing = false; stopBgm();
+      state.exporting = true; state.cancel = false;
+      state.lastRoundStartSfx = -1; state.lastRoundWinSfx = -1; state.playedOutroSfx = false;
 
-      const res = Number($("selRes").value), fps = Number($("selFps").value);
-      const outW = res === 1080 ? 1920 : 1280, outH = res === 1080 ? 1080 : 720;
+      $("downloadReadyBox").classList.add("hidden");
+      if (state.lastExportUrl) { URL.revokeObjectURL(state.lastExportUrl); state.lastExportUrl = null; }
+
+      const res = Number($("selRes").value), fps = Number($("selFps").value), formatPref = $("selFormat").value;
+      const isV = state.aspect === "9:16";
+      const outW = isV ? (res === 1080 ? 1080 : 720) : (res === 1080 ? 1920 : 1280);
+      const outH = isV ? (res === 1080 ? 1920 : 1280) : (res === 1080 ? 1080 : 720);
       canvas.width = outW; canvas.height = outH;
+      render(ctx, outW, outH, 0, false);
 
       $("progBox").classList.remove("hidden");
       $("progFill").style.width = "0%";
-      $("progTxt").textContent = `Recording Battle ${outW}×${outH} @ ${fps}fps... Tab khula rakhein.`;
+      $("progTxt").textContent = `Recording ${state.aspect} (${outW}×${outH}) @ ${fps}fps... Screen ON rakhein.`;
       $("btnExportVid").disabled = true; $("btnStop").disabled = false;
 
-      ensureAudio(true);
+      const wantAudio = state.exportAudio && (state.sfx || Boolean(state.bgmBuffer));
+      let audioAttached = false;
+      if (wantAudio) {
+        const ac = ensureAudio(true, true);
+        if (ac && state.audioDest) { startAudioKeepAlive(); audioAttached = true; }
+      }
+
       const vStream = canvas.captureStream(fps);
       const tracks = [...vStream.getVideoTracks()];
-      if (state.sfx && state.audioDest) tracks.push(...state.audioDest.stream.getAudioTracks());
+      if (audioAttached && state.audioDest) tracks.push(...state.audioDest.stream.getAudioTracks());
       const stream = new MediaStream(tracks);
 
-      const mimes = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm"];
-      const mimeType = mimes.find(m => MediaRecorder.isTypeSupported(m)) || "";
+      const mimeType = pickMimeType(formatPref, audioAttached);
       const chunks = [];
-      const rec = new MediaRecorder(stream, {
-        mimeType: mimeType || undefined,
-        videoBitsPerSecond: res === 1080 ? 8_000_000 : 4_500_000
-      });
-      rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+      let rec;
+      try {
+        rec = new MediaRecorder(stream, {
+          mimeType: mimeType || undefined,
+          videoBitsPerSecond: res === 1080 ? 7_500_000 : 4_200_000
+        });
+      } catch (_) { rec = new MediaRecorder(stream); }
+
+      rec.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
       const done = new Promise(r => rec.onstop = r);
 
-      rec.start(250);
+      if (audioAttached && state.bgmBuffer) startBgm(0, true);
+      rec.start();
       const t0 = performance.now();
+      let recordedMs = 0;
 
       await new Promise(resolve => {
         function step(now) {
-          if (state.cancel) return resolve();
+          if (state.cancel) { recordedMs = Math.max(500, now - t0); return resolve(); }
           const t = (now - t0) / 1000;
-          const pct = Math.min(100, Math.round((t / state.totalDur) * 100));
+          const ct = Math.min(t, state.totalDur);
+          const pct = Math.min(100, Math.round((ct / state.totalDur) * 100));
           $("progFill").style.width = pct + "%";
-          $("progTxt").textContent = `Exporting Battle: ${pct}% (${fmtTime(t)} / ${fmtTime(state.totalDur)})`;
-          render(ctx, outW, outH, Math.min(t, state.totalDur), true);
-          state.elapsed = Math.min(t, state.totalDur);
+          $("progTxt").textContent = `Exporting Versus ${state.aspect}: ${pct}% (${fmtTime(ct)} / ${fmtTime(state.totalDur)})`;
+          if (audioAttached) updateBgmGain(ct);
+          render(ctx, outW, outH, ct, true);
+          state.elapsed = ct;
           updateBar();
-          if (t >= state.totalDur) return resolve();
+          if (t >= state.totalDur) { recordedMs = Math.round(state.totalDur * 1000); return resolve(); }
           requestAnimationFrame(step);
         }
         requestAnimationFrame(step);
       });
 
+      stopBgm(); stopAudioKeepAlive();
       if (rec.state !== "inactive") rec.stop();
       await done;
 
       if (!state.cancel && chunks.length) {
-        const ext = mimeType.includes("mp4") ? "mp4" : "webm";
-        const blob = new Blob(chunks, { type: mimeType || "video/webm" });
-        const slug = `${state.data.left?.name || "left"}_vs_${state.data.right?.name || "right"}`.replace(/[^a-z0-9]+/gi, "_").toLowerCase();
-        downloadBlob(blob, `${slug}_${res}p.${ext}`);
-        $("progTxt").textContent = `Saved! ${slug}_${res}p.${ext} (${(blob.size / 1048576).toFixed(1)} MB)`;
+        const finalMime = rec.mimeType || mimeType || "video/webm";
+        const isMp4 = finalMime.includes("mp4");
+        const ext = isMp4 ? "mp4" : "webm";
+        let blob = new Blob(chunks, { type: finalMime });
+
+        if (!isMp4) {
+          $("progTxt").textContent = "Finalizing WebM duration metadata...";
+          blob = await patchWebmDuration(blob, recordedMs || Math.round(state.totalDur * 1000));
+        }
+
+        const ratioTag = isV ? "9x16_shorts" : "16x9";
+        const fileName = `versus_battle_${ratioTag}_${res}p.${ext}`;
+        const url = URL.createObjectURL(blob);
+        state.lastExportUrl = url;
+
+        $("readyInfo").textContent = `✅ Ready: ${fileName} (${(blob.size / 1048576).toFixed(1)} MB • ${fmtTime(state.totalDur)})`;
+        $("exportPreviewVid").src = url;
+        $("btnManualDownload").href = url;
+        $("btnManualDownload").download = fileName;
+        $("downloadReadyBox").classList.remove("hidden");
+        $("progTxt").textContent = `Complete! File ready below (${fileName}).`;
+
+        try {
+          const a = document.createElement("a");
+          a.href = url; a.download = fileName;
+          document.body.appendChild(a); a.click(); a.remove();
+        } catch (_) {}
       } else {
         $("progTxt").textContent = "Export cancelled.";
       }
 
-      canvas.width = 1280; canvas.height = 720;
+      applyPreviewCanvasSize();
       state.exporting = false;
       $("btnExportVid").disabled = false; $("btnStop").disabled = true;
       render(ctx, canvas.width, canvas.height, state.elapsed, false);
     }
 
     function saveSnapshot() {
+      const { VW, VH } = getVirtualDims();
       const off = document.createElement("canvas");
-      off.width = 1920; off.height = 1080;
-      render(off.getContext("2d"), 1920, 1080, state.elapsed, false);
-      off.toBlob(blob => downloadBlob(blob, `versus_frame_${Math.round(state.elapsed)}s.png`), "image/png");
+      off.width = VW; off.height = VH;
+      render(off.getContext("2d"), VW, VH, state.elapsed, false);
+      const tag = state.aspect === "9:16" ? "9x16" : "16x9";
+      off.toBlob(blob => downloadBlob(blob, `versus_${tag}_${Math.round(state.elapsed)}s.png`), "image/png");
     }
 
-    // --- Event Listeners ---
+    /* =========================================================
+       UI Sync & Event Bindings
+       ========================================================= */
+    function syncUI() {
+      $("inpTitle").value = state.data.title || "";
+      $("inpSubtitle").value = state.data.subtitle || "";
+      $("inpNameA").value = state.data.fighterA?.name || "Fighter A";
+      $("inpNameB").value = state.data.fighterB?.name || "Fighter B";
+      $("inpColA").value = state.data.fighterA?.color || "#2563eb";
+      $("inpColB").value = state.data.fighterB?.color || "#059669";
+      $("inpSource").value = state.data.source || "";
+      if (THEMES[state.data.theme]) { state.theme = state.data.theme; $("selTheme").value = state.theme; }
+      $("txtJson").value = JSON.stringify(state.data, null, 2);
+      recalcDur();
+      refreshMediaUI();
+      resetPlayback();
+    }
+
     document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => {
       document.querySelectorAll(".tab-btn").forEach(x => x.classList.remove("active"));
       document.querySelectorAll(".panel").forEach(x => x.classList.remove("active"));
       b.classList.add("active"); $("tab-" + b.dataset.tab).classList.add("active");
     }));
 
+    $("btnRatio16").addEventListener("click", () => setAspectRatio("16:9"));
+    $("btnRatio9").addEventListener("click", () => setAspectRatio("9:16"));
+    $("selAspectDesign").addEventListener("change", e => setAspectRatio(e.target.value));
+    $("selAspectExport").addEventListener("change", e => setAspectRatio(e.target.value));
+
     $("btnPlay").addEventListener("click", () => {
       if (state.exporting) return;
-      if (state.playing) { state.playing = false; $("btnPlay").textContent = "▶ Play Battle"; }
+      if (state.playing) { state.playing = false; stopBgm(); $("btnPlay").textContent = "▶ Play Battle"; }
       else {
         ensureAudio(false);
-        if (state.elapsed >= state.totalDur - 0.05) { state.elapsed = 0; state.lastSfxKey = ""; }
+        if (state.elapsed >= state.totalDur - 0.05) {
+          state.elapsed = 0; state.lastRoundStartSfx = -1; state.lastRoundWinSfx = -1; state.playedOutroSfx = false;
+        }
         state.playing = true; state.lastWall = performance.now();
+        startBgm(state.elapsed, false);
         $("btnPlay").textContent = "⏸ Pause";
         requestAnimationFrame(loop);
       }
@@ -1257,86 +2234,140 @@
       updateBar();
       render(ctx, canvas.width, canvas.height, state.elapsed, false);
     });
+    $("slider").addEventListener("change", () => {
+      if (!state.exporting && state.playing && state.bgmBuffer) startBgm(state.elapsed, false);
+    });
 
-    const liveRedraw = () => {
+    const redraw = () => {
       state.data.title = $("inpTitle").value;
       state.data.subtitle = $("inpSubtitle").value;
+      state.data.fighterA = state.data.fighterA || {};
+      state.data.fighterB = state.data.fighterB || {};
+      state.data.fighterA.name = $("inpNameA").value;
+      state.data.fighterB.name = $("inpNameB").value;
+      state.data.fighterA.color = $("inpColA").value;
+      state.data.fighterB.color = $("inpColB").value;
       state.data.source = $("inpSource").value;
-      state.theme = $("selTheme").value;
-      state.data.theme = state.theme;
       state.mode = $("selMode").value;
+      state.theme = $("selTheme").value; state.data.theme = state.theme;
+      state.transition = $("selTrans").value;
+      state.blurMode = $("selBlurMode").value;
+      $("lblFighterA").textContent = state.data.fighterA.name || "Fighter A";
+      $("lblFighterB").textContent = state.data.fighterB.name || "Fighter B";
       $("txtJson").value = JSON.stringify(state.data, null, 2);
       if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
     };
-    ["inpTitle", "inpSubtitle", "inpSource", "selTheme", "selMode"].forEach(id => {
-      $(id).addEventListener("input", liveRedraw); $(id).addEventListener("change", liveRedraw);
+    ["inpTitle","inpSubtitle","inpNameA","inpNameB","inpColA","inpColB","inpSource","selMode","selTheme","selTrans","selBlurMode"].forEach(id => {
+      $(id).addEventListener("input", redraw); $(id).addEventListener("change", redraw);
     });
 
-    $("inpRoundSec").addEventListener("input", e => {
-      state.roundSec = Number(e.target.value);
-      $("valRoundSec").textContent = state.roundSec.toFixed(1) + " sec";
-      recalcDuration(); updateBar();
+    $("inpPace").addEventListener("input", e => {
+      state.pace = Number(e.target.value);
+      $("valPace").textContent = `${state.pace.toFixed(1)}s`;
+      recalcDur(); updateBar();
     });
-    $("chkScore").addEventListener("change", e => { state.showScore = e.target.checked; if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false); });
-    $("chkIntro").addEventListener("change", e => { state.intro = e.target.checked; recalcDuration(); resetPlayback(); });
-    $("chkFinale").addEventListener("change", e => { state.finale = e.target.checked; recalcDuration(); updateBar(); });
+    $("chkKenBurns").addEventListener("change", e => { state.kenBurns = e.target.checked; if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false); });
+    $("inpBlur").addEventListener("input", e => { state.blurPx = Number(e.target.value); $("valBlur").textContent = `${state.blurPx} px`; if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false); });
+    $("inpVeil").addEventListener("input", e => { state.veilPct = Number(e.target.value); $("valVeil").textContent = `${state.veilPct}%`; if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false); });
+    $("chkStatBars").addEventListener("change", e => { state.statBars = e.target.checked; if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false); });
+    $("chkIntro").addEventListener("change", e => { state.intro = e.target.checked; recalcDur(); resetPlayback(); });
+    $("chkOutro").addEventListener("change", e => { state.outro = e.target.checked; recalcDur(); updateBar(); });
     $("chkSfx").addEventListener("change", e => { state.sfx = e.target.checked; });
+    $("chkExportAudio").addEventListener("change", e => { state.exportAudio = e.target.checked; });
 
-    $("btnPreset").addEventListener("click", () => {
-      const p = $("selPreset").value;
-      if (p === "countries") state.data = buildCountriesPreset();
-      else if (p === "titans") state.data = buildTitansPreset();
-      else state.data = buildMoviesPreset();
-      syncUI();
+    // Fighter A & B Photo Uploads (IndexedDB)
+    $("inpImgA").addEventListener("change", async e => {
+      const f = e.target.files?.[0]; if (!f) return;
+      const loaded = await blobToEntry(f, f.name);
+      if (loaded) { state.imgA = loaded; await savePhotoDB("fighter_a", f.name, f); refreshMediaUI(); if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false); }
     });
-
-    const loadSinglePhoto = (inputEl, side, statusEl) => {
-      inputEl.addEventListener("change", e => {
-        const file = e.target.files?.[0]; if (!file) return;
-        const img = new Image();
-        img.onload = () => {
-          if (side === "left") state.leftImg = img; else state.rightImg = img;
-          statusEl.textContent = file.name.slice(0, 20);
-          if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
-        };
-        img.src = URL.createObjectURL(file);
-      });
-    };
-    loadSinglePhoto($("inpLeftImg"), "left", $("leftImgStatus"));
-    loadSinglePhoto($("inpRightImg"), "right", $("rightImgStatus"));
-
-    $("btnClearImgs").addEventListener("click", () => {
-      state.leftImg = null; state.rightImg = null;
-      $("inpLeftImg").value = ""; $("inpRightImg").value = "";
-      $("leftImgStatus").textContent = "Default emblem";
-      $("rightImgStatus").textContent = "Default emblem";
+    $("inpImgB").addEventListener("change", async e => {
+      const f = e.target.files?.[0]; if (!f) return;
+      const loaded = await blobToEntry(f, f.name);
+      if (loaded) { state.imgB = loaded; await savePhotoDB("fighter_b", f.name, f); refreshMediaUI(); if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false); }
+    });
+    $("btnClearA").addEventListener("click", async () => {
+      state.imgA = null; $("inpImgA").value = ""; await deletePhotoDB("fighter_a"); refreshMediaUI();
+      if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
+    });
+    $("btnClearB").addEventListener("click", async () => {
+      state.imgB = null; $("inpImgB").value = ""; await deletePhotoDB("fighter_b"); refreshMediaUI();
+      if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
+    });
+    $("btnClearRounds").addEventListener("click", async () => {
+      for (const k of Array.from(state.roundImgs.keys())) await deletePhotoDB(k);
+      state.roundImgs.clear(); refreshMediaUI();
       if (!state.playing) render(ctx, canvas.width, canvas.height, state.elapsed, false);
     });
 
+    // MP3 Background Music
+    $("inpBgm").addEventListener("change", async e => {
+      const f = e.target.files?.[0]; if (!f) return;
+      stopBgm(); $("bgmStatus").textContent = "Decoding audio...";
+      try {
+        const ac = ensureAudio(false, true);
+        if (!ac) throw new Error("Web Audio unavailable");
+        const buf = await f.arrayBuffer();
+        const decoded = await ac.decodeAudioData(buf.slice(0));
+        state.bgmBuffer = decoded;
+        const nm = f.name.length > 22 ? f.name.slice(0, 19) + "..." : f.name;
+        $("bgmStatus").textContent = `${nm} (${fmtTime(decoded.duration)})`;
+        if (state.playing) startBgm(state.elapsed, false);
+      } catch (err) {
+        state.bgmBuffer = null; $("bgmStatus").textContent = "Audio decode failed";
+        alert("Valid MP3/WAV file upload karein.\n" + err.message);
+      }
+    });
+    $("btnClearBgm").addEventListener("click", () => {
+      stopBgm(); state.bgmBuffer = null; $("inpBgm").value = ""; $("bgmStatus").textContent = "No music loaded";
+    });
+    $("inpBgmVol").addEventListener("input", e => {
+      const pct = Number(e.target.value);
+      state.bgmVol = pct / 100; $("valBgmVol").textContent = `${pct}%`;
+      updateBgmGain(state.elapsed);
+    });
+    $("chkBgmLoop").addEventListener("change", e => { state.bgmLoop = e.target.checked; if (state.bgmSource) state.bgmSource.loop = state.bgmLoop; });
+    $("chkBgmFade").addEventListener("change", e => { state.bgmFade = e.target.checked; updateBgmGain(state.elapsed); });
+
+    // Presets, Excel Paste & JSON
+    $("btnPreset").addEventListener("click", () => {
+      const p = $("selPreset").value;
+      if (p === "india_china") state.data = buildIndiaChinaPreset();
+      else if (p === "chandrayaan") state.data = buildChandrayaanPreset();
+      else if (p === "movies") state.data = buildMoviesPreset();
+      else state.data = buildEarthJupiterPreset();
+      syncUI();
+    });
+
     $("btnCsv").addEventListener("click", () => {
-      const lines = $("txtCsv").value.trim().split(/\r?\n/).filter(Boolean);
-      const stats = [];
-      for (const line of lines) {
+      const rows = $("txtCsv").value.trim().split(/\r?\n/).filter(Boolean);
+      const rounds = [];
+      for (const line of rows) {
         const c = line.split(line.includes("\t") ? "\t" : ",").map(s => s.trim().replace(/^"|"$/g, ""));
-        if (!c[0] || c[0].toLowerCase().startsWith("stat")) continue;
-        const lv = Number(String(c[1] || "0").replace(/[^0-9.-]/g, "")) || 0;
-        const rv = Number(String(c[3] || "0").replace(/[^0-9.-]/g, "")) || 0;
-        const low = /^(yes|true|1|lower)$/i.test(c[5] || "");
-        stats.push({
-          label: c[0], leftVal: lv, leftDisplay: c[2] || String(lv),
-          rightVal: rv, rightDisplay: c[4] || String(rv),
-          lowerWins: low, note: c[6] || ""
+        if (!c[0] || c[0].toLowerCase() === "category") continue;
+        const valA = c[1] || "-";
+        const valB = c[2] || "-";
+        const numA = parseFloat(valA.replace(/,/g, "").replace(/[^0-9.-]/g, ""));
+        const numB = parseFloat(valB.replace(/,/g, "").replace(/[^0-9.-]/g, ""));
+        rounds.push({
+          category: c[0],
+          valA,
+          valB,
+          numA: Number.isFinite(numA) ? numA : undefined,
+          numB: Number.isFinite(numB) ? numB : undefined,
+          winner: c[3] || "tie",
+          fact: c[4] || ""
         });
       }
-      if (!stats.length) return alert("Valid rows nahi mile! Format check karein.");
-      state.data.stats = stats;
-      syncUI(); alert(stats.length + " battle rounds loaded!");
+      if (!rounds.length) return alert("Valid rows nahi mile! Format: category, valA, valB, winner(A/B/tie), fact");
+      state.data.rounds = rounds;
+      syncUI(); alert(rounds.length + " battle rounds loaded!");
     });
 
     $("btnApplyJson").addEventListener("click", () => {
       try {
         const obj = JSON.parse($("txtJson").value);
-        if (!Array.isArray(obj.stats)) throw new Error("'stats' array missing");
+        if (!Array.isArray(obj.rounds)) throw new Error("'rounds' array missing");
         state.data = obj; syncUI();
       } catch (err) { alert("JSON Error: " + err.message); }
     });
@@ -1350,7 +2381,9 @@
     $("btnStop").addEventListener("click", () => { state.cancel = true; });
     $("btnSnap").addEventListener("click", saveSnapshot);
 
+    applyPreviewCanvasSize();
     syncUI();
+    restoreSavedPhotos();
   </script>
 </body>
 </html>
