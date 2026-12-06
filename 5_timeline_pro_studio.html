@@ -1099,6 +1099,8 @@
     }
 
     function rrect(c, x, y, w, h, r) {
+      if (w <= 0 || h <= 0) return;
+r = Math.max(0, Math.min(r || 0, w / 2, h / 2));
       const rr = Math.min(r, w / 2, h / 2);
       c.beginPath();
       c.moveTo(x + rr, y);
